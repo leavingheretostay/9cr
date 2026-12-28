@@ -1,5 +1,5 @@
 <script lang="ts">
-        import { onMount } from 'svelte';
+        import { onMount, createEventDispatcher } from 'svelte';
         import Tooltip from '../atoms/Tooltip.svelte';
         import type { FooterSignature } from '../../util/types';
         import {
@@ -7,7 +7,7 @@
                 getSignatureOrder,
                 getSignatureRotation
         } from '../../util/signatureVisuals';
-        import { supabase } from '../../util/supabase';
+        const dispatch = createEventDispatcher<{ open: void }>();
 
         export let signatures: FooterSignature[] = [];
         export let hideAddButton = false;
@@ -17,174 +17,11 @@
         let signatureGridEl: HTMLDivElement | null = null;
         let gridColumns = 1;
 
-        // Modal
-        let showModal = false;
-        let canvasEl: HTMLCanvasElement;
-        let ctx: CanvasRenderingContext2D;
-        let isDrawing = false;
-        let userName = '';
-        let userMessage = '';
-        let hasDrawn = false;
-        let modalError = '';
-        let isSubmitting = false;
-
-        // Delete
-        let deleteTarget: string | null = null;
-        let showDeleteConfirm = false;
-        let deletePassword = '';
-        let deleteError = '';
-        let longPressTimer: ReturnType<typeof setTimeout> | null = null;
-
         onMount(() => {
-                // Clear old localStorage signatures permanently
-                localStorage.removeItem('site-signatures');
-                
-                loadSignatures();
                 updateGridColumns();
                 window.addEventListener('resize', updateGridColumns);
                 return () => window.removeEventListener('resize', updateGridColumns);
         });
-
-        async function loadSignatures() {
-                if (!supabase) return;
-                loading = true;
-                const { data, error } = await supabase
-                        .from('footer_signatures')
-                        .select('*')
-                        .order('created_at', { ascending: false });
-                if (!error && data) {
-                        signatures = data.map((sig: any) => ({
-                                ...sig,
-                                signature_data: sig.signature_data?.replace('http://', 'https://')
-                        })) as FooterSignature[];
-                }
-                loading = false;
-        }
-
-        function initCanvas() {
-                if (!canvasEl) return;
-                ctx = canvasEl.getContext('2d')!;
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                const rect = canvasEl.getBoundingClientRect();
-                canvasEl.width = rect.width * 2;
-                canvasEl.height = rect.height * 2;
-                ctx.scale(2, 2);
-        }
-
-        function startDrawing(e: MouseEvent | TouchEvent) {
-                isDrawing = true;
-                hasDrawn = true;
-                const pos = getPos(e);
-                ctx.beginPath();
-                ctx.moveTo(pos.x, pos.y);
-        }
-
-        function draw(e: MouseEvent | TouchEvent) {
-                if (!isDrawing) return;
-                e.preventDefault();
-                const pos = getPos(e);
-                ctx.lineTo(pos.x, pos.y);
-                ctx.stroke();
-        }
-
-        function stopDrawing() { isDrawing = false; }
-
-        function getPos(e: MouseEvent | TouchEvent): { x: number; y: number } {
-                const rect = canvasEl.getBoundingClientRect();
-                if ('touches' in e) {
-                        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
-                }
-                return { x: (e as MouseEvent).clientX - rect.left, y: (e as MouseEvent).clientY - rect.top };
-        }
-
-        function clearCanvas() {
-                ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
-                hasDrawn = false;
-        }
-
-        function handleOpen() {
-                showModal = true;
-                modalError = '';
-                setTimeout(() => initCanvas(), 200);
-        }
-
-        function handleClose() {
-                showModal = false;
-                userName = '';
-                userMessage = '';
-                hasDrawn = false;
-                modalError = '';
-        }
-
-        async function handleSubmit() {
-                if (!userName.trim()) { modalError = 'Please enter your name'; return; }
-                if (!hasDrawn) { modalError = 'Please draw your signature'; return; }
-                if (!supabase) { modalError = 'Database not connected'; return; }
-
-                isSubmitting = true;
-                modalError = '';
-
-                const newSig = {
-                        id: `sig-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-                        name: userName.trim(),
-                        message: userMessage.trim(),
-                        signature_data: canvasEl.toDataURL('image/png'),
-                        created_at: new Date().toISOString()
-                };
-
-                const { error } = await supabase
-                        .from('footer_signatures')
-                        .insert([newSig]);
-
-                if (error) {
-                        modalError = 'Failed to save. Try again.';
-                } else {
-                        signatures = [newSig, ...signatures];
-                        handleClose();
-                }
-                isSubmitting = false;
-        }
-
-        // Long press for delete
-        function startLongPress(sigId: string) {
-                longPressTimer = setTimeout(() => {
-                        deleteTarget = sigId;
-                        showDeleteConfirm = true;
-                        deletePassword = '';
-                        deleteError = '';
-                }, 800);
-        }
-
-        function cancelLongPress() {
-                if (longPressTimer) {
-                        clearTimeout(longPressTimer);
-                        longPressTimer = null;
-                }
-        }
-
-        async function confirmDelete() {
-                if (deletePassword !== '9cr2026') {
-                        deleteError = 'Wrong password';
-                        return;
-                }
-                if (!supabase || !deleteTarget) return;
-
-                const { error } = await supabase
-                        .from('footer_signatures')
-                        .delete()
-                        .eq('id', deleteTarget);
-
-                if (!error) {
-                        signatures = signatures.filter(s => s.id !== deleteTarget);
-                        showDeleteConfirm = false;
-                        deleteTarget = null;
-                } else {
-                        deleteError = 'Failed to delete';
-                }
-        }
 
         function updateGridColumns() {
                 if (!signatureGridEl || typeof window === 'undefined') return;
@@ -216,7 +53,7 @@
                         <p>Sign my website!</p>
                 </div>
                 {#if !hideAddButton}
-                        <button type="button" class="cta" on:click={handleOpen}>Add your signature &#8599;</button>
+                        <button type="button" class="cta" on:click={() => dispatch('open')}>Add your signature &#8599;</button>
                 {/if}
         </div>
 
@@ -240,12 +77,6 @@
                                                 class="signature-item"
                                                 type="button"
                                                 aria-label="Signature by {signature.name}"
-                                                on:touchstart={() => startLongPress(signature.id)}
-                                                on:touchend={cancelLongPress}
-                                                on:touchmove={cancelLongPress}
-                                                on:mousedown={() => startLongPress(signature.id)}
-                                                on:mouseup={cancelLongPress}
-                                                on:mouseleave={cancelLongPress}
                                         >
                                                 <span
                                                         class="signature-ink"
@@ -257,59 +88,6 @@
                 {/each}
         </div>
 </section>
-
-<!-- Add Signature Modal -->
-{#if showModal}
-        <div class="modal-overlay" on:click={handleClose} role="dialog" aria-modal="true">
-                <div class="modal-content" on:click|stopPropagation>
-                        <div class="modal-header">
-                                <h3>Sign here ✍️</h3>
-                                <button class="close-btn" on:click={handleClose}>✕</button>
-                        </div>
-                        <div class="modal-body">
-                                <label for="name-input">Your name</label>
-                                <input id="name-input" type="text" bind:value={userName} placeholder="Enter your name" maxlength="30" />
-                                <label for="message-input">Message (optional)</label>
-                                <input id="message-input" type="text" bind:value={userMessage} placeholder="Say something nice..." maxlength="80" />
-                                <label>Draw your signature</label>
-                                <div class="canvas-container">
-                                        <canvas bind:this={canvasEl} class="signature-canvas"
-                                                on:mousedown={startDrawing} on:mousemove={draw} on:mouseup={stopDrawing} on:mouseleave={stopDrawing}
-                                                on:touchstart={startDrawing} on:touchmove={draw} on:touchend={stopDrawing}></canvas>
-                                        <button class="clear-btn" on:click={clearCanvas}>Clear</button>
-                                </div>
-                                {#if modalError}<p class="error">{modalError}</p>{/if}
-                        </div>
-                        <div class="modal-footer">
-                                <button class="cancel-btn" on:click={handleClose}>Cancel</button>
-                                <button class="submit-btn" on:click={handleSubmit} disabled={isSubmitting}>
-                                        {isSubmitting ? 'Saving...' : 'Add signature ✦'}
-                                </button>
-                        </div>
-                </div>
-        </div>
-{/if}
-
-<!-- Delete Confirmation Modal -->
-{#if showDeleteConfirm}
-        <div class="modal-overlay" on:click={() => showDeleteConfirm = false} role="dialog" aria-modal="true">
-                <div class="modal-content" on:click|stopPropagation>
-                        <div class="modal-header">
-                                <h3>Delete Signature</h3>
-                                <button class="close-btn" on:click={() => showDeleteConfirm = false}>✕</button>
-                        </div>
-                        <div class="modal-body">
-                                <p style="color: var(--text-secondary); font-size: 0.9rem;">Enter password to delete:</p>
-                                <input type="password" bind:value={deletePassword} placeholder="Password" />
-                                {#if deleteError}<p class="error">{deleteError}</p>{/if}
-                        </div>
-                        <div class="modal-footer">
-                                <button class="cancel-btn" on:click={() => showDeleteConfirm = false}>Cancel</button>
-                                <button class="delete-btn" on:click={confirmDelete}>Delete</button>
-                        </div>
-                </div>
-        </div>
-{/if}
 
 <style lang="scss">
         .signature-wall { margin-bottom: 2rem; @media (max-width: 768px) { margin-bottom: 1.1rem; } }
