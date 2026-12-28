@@ -6,8 +6,24 @@
                 <link rel="apple-touch-icon" href="https://i.postimg.cc/zDMk6yjg/Gray-and-Black-Minimalist-Company-Logo-20260514-195320-0000.png" />
                 <meta name="viewport" content="width=device-width" />
                 <meta name="description" content="Just a boy on the yellow brick road, searching for the viz!" />
-                <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
-                <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1e1d" />
+                <meta name="theme-color" content="#ffffff" />
+                <style>
+                        :root { background-color: #ffffff; color-scheme: light; }
+                        @media (prefers-color-scheme: dark) {
+                                :root { background-color: #1f1e1d; color-scheme: dark; }
+                        }
+                </style>
+                <script>
+                        (() => {
+                                const dark = matchMedia('(prefers-color-scheme: dark)');
+                                const sync = () => {
+                                        document.querySelector('meta[name="theme-color"]').content =
+                                                dark.matches ? '#1f1e1d' : '#ffffff';
+                                };
+                                sync();
+                                dark.addEventListener('change', sync);
+                        })();
+                </script>
 
                 <!-- Open Graph / Social sharing -->
                 <meta property="og:title" content="9cr" />
