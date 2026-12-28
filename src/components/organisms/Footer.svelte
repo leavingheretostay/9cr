@@ -114,7 +114,7 @@
 
                                 void (async () => {
                                         await syncUserSignatureStatus();
-                                        if (justSignedIn && currentUser && !hasSignedWithCurrentUser && hasSignIntent()) {
+                                        if (justSignedIn && currentUser && !hasSignedWithCurrentUser && !errorMessage && hasSignIntent()) {
                                                 focusSignatureWall();
                                                 setSignIntent(false);
                                                 modalOpen = true;
@@ -175,6 +175,7 @@
                 if (!redirectTo) return;
                 setSignIntent(true);
 
+                try {
                 const { error } = await supabase.auth.signInWithOAuth({
                         provider: 'google',
                         options: {
@@ -192,6 +193,11 @@
                         }
 
                         errorMessage = error.message;
+                }
+                } catch (error) {
+                        authWaiting = false;
+                        setSignIntent(false);
+                        errorMessage = error instanceof Error ? error.message : FOOTER_ERRORS.AUTH_FINISH_LOGIN;
                 }
         }
 
@@ -315,7 +321,9 @@
                                 throw new Error(FOOTER_ERRORS.ALREADY_SIGNED);
                         }
 
-                        await insertFooterSignature(supabase, currentUser.id, event.detail);
+                        const { data: verified, error: authError } = await supabase.auth.getUser();
+                        if (authError || !verified.user || verified.user.id !== currentUser.id) throw new Error(FOOTER_ERRORS.AUTH_REQUIRED);
+                        await insertFooterSignature(supabase, verified.user.id, event.detail);
 
                         hasSignedWithCurrentUser = true;
                         await loadSignatures();
