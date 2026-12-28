@@ -4,7 +4,14 @@ export function startSnow(bar: HTMLElement): () => void {
  canvas.setAttribute('aria-hidden', 'true');
  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:16';
  const ctx = canvas.getContext('2d');
- if (!ctx) return () => {};
+ const cap = document.createElement('canvas');
+ cap.setAttribute('aria-hidden','true');
+ cap.style.cssText='position:absolute;left:0;top:-12px;width:100%;height:calc(100% + 12px);pointer-events:none;z-index:2';
+ const capCtx=cap.getContext('2d');
+ if (!ctx || !capCtx) return () => {};
+ const oldPosition=bar.style.position;
+ if(getComputedStyle(bar).position==='static')bar.style.position='relative';
+ bar.appendChild(cap);
  document.body.appendChild(canvas);
  const media = matchMedia('(prefers-reduced-motion: reduce)');
  const random = (a:number,b:number) => a+Math.random()*(b-a);
@@ -22,7 +29,7 @@ export function startSnow(bar: HTMLElement): () => void {
   if(n!==depth.length){const previous=depth;depth=new Float32Array(n);if(previous.length)for(let i=0;i<n;i++)depth[i]=previous[Math.round(i*(previous.length-1)/(n-1))];}
   if(old.width!==box.width) for(let i=0;i<n;i++)depth[i]=Math.min(depth[i],limit(i*step));
  }
- function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=document.documentElement.clientWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx!.setTransform(dpr,0,0,dpr,0,0);measure();}
+ function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=document.documentElement.clientWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx!.setTransform(dpr,0,0,dpr,0,0);measure();const dpr=Math.min(devicePixelRatio||1,2);cap.width=Math.round(bar.clientWidth*dpr);cap.height=Math.round((bar.clientHeight+12)*dpr);capCtx!.setTransform(dpr,0,0,dpr,0,0);}
  function deposit(x:number,amount:number){const c=Math.round(x/step);for(let i=Math.max(0,c-3);i<=Math.min(depth.length-1,c+3);i++){const dx=i-c;depth[i]=Math.min(limit(i*step),depth[i]+amount*Math.exp(-dx*dx/4));}}
  function sweep(e:PointerEvent){if(media.matches)return;const x=e.clientX-box.left,y=e.clientY-box.top;if(x<0||x>box.width||y < -14||y>box.height)return;const c=Math.round(x/step);for(let i=Math.max(0,c-12);i<=Math.min(depth.length-1,c+12);i++)depth[i]*=.25+Math.abs(i-c)/16;}
  function release(e:PointerEvent){
@@ -38,15 +45,17 @@ export function startSnow(bar: HTMLElement): () => void {
   }
  }
  function drawCap(){
+  capCtx!.clearRect(0,0,cap.width,cap.height);
   if(!depth.length)return;
-  ctx!.save();ctx!.beginPath();ctx!.rect(box.left,box.top-12,box.width,box.height+12);ctx!.clip();
-  ctx!.beginPath();
+  capCtx!.save();
+  capCtx!.translate(-box.left,-box.top+12);ctx!.beginPath();ctx!.rect(box.left,box.top-12,box.width,box.height+12);ctx!.clip();
+  capCtx!.beginPath();
   const base=(i:number)=>box.top+edge(Math.min(i*step,box.width));
-  ctx!.moveTo(box.left,base(0));
-  for(let i=0;i<depth.length;i++){const x=Math.min(i*step,box.width);ctx!.lineTo(box.left+x,base(i)-depth[i]);}
-  for(let i=depth.length-1;i>=0;i--)ctx!.lineTo(box.left+Math.min(i*step,box.width),base(i)+.7);
-  ctx!.closePath();
-  const gradient=ctx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,'#ffffff');gradient.addColorStop(1,'#dce5ee');ctx!.fillStyle=gradient;ctx!.fill();ctx!.restore();
+  capCtx!.moveTo(box.left,base(0));
+  for(let i=0;i<depth.length;i++){const x=Math.min(i*step,box.width);capCtx!.lineTo(box.left+x,base(i)-depth[i]);}
+  for(let i=depth.length-1;i>=0;i--)capCtx!.lineTo(box.left+Math.min(i*step,box.width),base(i)+.7);
+  capCtx!.closePath();
+  const gradient=capCtx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,'#ffffff');gradient.addColorStop(1,'#dce5ee');capCtx!.fillStyle=gradient;capCtx!.fill();capCtx!.restore();
  }
  function frame(now:number){
   const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);
@@ -68,5 +77,5 @@ export function startSnow(bar: HTMLElement): () => void {
  }
  resize();if(!media.matches)flakes=Array.from({length:Math.min(100,Math.max(42,Math.round(w*h/11000)))},()=>flake(true));
  addEventListener('resize',resize);addEventListener('pointermove',sweep,{passive:true});addEventListener('pointerdown',release,{passive:true});const observer=new ResizeObserver(resize);observer.observe(bar);raf=requestAnimationFrame(frame);
- return ()=>{cancelAnimationFrame(raf);observer.disconnect();removeEventListener('resize',resize);removeEventListener('pointermove',sweep);removeEventListener('pointerdown',release);canvas.remove();};
+ return ()=>{cancelAnimationFrame(raf);observer.disconnect();removeEventListener('resize',resize);removeEventListener('pointermove',sweep);removeEventListener('pointerdown',release);canvas.remove();cap.remove();bar.style.position=oldPosition;};
 }
