@@ -14,6 +14,7 @@ export function startSnow(bar: HTMLElement): () => void {
  bar.appendChild(cap);
  document.body.appendChild(canvas);
  const media = matchMedia('(prefers-reduced-motion: reduce)');
+ const light = matchMedia('(prefers-color-scheme: light)');
  const random = (a:number,b:number) => a+Math.random()*(b-a);
  type Flake = {x:number;y:number;r:number;speed:number;phase:number;alpha:number};
  let w=0,h=0,box=bar.getBoundingClientRect(),radius=0,raf=0,last=performance.now();
@@ -55,7 +56,7 @@ export function startSnow(bar: HTMLElement): () => void {
   for(let i=0;i<depth.length;i++){const x=Math.min(i*step,box.width);capCtx!.lineTo(box.left+x,base(i)-depth[i]);}
   for(let i=depth.length-1;i>=0;i--)capCtx!.lineTo(box.left+Math.min(i*step,box.width),base(i)+.7);
   capCtx!.closePath();
-  const gradient=capCtx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,'#ffffff');gradient.addColorStop(1,'#dce5ee');capCtx!.fillStyle=gradient;capCtx!.fill();capCtx!.restore();
+  const gradient=capCtx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,light.matches?'#f5f9ff':'#ffffff');gradient.addColorStop(1,light.matches?'#cddff5':'#dce5ee');capCtx!.fillStyle=gradient;capCtx!.fill();capCtx!.restore();
  }
  function frame(now:number){
   const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);ctx!.shadowBlur=0;
@@ -65,7 +66,7 @@ export function startSnow(bar: HTMLElement): () => void {
    flakes=flakes.filter(f=>{const before=f.y;f.phase+=dt;f.y+=f.speed*dt;f.x+=Math.sin(f.phase)*10*dt;
     const x=f.x-box.left;if(x>=0&&x<=box.width){const i=Math.min(depth.length-1,Math.max(0,Math.round(x/step)));const surface=box.top+edge(x)-depth[i];if(before<=surface&&f.y>=surface){deposit(x,f.r*.55);return false;}}
     if(f.y>h+5)return false;
-    ctx!.beginPath();ctx!.fillStyle='rgba(255,255,255,'+f.alpha+')';if(f.r>1.8){ctx!.shadowColor='rgba(255,255,255,.7)';ctx!.shadowBlur=5;}ctx!.arc(f.x,f.y,f.r,0,Math.PI*2);ctx!.fill();ctx!.shadowBlur=0;return true;});
+    ctx!.beginPath();ctx!.fillStyle=light.matches?'rgba(135,174,207,'+f.alpha+')':'rgba(255,255,255,'+f.alpha+')';if(f.r>1.8){ctx!.shadowColor=light.matches?'rgba(135,174,207,.5)':'rgba(255,255,255,.7)';ctx!.shadowBlur=5;}ctx!.arc(f.x,f.y,f.r,0,Math.PI*2);ctx!.fill();ctx!.shadowBlur=0;return true;});
    released=released.filter(f=>{
     f.phase+=dt;f.y+=f.speed*dt;f.x+=Math.sin(f.phase)*18*dt;
     if(f.y>h+5)return false;
