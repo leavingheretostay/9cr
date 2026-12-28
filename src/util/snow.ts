@@ -29,9 +29,9 @@ export function startSnow(bar: HTMLElement): () => void {
   if(n!==depth.length){const previous=depth;depth=new Float32Array(n);if(previous.length)for(let i=0;i<n;i++)depth[i]=previous[Math.round(i*(previous.length-1)/(n-1))];}
   if(old.width!==box.width) for(let i=0;i<n;i++)depth[i]=Math.min(depth[i],limit(i*step));
  }
- function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=document.documentElement.clientWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx!.setTransform(dpr,0,0,dpr,0,0);measure();const dpr=Math.min(devicePixelRatio||1,2);cap.width=Math.round(bar.clientWidth*dpr);cap.height=Math.round((bar.clientHeight+12)*dpr);capCtx!.setTransform(dpr,0,0,dpr,0,0);}
+ function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=document.documentElement.clientWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx!.setTransform(dpr,0,0,dpr,0,0);measure();cap.width=Math.round(bar.clientWidth*dpr);cap.height=Math.round((bar.clientHeight+12)*dpr);capCtx!.setTransform(dpr,0,0,dpr,0,0);}
  function deposit(x:number,amount:number){const c=Math.round(x/step);for(let i=Math.max(0,c-3);i<=Math.min(depth.length-1,c+3);i++){const dx=i-c;depth[i]=Math.min(limit(i*step),depth[i]+amount*Math.exp(-dx*dx/4));}}
- function sweep(e:PointerEvent){if(media.matches)return;const x=e.clientX-box.left,y=e.clientY-box.top;if(x<0||x>box.width||y < -14||y>box.height)return;const c=Math.round(x/step);for(let i=Math.max(0,c-12);i<=Math.min(depth.length-1,c+12);i++)depth[i]*=.25+Math.abs(i-c)/16;}
+ function sweep(e:PointerEvent){if(media.matches || !e.buttons)return;const x=e.clientX-box.left,y=e.clientY-box.top;if(x<0||x>box.width||y < -14||y>box.height)return;const c=Math.round(x/step);for(let i=Math.max(0,c-12);i<=Math.min(depth.length-1,c+12);i++)depth[i]*=Math.min(1,.35+Math.abs(i-c)/16);}
  function release(e:PointerEvent){
   if(media.matches)return;
   const x=e.clientX-box.left,y=e.clientY-box.top;
@@ -40,15 +40,15 @@ export function startSnow(bar: HTMLElement): () => void {
   for(let i=Math.max(0,c-9);i<=Math.min(depth.length-1,c+9);i++){
    const amount=depth[i]; if(amount<.35)continue;
    depth[i]=0;
-   for(let j=0;j<Math.ceil(amount*2);j++)
-    released.push({x:box.left+i*step+random(-2,2),y:box.top+edge(i*step),r:random(.6,1.5),speed:random(55,125),phase:random(0,6.28),alpha:random(.65,.95)});
+   for(let j=0;j<Math.ceil(amount*3);j++)
+    released.push({x:box.left+i*step+random(-2,2),y:box.top+edge(i*step)-amount,r:random(.6,1.5),speed:random(55,125),phase:random(0,6.28),alpha:random(.65,.95)});
   }
  }
  function drawCap(){
   capCtx!.clearRect(0,0,cap.width,cap.height);
   if(!depth.length)return;
   capCtx!.save();
-  capCtx!.translate(-box.left,-box.top+12);ctx!.beginPath();ctx!.rect(box.left,box.top-12,box.width,box.height+12);ctx!.clip();
+  capCtx!.beginPath();capCtx!.rect(0,0,box.width,bar.clientHeight+12);capCtx!.clip();capCtx!.translate(-box.left,-box.top+12);
   capCtx!.beginPath();
   const base=(i:number)=>box.top+edge(Math.min(i*step,box.width));
   capCtx!.moveTo(box.left,base(0));
@@ -58,7 +58,7 @@ export function startSnow(bar: HTMLElement): () => void {
   const gradient=capCtx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,'#ffffff');gradient.addColorStop(1,'#dce5ee');capCtx!.fillStyle=gradient;capCtx!.fill();capCtx!.restore();
  }
  function frame(now:number){
-  const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);
+  const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);ctx!.shadowBlur=0;
   if(media.matches){for(let i=0;i<depth.length;i++)depth[i]=limit(i*step)*.65;}
   else if(!document.hidden){
    for(let k=0;k<3;k++)deposit(random(0,box.width),dt*.28);
