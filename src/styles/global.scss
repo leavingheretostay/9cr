@@ -1,5 +1,5 @@
-@import url(theme.light.scss) (prefers-color-scheme: light);
-@import url(theme.dark.scss) (prefers-color-scheme: dark);
+@media (prefers-color-scheme: light) { @import "theme.light"; }
+@media (prefers-color-scheme: dark) { @import "theme.dark"; }
 
 * {
     box-sizing: inherit;
@@ -200,3 +200,9 @@ main:has(#home) > section:not(#home) h2 { font-size: clamp(2.2rem, 5.5vw, 4.5rem
  main:has(#home) > section:not(#home) h2 { font-size: clamp(2rem, 8vw, 3rem); }
  p { font-size: 1rem; line-height: 1.7; }
 }
+
+/* Shared page surface: no hard-coded near-black canvas. */
+html,body { background:var(--bg-color); color:var(--text-primary); }
+main { max-width:100%; }
+main > section { scroll-margin-top:6rem; }
+@media(max-width:868px){main > section {scroll-margin-top:1rem;} main {padding-bottom:5rem;} }

@@ -3,13 +3,13 @@
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
 
-    let y: number;
+    let y = 0;
     let bar: HTMLDivElement;
     let activeSection = 'home';
 
     const dispatch = createEventDispatcher();
 
-    onMount(() => startSnow(bar));
+    onMount(() => { updateActiveSection(); return startSnow(bar); });
 
     function openMuseum() {
         dispatch('museum');
@@ -40,7 +40,7 @@
         activeSection = current;
     }
 
-    $: if (typeof window !== 'undefined') {
+    $: if (typeof window !== 'undefined' && y >= 0) {
         updateActiveSection();
     }
 </script>

@@ -143,7 +143,7 @@
         function startDeleteComment(p: number, i: number) { showDeleteComment = true; deleteCommentTarget = { poem: p, index: i }; }
 </script>
 
-<NavHost />
+<NavHost on:museum={() => { showMuseum = true; museumScene = 0; }} />
 <main>
         <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
         <About />
