@@ -61,66 +61,6 @@
         function seek(e: MouseEvent | TouchEvent) { if (!audioEl) return; const bar = e.currentTarget as HTMLElement; const rect = bar.getBoundingClientRect(); audioEl.currentTime = (('touches' in e ? e.touches[0].clientX : (e as MouseEvent).clientX) - rect.left) / rect.width * audioEl.duration; }
         async function likeSong() { if (songLiked) return; songLiked = true; songLikes++; localStorage.setItem('song-liked','true'); if (supabase) await supabase.from('poem_likes').upsert({ poem_index: 99, like_count: songLikes }, { onConflict: 'poem_index' }); }
 
-        let atomAnimationFrame = 0;
-        let atomResizeCleanup: (() => void) | null = null;
-        let atomStartTimer: ReturnType<typeof setTimeout> | null = null;
-
-        function stopAtomParticles() {
-                if (atomStartTimer) clearTimeout(atomStartTimer);
-                atomStartTimer = null;
-                if (atomAnimationFrame) cancelAnimationFrame(atomAnimationFrame);
-                atomAnimationFrame = 0;
-                atomResizeCleanup?.();
-                atomResizeCleanup = null;
-        }
-
-        function startAtomParticles() {
-                stopAtomParticles();
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-                atomStartTimer = setTimeout(() => {
-                        atomStartTimer = null;
-                        const canvas = document.getElementById('atom-particles') as HTMLCanvasElement | null;
-                        const ctx = canvas?.getContext('2d');
-                        if (!canvas || !ctx || !showMuseum) return;
-
-                        const resizeCanvas = () => {
-                                canvas.width = window.innerWidth;
-                                canvas.height = window.innerHeight;
-                        };
-                        resizeCanvas();
-                        window.addEventListener('resize', resizeCanvas);
-                        atomResizeCleanup = () => window.removeEventListener('resize', resizeCanvas);
-
-                        const particles: { x: number; y: number; vx: number; vy: number; size: number }[] = [];
-                        const equations = ['E=mc²', 'F=ma', 'λ=h/p', 'ΔxΔp≥ℏ/2', 'iℏ∂ψ/∂t=Ĥψ', 'S=k log W', '∇·E=ρ/ε₀', 'P+V=constant'];
-                        for (let i = 0; i < 30; i++) {
-                                particles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2, size: Math.random()*2+0.5 });
-                        }
-                        let eqIndex = 0; let eqX = canvas.width; let eqY = Math.random() * canvas.height * 0.6 + canvas.height * 0.2;
-                        const anim = () => {
-                                if (!showMuseum || !canvas.isConnected) {
-                                        stopAtomParticles();
-                                        return;
-                                }
-                                if (document.hidden) {
-                                        atomAnimationFrame = requestAnimationFrame(anim);
-                                        return;
-                                }
-                                ctx.clearRect(0,0,canvas.width,canvas.height);
-                                const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-                                particles.forEach(p => { p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>canvas.width)p.vx*=-1; if(p.y<0||p.y>canvas.height)p.vy*=-1; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=accent; ctx.globalAlpha=0.35; ctx.fill(); });
-                                eqX -= 0.6;
-                                ctx.globalAlpha = 0.25; ctx.fillStyle = accent; ctx.font = '14px "Geist Mono", monospace';
-                                ctx.fillText(equations[eqIndex], eqX, eqY);
-                                if (eqX < -150) { eqX = canvas.width + 50; eqY = Math.random() * canvas.height * 0.6 + canvas.height * 0.2; eqIndex = (eqIndex + 1) % equations.length; }
-                                ctx.globalAlpha = 1;
-                                atomAnimationFrame = requestAnimationFrame(anim);
-                        };
-                        anim();
-                }, 100);
-        }
-
         onMount(async () => {
                 const savedLiked = localStorage.getItem('poem-liked'); if (savedLiked) try { liked = JSON.parse(savedLiked); } catch(e) {}
                 if (localStorage.getItem('song-liked') === 'true') songLiked = true;
@@ -195,7 +135,7 @@
                 } else {
                         showMuseum = false;
                         museumScene = 0;
-                        stopAtomParticles();
+
                 }
         }
         function openSheet(i: number) { activeSheet = i; }
@@ -205,7 +145,7 @@
 
 <NavHost />
 <main>
-        <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; startAtomParticles(); }} />
+        <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
         <About />
         <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
@@ -219,7 +159,7 @@
 
 {#if showMuseum}
         <div class="museum-overlay" on:click={nextMuseumScene}>
-                <canvas id="atom-particles"></canvas>
+
                 <div class="museum-scene" on:click|stopPropagation>
                         <div class="museum-icon">
                                 {#if museumScenes[museumScene].icon === 'physics'}
@@ -259,7 +199,7 @@
                 display: flex; align-items: center; justify-content: center; 
                 animation: fadeIn 0.5s ease; cursor: pointer; 
         }
-        #atom-particles { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
         .museum-scene { 
                 position: relative; z-index: 1;
                 text-align: center; padding: 2.5rem;
