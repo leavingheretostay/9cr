@@ -10,7 +10,7 @@ export function startSnow(bar: HTMLElement): () => void {
  const random = (a:number,b:number) => a+Math.random()*(b-a);
  type Flake = {x:number;y:number;r:number;speed:number;phase:number;alpha:number};
  let w=0,h=0,box=bar.getBoundingClientRect(),radius=0,raf=0,last=performance.now();
- let depth=new Float32Array(0),flakes:Flake[]=[];
+ let depth=new Float32Array(0),flakes:Flake[]=[],released:Flake[]=[];
  const step=2, maxDepth=4.5;
  const flake=(initial=false):Flake=>({x:random(0,w),y:initial?random(0,h):-5,r:random(.85,2.2),speed:random(20,50),phase:random(0,6.28),alpha:random(.55,.95)});
  const edge=(x:number)=>{const d=Math.min(x,box.width-x);return d>=radius?0:radius-Math.sqrt(Math.max(0,radius*radius-(radius-d)*(radius-d)));};
@@ -25,6 +25,18 @@ export function startSnow(bar: HTMLElement): () => void {
  function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=document.documentElement.clientWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx!.setTransform(dpr,0,0,dpr,0,0);measure();}
  function deposit(x:number,amount:number){const c=Math.round(x/step);for(let i=Math.max(0,c-3);i<=Math.min(depth.length-1,c+3);i++){const dx=i-c;depth[i]=Math.min(limit(i*step),depth[i]+amount*Math.exp(-dx*dx/4));}}
  function sweep(e:PointerEvent){if(media.matches)return;const x=e.clientX-box.left,y=e.clientY-box.top;if(x<0||x>box.width||y < -14||y>box.height)return;const c=Math.round(x/step);for(let i=Math.max(0,c-12);i<=Math.min(depth.length-1,c+12);i++)depth[i]*=.25+Math.abs(i-c)/16;}
+ function release(e:PointerEvent){
+  if(media.matches)return;
+  const x=e.clientX-box.left,y=e.clientY-box.top;
+  if(x<0||x>box.width||y < -18||y>18)return;
+  const c=Math.round(x/step);
+  for(let i=Math.max(0,c-9);i<=Math.min(depth.length-1,c+9);i++){
+   const amount=depth[i]; if(amount<.35)continue;
+   depth[i]=0;
+   for(let j=0;j<Math.ceil(amount*2);j++)
+    released.push({x:box.left+i*step+random(-2,2),y:box.top+edge(i*step),r:random(.6,1.5),speed:random(55,125),phase:random(0,6.28),alpha:random(.65,.95)});
+  }
+ }
  function drawCap(){
   if(!depth.length)return;
   ctx!.save();ctx!.beginPath();ctx!.rect(box.left,box.top-12,box.width,box.height+12);ctx!.clip();
@@ -45,11 +57,16 @@ export function startSnow(bar: HTMLElement): () => void {
     const x=f.x-box.left;if(x>=0&&x<=box.width){const i=Math.min(depth.length-1,Math.max(0,Math.round(x/step)));const surface=box.top+edge(x)-depth[i];if(before<=surface&&f.y>=surface){deposit(x,f.r*.55);return false;}}
     if(f.y>h+5)return false;
     ctx!.beginPath();ctx!.fillStyle='rgba(255,255,255,'+f.alpha+')';if(f.r>1.8){ctx!.shadowColor='rgba(255,255,255,.7)';ctx!.shadowBlur=5;}ctx!.arc(f.x,f.y,f.r,0,Math.PI*2);ctx!.fill();ctx!.shadowBlur=0;return true;});
+   released=released.filter(f=>{
+    f.phase+=dt;f.y+=f.speed*dt;f.x+=Math.sin(f.phase)*18*dt;
+    if(f.y>h+5)return false;
+    ctx!.beginPath();ctx!.fillStyle='rgba(255,255,255,'+f.alpha+')';ctx!.arc(f.x,f.y,f.r,0,Math.PI*2);ctx!.fill();return true;
+   });
    const wanted=Math.min(100,Math.max(42,Math.round(w*h/11000)));while(flakes.length<wanted)flakes.push(flake());
   }
   drawCap();raf=requestAnimationFrame(frame);
  }
  resize();if(!media.matches)flakes=Array.from({length:Math.min(100,Math.max(42,Math.round(w*h/11000)))},()=>flake(true));
- addEventListener('resize',resize);addEventListener('pointermove',sweep,{passive:true});const observer=new ResizeObserver(resize);observer.observe(bar);raf=requestAnimationFrame(frame);
- return ()=>{cancelAnimationFrame(raf);observer.disconnect();removeEventListener('resize',resize);removeEventListener('pointermove',sweep);canvas.remove();};
+ addEventListener('resize',resize);addEventListener('pointermove',sweep,{passive:true});addEventListener('pointerdown',release,{passive:true});const observer=new ResizeObserver(resize);observer.observe(bar);raf=requestAnimationFrame(frame);
+ return ()=>{cancelAnimationFrame(raf);observer.disconnect();removeEventListener('resize',resize);removeEventListener('pointermove',sweep);removeEventListener('pointerdown',release);canvas.remove();};
 }
