@@ -179,3 +179,23 @@ p {
         background-color: var(--elevation-one);
     }
 }
+
+/* Editorial design system: keep pixel type as a deliberate accent. */
+:root {
+    --font-one: "Space Grotesk", sans-serif;
+    --font-display: "Space Grotesk", sans-serif;
+    --space-section: clamp(3.5rem, 8vw, 7rem);
+}
+html { letter-spacing: -0.015em; }
+body { font-weight: 400; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+h2 { line-height: 1.08; letter-spacing: -0.055em; }
+h3 { line-height: 1.25; letter-spacing: -0.035em; }
+p { line-height: 1.65; letter-spacing: -0.01em; }
+main > section { margin-bottom: var(--space-section); }
+@media (max-width: 768px) {
+    .wrapper { width: calc(100% - 2.5rem) !important; }
+    main > section { margin-bottom: 3.5rem; }
+    h2 { font-size: clamp(1.75rem, 7vw, 2.5rem); }
+    p { font-size: 1rem; line-height: 1.7; }
+}
