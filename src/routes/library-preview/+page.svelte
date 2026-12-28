@@ -19,7 +19,7 @@
   });
   async function login() {
     if (!supabase) return;
-    await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/')}});
+    await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/'}});
   }
   function toggle(title: string) {
     if (!user) { login(); return; }
