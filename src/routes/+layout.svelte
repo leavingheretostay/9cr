@@ -51,96 +51,9 @@
                 window.addEventListener('resize', handleResize, { passive: true });
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
-                const canvas = document.getElementById('particles') as HTMLCanvasElement | null;
-                const context = canvas?.getContext('2d');
-                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-                let animationFrame = 0;
-                let particles: { x: number; y: number; vx: number; vy: number; size: number }[] = [];
-                const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#f59e0b';
-
-                const resizeCanvas = () => {
-                        if (!canvas) return;
-                        canvas.width = window.innerWidth;
-                        canvas.height = window.innerHeight;
-                        if (particles.length) {
-                                particles.forEach((particle) => {
-                                        particle.x = Math.min(particle.x, canvas.width);
-                                        particle.y = Math.min(particle.y, canvas.height);
-                                });
-                        }
-                };
-
-                const stopAnimation = () => {
-                        if (animationFrame) cancelAnimationFrame(animationFrame);
-                        animationFrame = 0;
-                };
-
-                const animate = () => {
-                        if (!canvas || !context || document.hidden || reducedMotion.matches) {
-                                stopAnimation();
-                                return;
-                        }
-
-                        context.clearRect(0, 0, canvas.width, canvas.height);
-                        context.fillStyle = accent;
-                        context.globalAlpha = 0.3;
-
-                        particles.forEach((particle) => {
-                                particle.x += particle.vx;
-                                particle.y += particle.vy;
-                                if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
-                                if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
-                                context.beginPath();
-                                context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-                                context.fill();
-                        });
-
-                        context.globalAlpha = 1;
-                        animationFrame = requestAnimationFrame(animate);
-                };
-
-                const startAnimation = () => {
-                        stopAnimation();
-                        if (!canvas || !context || document.hidden || reducedMotion.matches) return;
-                        if (!particles.length) {
-                                particles = Array.from({ length: 40 }, () => ({
-                                        x: Math.random() * canvas.width,
-                                        y: Math.random() * canvas.height,
-                                        vx: (Math.random() - 0.5) * 0.5,
-                                        vy: (Math.random() - 0.5) * 0.5,
-                                        size: Math.random() * 2 + 1
-                                }));
-                        }
-                        animationFrame = requestAnimationFrame(animate);
-                };
-
-                const handleVisibilityChange = () => {
-                        if (document.hidden) stopAnimation();
-                        else startAnimation();
-                };
-
-                const handleMotionPreferenceChange = () => {
-                        if (reducedMotion.matches) {
-                                stopAnimation();
-                                context?.clearRect(0, 0, canvas?.width ?? 0, canvas?.height ?? 0);
-                        } else {
-                                startAnimation();
-                        }
-                };
-
-                resizeCanvas();
-                startAnimation();
-                window.addEventListener('resize', resizeCanvas, { passive: true });
-                document.addEventListener('visibilitychange', handleVisibilityChange);
-                reducedMotion.addEventListener?.('change', handleMotionPreferenceChange);
-
                 return () => {
-                        stopAnimation();
                         window.removeEventListener('resize', handleResize);
-                        window.removeEventListener('resize', resizeCanvas);
                         window.removeEventListener('scroll', handleScroll);
-                        document.removeEventListener('visibilitychange', handleVisibilityChange);
-                        reducedMotion.removeEventListener?.('change', handleMotionPreferenceChange);
                         if (resizeTimer) clearTimeout(resizeTimer);
                         clearTimeout(scrollTimeout);
                 };
@@ -160,7 +73,7 @@
 
 <svelte:window on:click={playSFX} />
 
-<canvas id="particles"></canvas>
+
 
 {#if showBackTop}
         <button class="back-to-top" on:click={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top">
