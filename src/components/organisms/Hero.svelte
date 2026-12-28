@@ -277,4 +277,18 @@
                         font-size: 0.72rem;
                 }
         }
+
+        /* Editorial hero: deliberate rhythm and readable display type. */
+        section { margin-top: clamp(6rem, 12vw, 9rem); gap: clamp(2.5rem, 6vw, 5rem); }
+        .floating-tag { font-family: "Geist Pixel", monospace; letter-spacing: 0.06em; opacity: 0.65; }
+        .hero-kicker { margin-bottom: 1rem; letter-spacing: 0.1em; }
+        h1 { transform: none; font-weight: 600; letter-spacing: -0.075em; line-height: 0.98; }
+        h4 { margin-top: 1.5rem; line-height: 1.45; font-weight: 400; }
+        .socials { margin-top: 1.5rem; margin-bottom: 1.75rem; }
+        @media (max-width: 500px) {
+                section { margin-top: 6.5rem; margin-bottom: 3.75rem; }
+                .hero-kicker { margin-bottom: 0.8rem; }
+                h1 { font-size: clamp(4.2rem, 19vw, 6rem); }
+                h4 { margin-top: 1.25rem; font-size: 1.15rem; line-height: 1.55; }
+        }
 </style>
