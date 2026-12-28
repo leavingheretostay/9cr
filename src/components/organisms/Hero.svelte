@@ -164,7 +164,7 @@
                 font-size: clamp(4.8rem, 9.5vw, 7.8rem);
                 letter-spacing: -0.09em;
 
-                .char.long { color: var(--accent); }
+                .char.long { color: var(--text-secondary); }
 
                 .char {
                         display: inline-block;
