@@ -1,7 +1,7 @@
 <script lang="ts">
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
-    import { startSnow } from '../../util/snow.js';
+    import { startSnow } from '../../util/snow';
 
     let y: number;
     let bar: HTMLDivElement;
