@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY } from '$env/static/public';
 
 const supabaseUrl = (
-	env.PUBLIC_SUPABASE_URL || String(import.meta.env.PUBLIC_SUPABASE_URL || '')
+	PUBLIC_SUPABASE_URL
 ).trim();
 const supabaseAnonKey = (
-	env.PUBLIC_SUPABASE_ANON_KEY || String(import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '')
+	PUBLIC_SUPABASE_ANON_KEY
 ).trim();
 const hasSupabaseConfig = Boolean(supabaseUrl && supabaseAnonKey);
 
