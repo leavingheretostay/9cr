@@ -16,6 +16,7 @@
                 <span class="floating-tag">✦ Just a boy on the yellow brick road<br />searching for the wiz ✦</span>
         </div>
         <div class="hero-copy">
+                <div class="edition"><span>01 / 9CR</span><span>PERSONAL INDEX · 2026</span></div>
                 <p class="hero-kicker"><span class="kicker-dot"></span> PHYSICS · POETRY · THE WEB</p>
                 <h1 aria-label="Nasir">
                         <span class="char">N</span><span class="char long">a</span><span class="char">s</span><span
@@ -291,4 +292,11 @@
                 h1 { font-size: clamp(4.2rem, 19vw, 6rem); }
                 h4 { margin-top: 1.25rem; font-size: 1.15rem; line-height: 1.55; }
         }
+
+        /* Component-level redesign: intentionally visible in the first viewport. */
+        section#home { padding: 2rem; border: 1px solid color-mix(in srgb,var(--text-primary) 18%,transparent); border-radius: 2rem; background: linear-gradient(135deg,var(--elevation-one),transparent 70%); }
+        .edition { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid color-mix(in srgb,var(--text-primary) 20%,transparent); padding-bottom:1rem; margin-bottom:2rem; color:var(--text-secondary); font: 500 .68rem/1.4 var(--font-two); letter-spacing:.06em; }
+        .hero-copy h1 { font-family:"Space Grotesk",sans-serif; font-size:clamp(4rem,10vw,8rem); font-weight:700; }
+        @media(max-width:500px){section#home {padding:1.25rem;border-radius:1.4rem;display:block;} .edition {margin-bottom:1.5rem;} .hero-copy h1 {font-size:clamp(3.5rem,17vw,5rem);} }
+
 </style>
