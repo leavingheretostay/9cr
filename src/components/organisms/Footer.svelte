@@ -39,12 +39,91 @@
 
                 const setup = async () => {
                         await loadSignatures();
-                        if (supabase) {
-                                const auth = supabase.auth.onAuthStateChange((_event, session) => {
-                                        currentUser = session?.user ?? null;
-                                });
-                                unsubscribeAuth = () => auth.data.subscription.unsubscribe();
-                        };
+                        if (!supabase) return;
+                        await finalizeAuthFromUrl();
+                        await refreshSession();
+                        await syncUserSignatureStatus();
+
+                        // Count visitor (skip owner)
+                        const isOwner = localStorage.getItem('site-owner') === 'true';
+                        
+                        if (supabase && !isOwner) {
+                                const { data, error: fetchError } = await supabase
+                                        .from('visitor_count')
+                                        .select('count')
+                                        .eq('id', 1)
+                                        .single();
+
+                                if (!fetchError && data) {
+                                        const newCount = data.count + 1;
+                                        await supabase
+                                                .from('visitor_count')
+                                                .update({ count: newCount })
+                                                .eq('id', 1);
+
+                                        visitorCount = newCount;
+                                }
+                        } else if (supabase && isOwner) {
+                                const { data } = await supabase
+                                        .from('visitor_count')
+                                        .select('count')
+                                        .eq('id', 1)
+                                        .single();
+                                if (data) visitorCount = data.count;
+                        }
+
+                        if (!supabase) {
+                                return;
+                        }
+
+                        if (typeof window !== 'undefined') {
+                                const wantsSigning = consumeSignQueryFlag() || hasSignIntent();
+                                if (wantsSigning) {
+                                        focusSignatureWall();
+
+                                        authWaiting = true;
+                                        const hydrated = await waitForSessionHydration();
+                                        if (!currentUser) {
+                                                authWaiting = false;
+                                                if (!hydrated) {
+                                                        setSignIntent(false);
+                                                }
+                                                if (!errorMessage) {
+                                                        errorMessage = FOOTER_ERRORS.AUTH_FINISH_LOGIN;
+                                                }
+                                        }
+
+                                        if (currentUser && !hasSignedWithCurrentUser && !errorMessage) {
+                                                authWaiting = false;
+                                                setSignIntent(false);
+                                                modalOpen = true;
+                                        } else if (currentUser && hasSignedWithCurrentUser) {
+                                                authWaiting = false;
+                                                setSignIntent(false);
+                                                errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
+                                        }
+                                }
+                        }
+
+                        const auth = supabase.auth.onAuthStateChange((_event, sessionChange) => {
+                                const justSignedIn = Boolean(sessionChange?.user);
+                                currentUser = sessionChange?.user ?? null;
+                                if (currentUser) {
+                                        authWaiting = false;
+                                }
+
+                                void (async () => {
+                                        await syncUserSignatureStatus();
+                                        if (justSignedIn && currentUser && !hasSignedWithCurrentUser && hasSignIntent()) {
+                                                focusSignatureWall();
+                                                setSignIntent(false);
+                                                modalOpen = true;
+                                        }
+                                })();
+                        });
+
+                        unsubscribeAuth = () => auth.data.subscription.unsubscribe();
+                };
 
                 void setup();
 
@@ -79,6 +158,7 @@
                         return;
                 }
 
+                if (errorMessage) return;
                 setSignIntent(false);
                 modalOpen = true;
         }
@@ -128,7 +208,6 @@
                         return;
                 }
 
-
         }
 
         async function refreshSession() {
@@ -159,6 +238,19 @@
                                 errorMessage = userError.message;
                         }
                 }
+        }
+
+        async function waitForSessionHydration() {
+                for (let i = 0; i < 20; i += 1) {
+                        await refreshSession();
+                        if (currentUser) {
+                                await syncUserSignatureStatus();
+                                return true;
+                        }
+                        await new Promise((resolve) => setTimeout(resolve, 250));
+                }
+
+                return false;
         }
 
         function focusSignatureWall() {
