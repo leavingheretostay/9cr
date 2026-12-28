@@ -17,7 +17,7 @@
 
 html {
     box-sizing: border-box;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.025em;
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -54,7 +54,7 @@ body.stop-transitions * {
 }
 
 :root {
-    --font-one: "Geist Pixel", "Space Grotesk", sans-serif;
+    --font-one: "Space Grotesk", system-ui, sans-serif;
     --font-two: "Geist Mono", monospace;
     --bezier-one: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
