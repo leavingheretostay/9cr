@@ -1,19 +1,7 @@
 import { SIGN_INTENT_KEY } from './constants';
 
 function resolveAuthRedirectOrigin() {
-	const configuredUrl = String(
-		import.meta.env.PUBLIC_SITE_URL || import.meta.env.PUBLIC_APP_URL || ''
-	).trim();
-
-	if (!configuredUrl) {
-		return window.location.origin;
-	}
-
-	try {
-		return new URL(configuredUrl).origin;
-	} catch {
-		return window.location.origin;
-	}
+	return window.location.origin;
 }
 
 export function setSignIntent(active: boolean) {
