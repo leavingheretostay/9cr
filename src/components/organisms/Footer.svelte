@@ -1,7 +1,6 @@
 <script lang="ts">
         import { onMount } from 'svelte';
         import type { User } from '@supabase/supabase-js';
-        import Tooltip from '../atoms/Tooltip.svelte';
         import Socials from '../molecules/Socials.svelte';
         import SignatureModal from '../molecules/SignatureModal.svelte';
         import SignatureWall from '../molecules/SignatureWall.svelte';
@@ -9,11 +8,8 @@
         import type { FooterSignature, SignaturePayload } from '../../util/types';
         import {
                 buildAuthRedirectUrl,
-                clearLocationHash,
                 consumeSignQueryFlag,
-                extractSessionTokensFromHash,
                 hasSignIntent,
-                readAuthCallbackError,
                 setSignIntent
         } from '../../util/authHelpers';
         import { FOOTER_ERRORS } from '../../util/constants';
@@ -43,95 +39,12 @@
 
                 const setup = async () => {
                         await loadSignatures();
-
-                        // Count visitor (skip owner)
-                        const isOwner = localStorage.getItem('site-owner') === 'true';
-                        
-                        if (supabase && !isOwner) {
-                                const { data, error: fetchError } = await supabase
-                                        .from('visitor_count')
-                                        .select('count')
-                                        .eq('id', 1)
-                                        .single();
-
-                                if (!fetchError && data) {
-                                        const newCount = data.count + 1;
-                                        await supabase
-                                                .from('visitor_count')
-                                                .update({ count: newCount })
-                                                .eq('id', 1);
-
-                                        visitorCount = newCount;
-                                }
-                        } else if (supabase && isOwner) {
-                                const { data } = await supabase
-                                        .from('visitor_count')
-                                        .select('count')
-                                        .eq('id', 1)
-                                        .single();
-                                if (data) visitorCount = data.count;
-                        }
-
-                        if (!supabase) {
-                                return;
-                        }
-
-                        await finalizeAuthFromUrl();
-                        await refreshSession();
-                        await syncUserSignatureStatus();
-
-                        if (typeof window !== 'undefined') {
-                                const callbackError = readAuthCallbackError();
-                                if (callbackError) {
-                                        errorMessage = callbackError;
-                                }
-                                const wantsSigning = consumeSignQueryFlag() || hasSignIntent();
-                                if (wantsSigning) {
-                                        focusSignatureWall();
-
-                                        authWaiting = true;
-                                        const hydrated = await waitForSessionHydration();
-                                        if (!currentUser) {
-                                                authWaiting = false;
-                                                if (!hydrated) {
-                                                        setSignIntent(false);
-                                                }
-                                                if (!errorMessage) {
-                                                        errorMessage = FOOTER_ERRORS.AUTH_FINISH_LOGIN;
-                                                }
-                                        }
-
-                                        if (currentUser && !hasSignedWithCurrentUser) {
-                                                authWaiting = false;
-                                                setSignIntent(false);
-                                                modalOpen = true;
-                                        } else if (currentUser && hasSignedWithCurrentUser) {
-                                                authWaiting = false;
-                                                setSignIntent(false);
-                                                errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
-                                        }
-                                }
-                        }
-
-                        const auth = supabase.auth.onAuthStateChange((_event, sessionChange) => {
-                                const justSignedIn = Boolean(sessionChange?.user);
-                                currentUser = sessionChange?.user ?? null;
-                                if (currentUser) {
-                                        authWaiting = false;
-                                }
-
-                                void (async () => {
-                                        await syncUserSignatureStatus();
-                                        if (justSignedIn && currentUser && !hasSignedWithCurrentUser && hasSignIntent()) {
-                                                focusSignatureWall();
-                                                setSignIntent(false);
-                                                modalOpen = true;
-                                        }
-                                })();
-                        });
-
-                        unsubscribeAuth = () => auth.data.subscription.unsubscribe();
-                };
+                        if (supabase) {
+                                const auth = supabase.auth.onAuthStateChange((_event, session) => {
+                                        currentUser = session?.user ?? null;
+                                });
+                                unsubscribeAuth = () => auth.data.subscription.unsubscribe();
+                        };
 
                 void setup();
 
@@ -149,6 +62,7 @@
                 }
 
                 await refreshSession();
+                if (currentUser) await syncUserSignatureStatus();
                 if (currentUser && authWaiting) {
                         authWaiting = false;
                 }
@@ -214,20 +128,7 @@
                         return;
                 }
 
-                const tokens = extractSessionTokensFromHash();
-                if (tokens) {
-                        const { error } = await supabase.auth.setSession({
-                                access_token: tokens.accessToken,
-                                refresh_token: tokens.refreshToken
-                        });
 
-                        if (error) {
-                                errorMessage = error.message;
-                                return;
-                        }
-
-                        clearLocationHash();
-                }
         }
 
         async function refreshSession() {
@@ -258,19 +159,6 @@
                                 errorMessage = userError.message;
                         }
                 }
-        }
-
-        async function waitForSessionHydration() {
-                for (let i = 0; i < 20; i += 1) {
-                        await refreshSession();
-                        if (currentUser) {
-                                await syncUserSignatureStatus();
-                                return true;
-                        }
-                        await new Promise((resolve) => setTimeout(resolve, 250));
-                }
-
-                return false;
         }
 
         function focusSignatureWall() {
