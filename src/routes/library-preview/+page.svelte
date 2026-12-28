@@ -8,8 +8,8 @@
   ];
   let active = '';
   let query = '';
-  let user = null;
-  let saved = [];
+  let user: import('@supabase/supabase-js').User | null = null;
+  let saved: string[] = [];
   import { onMount } from 'svelte';
   onMount(() => {
     if (!supabase) return;
@@ -21,7 +21,7 @@
     if (!supabase) return;
     await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/library-preview'}});
   }
-  function toggle(title) {
+  function toggle(title: string) {
     if (!user) { login(); return; }
     saved = saved.includes(title) ? saved.filter(x=>x!==title) : [...saved,title];
   }
