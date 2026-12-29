@@ -1,7 +1,8 @@
 <script lang="ts">
  import { onDestroy, tick } from 'svelte';
  import art from '../../util/art.json';
- const galleryArt=[{name:'Portrait',src:'/art/my-photo.png',position:'center'},...art];
+ type GalleryItem={name:string;src?:string;position?:string;subtitle?:string;commission?:boolean;tall?:boolean};
+ const galleryArt:GalleryItem[]=[{name:'Portrait',src:'/art/my-photo.png',position:'center'},...art];
  let order=galleryArt.map((_,i)=>i), drag=0, startX=0, startY=0, leaving=0, pointer:number|null=null, moved=false, timer:ReturnType<typeof setTimeout>, zoom:number|null=null, closeButton:HTMLButtonElement, trigger:HTMLElement;
  function move(direction:number){if(leaving||galleryArt.length<2)return;leaving=direction;timer=setTimeout(()=>{order=direction<0?[...order.slice(1),order[0]]:[order[order.length-1],...order.slice(0,-1)];drag=0;leaving=0;},260);}
  function down(e:PointerEvent){if(e.button!==0||zoom!==null)return;pointer=e.pointerId;startX=e.clientX;startY=e.clientY;drag=0;moved=false;}
