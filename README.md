@@ -2,7 +2,7 @@
 
 > *Just a boy on the yellow brick road, searching for the viz.*
 
-A personal website by **Nasir Lone** — physics postgraduate, poet, and developer from Kashmir. A small corner of the internet for things worth keeping.
+Not just about me anymore. Come in, press play, read, stay a while, and leave your footsteps by signing the website.
 
 **[Visit the website ↗](https://9cr.pages.dev)**
 
@@ -16,7 +16,7 @@ A personal website by **Nasir Lone** — physics postgraduate, poet, and develop
 | **Bookshelf** | Books worth returning to. |
 | **Art gallery** | A collection of personal artwork. |
 | **Music** | A player for listening directly on the site. |
-| **Signature wall** | A place for visitors to leave their mark. |
+| **Signature wall** | Leave your footsteps by signing the website. |
 | **My journey** | A cinematic glimpse into the story behind the site. |
 
 ## Built with
