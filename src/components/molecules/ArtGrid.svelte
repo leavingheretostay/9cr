@@ -1,8 +1,9 @@
 <script lang="ts">
  import { onDestroy, tick } from 'svelte';
  import art from '../../util/art.json';
- let order=art.map((_,i)=>i), drag=0, startX=0, startY=0, leaving=0, pointer:number|null=null, moved=false, timer:ReturnType<typeof setTimeout>, zoom:number|null=null, closeButton:HTMLButtonElement, trigger:HTMLElement;
- function move(direction:number){if(leaving||art.length<2)return;leaving=direction;timer=setTimeout(()=>{order=direction<0?[...order.slice(1),order[0]]:[order[order.length-1],...order.slice(0,-1)];drag=0;leaving=0;},260);}
+ const galleryArt=[{name:'Portrait',src:'/art/my-photo.png',position:'center'},...art];
+ let order=galleryArt.map((_,i)=>i), drag=0, startX=0, startY=0, leaving=0, pointer:number|null=null, moved=false, timer:ReturnType<typeof setTimeout>, zoom:number|null=null, closeButton:HTMLButtonElement, trigger:HTMLElement;
+ function move(direction:number){if(leaving||galleryArt.length<2)return;leaving=direction;timer=setTimeout(()=>{order=direction<0?[...order.slice(1),order[0]]:[order[order.length-1],...order.slice(0,-1)];drag=0;leaving=0;},260);}
  function down(e:PointerEvent){if(e.button!==0||zoom!==null)return;pointer=e.pointerId;startX=e.clientX;startY=e.clientY;drag=0;moved=false;}
  function motion(e:PointerEvent){if(pointer!==e.pointerId||leaving)return;const x=e.clientX-startX,y=e.clientY-startY;if(Math.abs(x)>Math.abs(y)&&Math.abs(x)>8){drag=x;moved=true;}}
  function up(e:PointerEvent){if(pointer!==e.pointerId)return;pointer=null;if(Math.abs(drag)>55)move(drag>0?1:-1);else drag=0;}
@@ -15,17 +16,17 @@
 <div class="gallery">
  <div class="deck" role="region" aria-label="Swipe through artwork" on:pointerdown={down} on:pointermove={motion} on:pointerup={up} on:pointercancel={()=>{pointer=null;drag=0;}} >
  {#each order as i,pos (i)}
- <button class="art" class:top={pos===0} class:departing={pos===0&&leaving!==0} style={`--depth:${pos};--visible:${pos<3?1:0};--x:${pos===0?(leaving?leaving*140:drag):0}px;--turn:${pos===0?(leaving?leaving*12:drag/20):pos%2?-5:5}deg;--offset:${pos%2?-9:9}px;`} tabindex={pos===0?0:-1} aria-label={'Zoom '+art[i].name} on:click={(e)=>open(e,i)}><img src={'/art/'+art[i].name+'.webp'} alt={art[i].name} draggable="false" style:object-position={art[i].position||'center'}/></button>
+ <button class="art" class:top={pos===0} class:departing={pos===0&&leaving!==0} style={`--depth:${pos};--visible:${pos<3?1:0};--x:${pos===0?(leaving?leaving*140:drag):0}px;--turn:${pos===0?(leaving?leaving*12:drag/20):pos%2?-5:5}deg;--offset:${pos%2?-9:9}px;`} tabindex={pos===0?0:-1} aria-label={'Zoom '+galleryArt[i].name} on:click={(e)=>open(e,i)}><img src={(galleryArt[i].src||'/art/'+galleryArt[i].name+'.webp')} alt={galleryArt[i].name} draggable="false" style:object-position={galleryArt[i].position||'center'}/></button>
  {/each}
  </div>
- <div class="controls"><button on:click={()=>move(-1)} aria-label="Previous artwork">←</button><span aria-live="polite">{order[0]+1} / {art.length}</span><button on:click={()=>move(1)} aria-label="Next artwork">→</button></div>
+ <div class="controls"><button on:click={()=>move(-1)} aria-label="Previous artwork">←</button><span aria-live="polite">{order[0]+1} / {galleryArt.length}</span><button on:click={()=>move(1)} aria-label="Next artwork">→</button></div>
 </div>
 {#if zoom!==null}
 <div class="overlay" role="presentation" on:click={close}>
- <div class="viewer" role="dialog" aria-modal="true" aria-label={art[zoom].name} on:click|stopPropagation>
+ <div class="viewer" role="dialog" aria-modal="true" aria-label={galleryArt[zoom].name} on:click|stopPropagation>
  <button bind:this={closeButton} class="close" aria-label="Close artwork" on:click={close}>×</button>
- <img src={'/art/'+art[zoom].name+'.webp'} alt={art[zoom].name} on:contextmenu={(e)=>{if(zoom!==null&&art[zoom].commission)e.preventDefault();}}/>
- <p>{art[zoom].name}</p>{#if art[zoom].subtitle}<small>{art[zoom].subtitle}</small>{/if}
+ <img src={(galleryArt[zoom].src||'/art/'+galleryArt[zoom].name+'.webp')} alt={galleryArt[zoom].name} on:contextmenu={(e)=>{if(zoom!==null&&galleryArt[zoom].commission)e.preventDefault();}}/>
+ <p>{galleryArt[zoom].name}</p>{#if galleryArt[zoom].subtitle}<small>{galleryArt[zoom].subtitle}</small>{/if}
  </div>
 </div>
 {/if}
