@@ -2,7 +2,6 @@
         import { onMount } from 'svelte';
         import NavHost from '../components/molecules/NavHost.svelte';
         import Hero from '../components/organisms/Hero.svelte';
-        import About from '../components/organisms/About.svelte';
         import Art from '../components/organisms/Art.svelte';
         import Repos from '../components/organisms/Repos.svelte';
         import Footer from '../components/organisms/Footer.svelte';
@@ -146,7 +145,6 @@
 <NavHost on:museum={() => { showMuseum = true; museumScene = 0; }} />
 <main>
         <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
-        <About />
         <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
         <Bookshelf />
