@@ -4,6 +4,7 @@ type Book={id:string;title:string;author:string;file:string};
 type Pub={count:number;cover:string;chapter:(n:number)=>Promise<string>;dispose:()=>void};
 let books:Book[]=[],covers:Record<string,string>={},active:Book|null=null,pub:Pub|null=null,frame:HTMLIFrameElement,close:HTMLButtonElement;
 let chapter=0,page=0,pages=1,html='',controls=false,settings=false,contents=false,busy=false,error='',font=20,theme='light',line=1.6,margin=24,start=0,sx=0,sy=0;
+const epubModuleUrl: string = '/books/epub.js';
 let engine:any,token=0,observer:ResizeObserver,opener:HTMLElement;
 const themes:Record<string,[string,string]>={light:['#fff','#202124'],sepia:['#f4ecd8','#44392b'],dark:['#202124','#e4e4e4']};
 onMount(()=>{let alive=true;const loaded:Pub[]=[];(async()=>{try{engine=await import(/* @vite-ignore */ epubModuleUrl);books=await(await fetch('/books/catalog.json')).json();await Promise.all(books.map(async b=>{const p=await engine.openEpub(b.file);if(!alive){p.dispose();return;}loaded.push(p);covers={...covers,[b.id]:p.cover};}));}catch{error='Unable to load library.';}})();return()=>{alive=false;loaded.forEach(p=>p.dispose());pub?.dispose();observer?.disconnect();};});
