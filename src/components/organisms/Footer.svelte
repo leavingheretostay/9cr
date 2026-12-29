@@ -2,7 +2,6 @@
         import { onMount } from 'svelte';
         import type { User } from '@supabase/supabase-js';
         import Tooltip from '../atoms/Tooltip.svelte';
-        import Socials from '../molecules/Socials.svelte';
         import SignatureModal from '../molecules/SignatureModal.svelte';
         import SignatureWall from '../molecules/SignatureWall.svelte';
         import { supabase } from '../../util/supabase';
@@ -359,7 +358,6 @@
 />
 
 <footer class="wrapper">
-        <Socials />
         {#if visitorCount !== null}
                 <div class="visitor-badge">
                         <span class="visitor-dot"></span>
