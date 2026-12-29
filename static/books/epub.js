@@ -58,7 +58,7 @@ export async function openEpub(url) {
   if(coverUrl&&!hasText&&paths.length&&paths.every(v=>v===coverUrl))return null;
   return doc.body.innerHTML;
  }
- const original=chapters.slice();const rendered=await Promise.all(original.map(render));const coverDocPath=guide?resolve(opf,attr(guide,'href')):'';const first=original[0];const firstIsCover=!!coverUrl&&!!first&&(first.path===coverDocPath||/(^|\\/)(titlepage|cover)(\\.[^.]+)$/i.test(first.path));const pages=[];if(coverUrl)pages.push('<div class="reader-cover"><img src="'+coverUrl+'" alt="Book cover"></div>');for(let i=0;i<rendered.length;i++){if(i===0&&firstIsCover)continue;if(rendered[i]!==null)pages.push(rendered[i]);}chapters=pages;
+ const original=chapters.slice();const rendered=await Promise.all(original.map(render));const coverDocPath=guide?resolve(opf,attr(guide,'href')):'';const first=original[0];const firstName=first?.path.split('/').pop().toLowerCase();const firstIsCover=!!coverUrl&&!!first&&(first.path===coverDocPath||['titlepage','cover'].some(name=>firstName===name||firstName.startsWith(name+'.')));const pages=[];if(coverUrl)pages.push('<div class="reader-cover"><img src="'+coverUrl+'" alt="Book cover"></div>');for(let i=0;i<rendered.length;i++){if(i===0&&firstIsCover)continue;if(rendered[i]!==null)pages.push(rendered[i]);}chapters=pages;
  async function chapter(index){return pages[index]||'';}
  return {count:chapters.length,cover:coverUrl,chapter,dispose(){urls.forEach(URL.revokeObjectURL);urls.clear();}};
 }
