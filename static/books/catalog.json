@@ -1,0 +1,23 @@
+[
+  {
+    "id": "love-her-wild",
+    "title": "Love Her Wild",
+    "author": "Atticus",
+    "file": "/books/love-her-wild.epub",
+    "category": "POETRY"
+  },
+  {
+    "id": "secrets-of-divine-love",
+    "title": "Secrets of Divine Love",
+    "author": "A. Helwa",
+    "file": "/books/secrets-of-divine-love.epub",
+    "category": "SPIRITUALITY"
+  },
+  {
+    "id": "you-are-the-best-wife",
+    "title": "You Are the Best Wife",
+    "author": "Ajay K. Pandey",
+    "file": "/books/you-are-the-best-wife.epub",
+    "category": "FICTION"
+  }
+]

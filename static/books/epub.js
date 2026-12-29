@@ -1,0 +1,64 @@
+const dec = new TextDecoder();
+const xml = bytes => new DOMParser().parseFromString(dec.decode(bytes),'application/xml');
+const attr = (node,key) => node?.getAttribute(key) || '';
+const resolve = (base, href) => {
+ const u = new URL(href, 'https://epub.invalid/' + base);
+ if(u.origin !== 'https://epub.invalid') return '';
+ return decodeURIComponent(u.pathname.slice(1));
+};
+export async function openEpub(url) {
+ const response=await fetch(url); if(!response.ok) throw Error('Book unavailable');
+ const data=new Uint8Array(await response.arrayBuffer()), view=new DataView(data.buffer);
+ let end=-1; for(let i=data.length-22;i>=Math.max(0,data.length-65557);i--) if(view.getUint32(i,true)===0x06054b50){end=i;break;}
+ if(end<0) throw Error('Invalid EPUB archive');
+ const entries=new Map(); let p=view.getUint32(end+16,true);
+ for(let n=view.getUint16(end+10,true);n--;){
+  if(view.getUint32(p,true)!==0x02014b50) throw Error('Invalid ZIP directory');
+  const method=view.getUint16(p+10,true), size=view.getUint32(p+20,true), nl=view.getUint16(p+28,true), el=view.getUint16(p+30,true), cl=view.getUint16(p+32,true), offset=view.getUint32(p+42,true);
+  entries.set(dec.decode(data.slice(p+46,p+46+nl)),{method,size,offset}); p+=46+nl+el+cl;
+ }
+ async function read(path){
+  const e=entries.get(path); if(!e) throw Error('Missing EPUB resource: '+path);
+  const start=e.offset+30+view.getUint16(e.offset+26,true)+view.getUint16(e.offset+28,true), bytes=data.slice(start,start+e.size);
+  if(e.method===0) return bytes;
+  if(e.method!==8 || typeof DecompressionStream==='undefined') throw Error('This browser cannot decompress EPUB files');
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+ }
+ const container=xml(await read('META-INF/container.xml'));
+ const opf=attr(container.getElementsByTagName('rootfile')[0],'full-path'); if(!opf) throw Error('EPUB package missing');
+ const packageDoc=xml(await read(opf)), items=[...packageDoc.getElementsByTagName('item')];
+ const manifest=new Map(items.map(i=>[attr(i,'id'),{path:resolve(opf,attr(i,'href')),type:attr(i,'media-type'),properties:attr(i,'properties')}]));
+ let chapters=[...packageDoc.getElementsByTagName('itemref')].map(i=>manifest.get(attr(i,'idref'))).filter(Boolean);
+ if(!chapters.length) throw Error('No readable chapters');
+ const urls=new Map();
+ async function asset(path,type){if(!entries.has(path)) return ''; if(!urls.has(path)) urls.set(path,URL.createObjectURL(new Blob([await read(path)],{type})));return urls.get(path);}
+ const coverId=attr([...packageDoc.getElementsByTagName('meta')].find(i=>attr(i,'name')==='cover'),'content');
+ const cover=items.find(i=>attr(i,'properties').split(' ').includes('cover-image')) || items.find(i=>attr(i,'id')===coverId);
+ const coverItem=cover&&manifest.get(attr(cover,'id'));
+ const guide=packageDoc.querySelector('guide reference[type="cover"]');
+ let coverPath=coverItem?.path||'';
+ if(!coverPath&&guide){const gp=resolve(opf,attr(guide,'href'));if(entries.has(gp)){try{const gd=new DOMParser().parseFromString(dec.decode(await read(gp)),'text/html');const im=gd.querySelector('img[src],image[href],image[xlink\\:href]');if(im)coverPath=resolve(gp,im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href'));}catch{}}}
+ const coverUrl=coverPath?await asset(coverPath,coverItem?.type||'image/'+(coverPath.split('.').pop()==='jpg'?'jpeg':coverPath.split('.').pop())):'';
+ async function render(item){
+  const doc=new DOMParser().parseFromString(dec.decode(await read(item.path)),'text/html');
+  doc.querySelectorAll('script,iframe,object,embed,form,base,meta,link').forEach(n=>n.remove());
+  for(const el of doc.querySelectorAll('*')) for(const a of [...el.attributes]) {
+   if(/^on/i.test(a.name)||['srcdoc','action','formaction'].includes(a.name)||/url\s*\(|expression\s*\(/i.test(a.value)) el.removeAttribute(a.name);
+  }
+  for(const el of doc.querySelectorAll('img[src],image[href],image[xlink\\:href]')){
+   const key=el.hasAttribute('src')?'src':el.hasAttribute('href')?'href':'xlink:href', val=el.getAttribute(key);
+   const path=resolve(item.path,val); const target=await asset(path,'image/'+(path.split('.').pop()==='svg'?'svg+xml':path.split('.').pop()==='jpg'?'jpeg':path.split('.').pop()));
+   if(target) el.setAttribute(key,target); else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
+  }
+  for(const a of doc.querySelectorAll('a[href]')) { const href=a.getAttribute('href'); if(href.startsWith('#')) continue; const path=resolve(item.path,href); const next=chapters.findIndex(c=>c.path===path); if(next>=0) a.setAttribute('href','#'); else a.removeAttribute('href'); }
+  for(const svg of doc.querySelectorAll('svg')){if(!svg.querySelector('image, text, path, rect, circle'))svg.remove();}
+  const hasText=!!doc.body.textContent.trim(), hasMedia=!!doc.body.querySelector('img,svg');
+  if(!hasText&&!hasMedia)return null;
+  const media=[...doc.body.querySelectorAll('img, image')];const paths=media.map(el=>el.getAttribute('src')||el.getAttribute('href')||el.getAttribute('xlink:href'));
+  if(coverUrl&&!hasText&&paths.length&&paths.every(v=>v===coverUrl))return null;
+  return doc.body.innerHTML;
+ }
+ const original=chapters.slice();const rendered=await Promise.all(original.map(render));const coverDocPath=guide?resolve(opf,attr(guide,'href')):'';const first=original[0];const firstName=first?.path.split('/').pop().toLowerCase();const firstIsCover=!!coverUrl&&!!first&&(first.path===coverDocPath||['titlepage','cover'].some(name=>firstName===name||firstName.startsWith(name+'.')));const pages=[];if(coverUrl)pages.push('<div class="reader-cover"><img src="'+coverUrl+'" alt="Book cover"></div>');for(let i=0;i<rendered.length;i++){if(i===0&&firstIsCover)continue;if(rendered[i]!==null)pages.push(rendered[i]);}chapters=pages;
+ async function chapter(index){return pages[index]||'';}
+ return {count:chapters.length,cover:coverUrl,chapter,dispose(){urls.forEach(URL.revokeObjectURL);urls.clear();}};
+}

@@ -1,21 +1,17 @@
 <script>
         import HeroImage from '../../components/atoms/HeroImage.svelte';
-        import Button from '../atoms/Button.svelte';
+
         import Socials from '../molecules/Socials.svelte';
-        import { createEventDispatcher } from 'svelte';
 
-        const dispatch = createEventDispatcher();
 
-        function handleClick() {
-                dispatch('cinematic');
-        }
+
+
+
 </script>
 
 <section id="home" class="wrapper">
-        <div class="hero-top">
-                <span class="floating-tag">✦ Just a boy on the yellow brick road<br />searching for the wiz ✦</span>
-        </div>
         <div class="hero-copy">
+                <div class="edition"><span>01 / 9CR</span><span>PERSONAL INDEX · 2026</span></div>
                 <p class="hero-kicker"><span class="kicker-dot"></span> PHYSICS · POETRY · THE WEB</p>
                 <h1 aria-label="Nasir">
                         <span class="char">N</span><span class="char long">a</span><span class="char">s</span><span
@@ -26,7 +22,7 @@
                 <div class="socials">
                         <Socials />
                 </div>
-                <Button side on:click={handleClick}>Anyway, here ↓</Button>
+                <a class="portfolio-link" href="https://whois9cr.pages.dev">Anyway, here ↓</a>
         </div>
         <HeroImage />
 </section>
@@ -72,49 +68,7 @@
                 }
         }
 
-        .hero-top {
-                position: absolute;
-                top: -1.8rem;              /* lowered from -2.8rem → more breathing room above the name */
-                left: 50%;
-                transform: translateX(-50%);
-                z-index: 1;
-                width: 100%;
-                text-align: center;
-                padding: 0 1rem;
-                
-                @media screen and (max-width: 868px) {
-                        top: -2.5rem;         /* tablet – unchanged */
-                }
-                @media screen and (max-width: 600px) {
-                        top: -3.2rem;
-                }
-        }
-
-        .floating-tag {
-                font-family: var(--font-one);
-                font-size: 0.75rem;
-                color: var(--accent);
-                opacity: 0.5;
-                letter-spacing: 1.5px;
-                text-transform: lowercase;
-                animation: floatTag 4s ease-in-out infinite;
-                line-height: 1.3;
-                display: inline-block;
-                max-width: 90vw;
-                
-                @media screen and (max-width: 600px) {
-                        font-size: 0.85rem;
-                }
-                @media screen and (max-width: 400px) {
-                        font-size: 0.78rem;
-                }
-        }
-
-        @keyframes floatTag {
-                0%, 100% { transform: translateY(0); opacity: 0.45; }
-                50%      { transform: translateY(-4px); opacity: 0.6; }
-        }
-
+        .portfolio-link{display:block;width:max-content;padding:1rem 2rem 1rem 3rem;border:1px solid var(--elevation-four);border-radius:16px;background:var(--elevation-one);color:var(--accent);font:300 1.6rem var(--font-two);letter-spacing:-.075em;text-decoration:none;position:relative}.portfolio-link:before{content:'';position:absolute;left:0;top:0;bottom:0;width:1.6rem;border-radius:16px 0 0 16px;background:var(--accent)}.portfolio-link:hover{filter:brightness(110%)}@media(max-width:868px){.portfolio-link{width:100%;text-align:center;padding:1rem 2rem;font-size:clamp(1.1rem,2vw,1.9rem)}.portfolio-link:before{display:none}}
         .hero-copy {
                 min-width: 0;
                 flex: 1 1 54%;
@@ -256,25 +210,31 @@
                         max-width: 34rem;
                 }
 
-                .floating-tag {
-                        max-width: 100%;
-                        letter-spacing: 0.04em;
-                        overflow-wrap: anywhere;
-                }
-
                 .socials {
                         margin-top: 0.8rem;
                         margin-bottom: 1.25rem;
                 }
         }
 
-        @media screen and (max-width: 360px) {
-                .hero-top {
-                        padding-inline: 0.25rem;
-                }
 
-                .floating-tag {
-                        font-size: 0.72rem;
-                }
+
+        /* Editorial hero: deliberate rhythm and readable display type. */
+        section { margin-top: clamp(2.625rem, 4.75vw, 3.75rem); gap: clamp(2.5rem, 6vw, 5rem); }
+        .hero-kicker { margin-bottom: 1rem; letter-spacing: 0.1em; }
+        h1 { transform: none; font-weight: 600; letter-spacing: -0.075em; line-height: 0.98; }
+        h4 { margin-top: 1.5rem; line-height: 1.45; font-weight: 400; }
+        .socials { margin-top: 1.5rem; margin-bottom: 1.75rem; }
+        @media (max-width: 500px) {
+                section { margin-top: 2.75rem; margin-bottom: 3.75rem; }
+                .hero-kicker { margin-bottom: 0.8rem; }
+                h1 { font-size: clamp(4.2rem, 19vw, 6rem); }
+                h4 { margin-top: 1.25rem; font-size: 1.15rem; line-height: 1.55; }
         }
+
+        /* Component-level redesign: intentionally visible in the first viewport. */
+        section#home { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid color-mix(in srgb,var(--text-primary) 18%,transparent); border-radius: 2rem; background: linear-gradient(135deg,var(--elevation-one),transparent 70%); }
+        .edition { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid color-mix(in srgb,var(--text-primary) 20%,transparent); padding-bottom:1rem; margin-bottom:2rem; color:var(--text-secondary); font: 500 .68rem/1.4 var(--font-two); letter-spacing:.06em; }
+        .hero-copy h1 { font-family:"Space Grotesk",sans-serif; font-size:clamp(4rem,10vw,8rem); font-weight:700; }
+        @media(max-width:500px){section#home {padding:1.25rem;border-radius:1.4rem;display:block;} .edition {margin-bottom:1.5rem;} .hero-copy h1 {font-size:clamp(3.5rem,17vw,5rem);} }
+
 </style>
