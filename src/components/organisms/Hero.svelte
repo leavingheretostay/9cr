@@ -1,14 +1,12 @@
 <script>
         import HeroImage from '../../components/atoms/HeroImage.svelte';
-        import Button from '../atoms/Button.svelte';
+
         import Socials from '../molecules/Socials.svelte';
-        import { createEventDispatcher } from 'svelte';
 
-        const dispatch = createEventDispatcher();
 
-        function handleClick() {
-                dispatch('cinematic');
-        }
+
+
+
 </script>
 
 <section id="home" class="wrapper">
@@ -24,7 +22,7 @@
                 <div class="socials">
                         <Socials />
                 </div>
-                <Button side on:click={handleClick}>Anyway, here ↓</Button>
+                <a class="portfolio-link" href="https://whois9cr.pages.dev">Anyway, here ↓</a>
         </div>
         <HeroImage />
 </section>
@@ -70,6 +68,7 @@
                 }
         }
 
+        .portfolio-link{display:block;width:max-content;padding:1rem 2rem 1rem 3rem;border:1px solid var(--elevation-four);border-radius:16px;background:var(--elevation-one);color:var(--accent);font:300 1.6rem var(--font-two);letter-spacing:-.075em;text-decoration:none;position:relative}.portfolio-link:before{content:'';position:absolute;left:0;top:0;bottom:0;width:1.6rem;border-radius:16px 0 0 16px;background:var(--accent)}.portfolio-link:hover{filter:brightness(110%)}@media(max-width:868px){.portfolio-link{width:100%;text-align:center;padding:1rem 2rem;font-size:clamp(1.1rem,2vw,1.9rem)}.portfolio-link:before{display:none}}
         .hero-copy {
                 min-width: 0;
                 flex: 1 1 54%;
