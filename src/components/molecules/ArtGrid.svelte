@@ -17,7 +17,7 @@
 <div class="gallery">
  <div class="deck" role="region" aria-label="Swipe through artwork" on:pointerdown={down} on:pointermove={motion} on:pointerup={up} on:pointercancel={()=>{pointer=null;drag=0;}} >
  {#each order as i,pos (i)}
- <button class="art" class:top={pos===0} class:departing={pos===0&&leaving!==0} style={`--depth:${pos};--visible:${pos<3?1:0};--x:${pos===0?(leaving?leaving*140:drag):0}px;--turn:${pos===0?(leaving?leaving*12:drag/20):pos%2?-5:5}deg;--offset:${pos%2?-9:9}px;`} tabindex={pos===0?0:-1} aria-label={'Zoom '+galleryArt[i].name} on:click={(e)=>open(e,i)}>{#if pos<3}<img loading="lazy" decoding="async" src={(galleryArt[i].src||'/art/'+galleryArt[i].name+'.webp')} alt={galleryArt[i].name} draggable="false" style:object-position={galleryArt[i].position||'center'}/>{/if}</button>
+ <button class="art" class:top={pos===0} class:departing={pos===0&&leaving!==0} style={`--depth:${pos};--visible:${pos<3?1:0};--x:${pos===0?(leaving?leaving*140:drag):0}px;--turn:${pos===0?(leaving?leaving*12:drag/20):pos%2?-5:5}deg;--offset:${pos%2?-9:9}px;`} tabindex={pos===0?0:-1} aria-label={'Zoom '+galleryArt[i].name} on:click={(e)=>open(e,i)}><img src={(galleryArt[i].src||'/art/'+galleryArt[i].name+'.webp')} alt={galleryArt[i].name} draggable="false" style:object-position={galleryArt[i].position||'center'}/></button>
  {/each}
  </div>
  <div class="controls"><button on:click={()=>move(-1)} aria-label="Previous artwork">←</button><span aria-live="polite">{order[0]+1} / {galleryArt.length}</span><button on:click={()=>move(1)} aria-label="Next artwork">→</button></div>
