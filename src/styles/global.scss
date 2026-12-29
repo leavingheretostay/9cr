@@ -188,14 +188,14 @@ h1,h2,h3,h4 { font-family: var(--font-display); }
 h2 { line-height: 1.08; letter-spacing: -.055em; }
 h3 { line-height: 1.25; letter-spacing: -.035em; }
 p { line-height: 1.65; letter-spacing: -.01em; }
-main > section { margin-bottom: var(--space-section); }
+main > section { margin-bottom: calc(var(--space-section) * .75); }
 main > section.wrapper { width: min(calc(100% - 3rem), 62rem) !important; }
 main:has(#home) { --editorial-line: color-mix(in srgb, var(--text-secondary) 22%, transparent); }
 main:has(#home) > section:not(#home) { border-top: 1px solid var(--editorial-line); padding-top: clamp(2.5rem, 6vw, 4.5rem); }
 main:has(#home) > section:not(#home) h2 { font-size: clamp(2.2rem, 5.5vw, 4.5rem); font-weight: 500; letter-spacing: -.07em; }
 @media (max-width: 768px) {
  main > section.wrapper { width: calc(100% - 2.5rem) !important; }
- main > section { margin-bottom: 3.5rem; }
+ main > section { margin-bottom: 2.5rem; }
  h2 { font-size: clamp(1.75rem, 7vw, 2.5rem); }
  main:has(#home) > section:not(#home) h2 { font-size: clamp(2rem, 8vw, 3rem); }
  p { font-size: 1rem; line-height: 1.7; }
@@ -203,6 +203,6 @@ main:has(#home) > section:not(#home) h2 { font-size: clamp(2.2rem, 5.5vw, 4.5rem
 
 /* Shared page surface: no hard-coded near-black canvas. */
 html,body { background:var(--bg-color); color:var(--text-primary); }
-main { max-width:100%; }
+main { max-width:100%; position:relative; z-index:1; }
 main > section { scroll-margin-top:6rem; }
 @media(max-width:868px){main > section {scroll-margin-top:1rem;} main {padding-bottom:5rem;} }
