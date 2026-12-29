@@ -15,7 +15,7 @@
   }catch{if(!controller.signal.aborted) failed=true;}finally{if(!controller.signal.aborted) loading=false;}})();
   return()=>{controller.abort();publications.forEach(p=>p.dispose());publication?.dispose();};
  });
- async function showChapter(n:number){if(!publication)return;const token=++generation;error='';try{const html=await publication.chapter(n);if(token===generation){chapter=n;content=html;localStorage.setItem('9cr-reading-'+active?.id,String(n));}}catch{if(token===generation)error='Could not open this chapter.';}}
+ async function showChapter(n:number){if(!publication)return;const token=++generation;error='';try{const html=await publication.chapter(n);if(token===generation){chapter=n;content=html;try{localStorage.setItem('9cr-reading-'+active?.id,String(n));}catch{}}}catch{if(token===generation)error='Could not open this chapter.';}}
  async function openBook(book:Book,event:MouseEvent){opener=event.currentTarget as HTMLElement;active=book;chapter=0;content='';error='';await tick();closeButton?.focus();try{if(!engine)throw Error();const p=await engine.openEpub(book.file);if(active!==book){p.dispose();return;}publication=p;let saved=0;try{saved=Number(localStorage.getItem('9cr-reading-'+book.id))||0;}catch{}await showChapter(Math.max(0,Math.min(p.count-1,saved)));}catch{error='This EPUB could not be opened in your browser.';}}
  async function closeReader(){generation++;publication?.dispose();publication=null;active=null;await tick();opener?.focus();}
  function key(e:KeyboardEvent){if(!active)return;if(e.key==='Escape'){e.preventDefault();closeReader();}else if(e.key==='ArrowLeft'&&chapter>0)showChapter(chapter-1);else if(e.key==='ArrowRight'&&publication&&chapter<publication.count-1)showChapter(chapter+1);}
