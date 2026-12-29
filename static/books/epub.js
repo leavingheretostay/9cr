@@ -28,16 +28,19 @@ export async function openEpub(url) {
  const opf=attr(container.getElementsByTagName('rootfile')[0],'full-path'); if(!opf) throw Error('EPUB package missing');
  const packageDoc=xml(await read(opf)), items=[...packageDoc.getElementsByTagName('item')];
  const manifest=new Map(items.map(i=>[attr(i,'id'),{path:resolve(opf,attr(i,'href')),type:attr(i,'media-type'),properties:attr(i,'properties')}]));
- const chapters=[...packageDoc.getElementsByTagName('itemref')].map(i=>manifest.get(attr(i,'idref'))).filter(Boolean);
+ let chapters=[...packageDoc.getElementsByTagName('itemref')].map(i=>manifest.get(attr(i,'idref'))).filter(Boolean);
  if(!chapters.length) throw Error('No readable chapters');
  const urls=new Map();
  async function asset(path,type){if(!entries.has(path)) return ''; if(!urls.has(path)) urls.set(path,URL.createObjectURL(new Blob([await read(path)],{type})));return urls.get(path);}
  const coverId=attr([...packageDoc.getElementsByTagName('meta')].find(i=>attr(i,'name')==='cover'),'content');
  const cover=items.find(i=>attr(i,'properties').split(' ').includes('cover-image')) || items.find(i=>attr(i,'id')===coverId);
  const coverItem=cover&&manifest.get(attr(cover,'id'));
- const coverUrl=coverItem?await asset(coverItem.path,coverItem.type):'';
- async function chapter(index){
-  const item=chapters[index], doc=new DOMParser().parseFromString(dec.decode(await read(item.path)),'text/html');
+ const guide=packageDoc.querySelector('guide reference[type="cover"]');
+ let coverPath=coverItem?.path||'';
+ if(!coverPath&&guide){const gp=resolve(opf,attr(guide,'href'));if(entries.has(gp)){try{const gd=new DOMParser().parseFromString(dec.decode(await read(gp)),'text/html');const im=gd.querySelector('img[src],image[href],image[xlink\\:href]');if(im)coverPath=resolve(gp,im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href'));}catch{}}}
+ const coverUrl=coverPath?await asset(coverPath,coverItem?.type||'image/'+(coverPath.split('.').pop()==='jpg'?'jpeg':coverPath.split('.').pop())):'';
+ async function render(item){
+  const doc=new DOMParser().parseFromString(dec.decode(await read(item.path)),'text/html');
   doc.querySelectorAll('script,iframe,object,embed,form,base,meta,link').forEach(n=>n.remove());
   for(const el of doc.querySelectorAll('*')) for(const a of [...el.attributes]) {
    if(/^on/i.test(a.name)||['srcdoc','action','formaction'].includes(a.name)||/url\s*\(|expression\s*\(/i.test(a.value)) el.removeAttribute(a.name);
@@ -45,10 +48,17 @@ export async function openEpub(url) {
   for(const el of doc.querySelectorAll('img[src],image[href],image[xlink\\:href]')){
    const key=el.hasAttribute('src')?'src':el.hasAttribute('href')?'href':'xlink:href', val=el.getAttribute(key);
    const path=resolve(item.path,val); const target=await asset(path,'image/'+(path.split('.').pop()==='svg'?'svg+xml':path.split('.').pop()==='jpg'?'jpeg':path.split('.').pop()));
-   if(target) el.setAttribute(key,target); else el.removeAttribute(key);
+   if(target) el.setAttribute(key,target); else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
   }
   for(const a of doc.querySelectorAll('a[href]')) { const href=a.getAttribute('href'); if(href.startsWith('#')) continue; const path=resolve(item.path,href); const next=chapters.findIndex(c=>c.path===path); if(next>=0) a.setAttribute('href','#'); else a.removeAttribute('href'); }
+  for(const svg of doc.querySelectorAll('svg')){if(!svg.querySelector('image, text, path, rect, circle'))svg.remove();}
+  const hasText=!!doc.body.textContent.trim(), hasMedia=!!doc.body.querySelector('img,svg');
+  if(!hasText&&!hasMedia)return null;
+  const media=[...doc.body.querySelectorAll('img, image')];const paths=media.map(el=>el.getAttribute('src')||el.getAttribute('href')||el.getAttribute('xlink:href'));
+  if(coverUrl&&!hasText&&paths.length&&paths.every(v=>v===coverUrl))return null;
   return doc.body.innerHTML;
  }
+ const rendered=await Promise.all(chapters.map(render));chapters=chapters.filter((_,i)=>rendered[i]!==null);const pages=rendered.filter(v=>v!==null);
+ async function chapter(index){return pages[index]||'';}
  return {count:chapters.length,cover:coverUrl,chapter,dispose(){urls.forEach(URL.revokeObjectURL);urls.clear();}};
 }
