@@ -1,149 +1,35 @@
 <script lang="ts">
-    import { onMount, tick } from 'svelte';
-
-    type Book = { id: string; title: string; author: string; file: string; cover?: string; category?: string; pages?: number; description?: string };
-    let books: Book[] = [];
-    let loading = true;
-    let failed = false;
-    let active: Book | null = null;
-    let page = 1;
-    let zoom = 'page-width';
-    let closeButton: HTMLButtonElement;
-    let opener: HTMLElement | null = null;
-
-    function localBookPath(value: unknown): value is string {
-        return typeof value === 'string' && /^\/books\/[a-zA-Z0-9][a-zA-Z0-9._/-]*$/.test(value) && !value.includes('..');
-    }
-
-    function validBook(value: unknown): value is Book {
-        if (!value || typeof value !== 'object') return false;
-        const b = value as Book;
-        return typeof b.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(b.id) &&
-            typeof b.title === 'string' && b.title.trim().length > 0 &&
-            typeof b.author === 'string' && b.author.trim().length > 0 &&
-            localBookPath(b.file) && /\.pdf$/i.test(b.file) &&
-            (b.cover === undefined || localBookPath(b.cover)) &&
-            (b.pages === undefined || (Number.isInteger(b.pages) && b.pages > 0));
-    }
-
-    onMount(() => {
-        const controller = new AbortController();
-        fetch('/books/catalog.json', { signal: controller.signal })
-            .then(response => { if (!response.ok) throw new Error('Catalog unavailable'); return response.json(); })
-            .then(data => {
-                if (!Array.isArray(data)) throw new Error('Invalid catalog');
-                books = data.filter(validBook);
-            })
-            .catch(error => { if (error.name !== 'AbortError') failed = true; })
-            .finally(() => { if (!controller.signal.aborted) loading = false; });
-        return () => controller.abort();
-    });
-
-    async function openBook(book: Book, event: MouseEvent) {
-        opener = event.currentTarget as HTMLElement;
-        active = book;
-        page = 1;
-        zoom = 'page-width';
-        await tick();
-        closeButton?.focus();
-    }
-
-    async function closeReader() {
-        active = null;
-        await tick();
-        opener?.focus();
-    }
-
-    function changePage(delta: number) {
-        if (!active) return;
-        page = Math.max(1, Math.min(active.pages ?? Number.MAX_SAFE_INTEGER, page + delta));
-    }
-
-    function handleKey(event: KeyboardEvent) {
-        if (!active) return;
-        if (event.key === 'Escape') { event.preventDefault(); closeReader(); }
-        if (event.key === 'ArrowLeft') { event.preventDefault(); changePage(-1); }
-        if (event.key === 'ArrowRight') { event.preventDefault(); changePage(1); }
-        if (event.key === 'Tab') {
-            const focusable = Array.from(document.querySelectorAll<HTMLElement>('.reader button:not([disabled]), .reader select, .reader input'));
-            if (!focusable.length) return;
-            const first = focusable[0], last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-        }
-    }
-
-    $: readerUrl = active ? `${active.file}#page=${page}&zoom=${zoom}&toolbar=0&navpanes=0` : '';
+ import { onMount, tick } from 'svelte';
+ type Book={id:string;title:string;author:string;file:string;category?:string;description?:string};
+ type Publication={count:number;cover:string;chapter:(index:number)=>Promise<string>;dispose:()=>void};
+ type Engine={openEpub:(url:string)=>Promise<Publication>};
+ let books:Book[]=[]; let covers:Record<string,string>={}; let loading=true; let failed=false;
+ let active:Book|null=null; let publication:Publication|null=null; let chapter=0; let content=''; let error=''; let fontSize=20; let closeButton:HTMLButtonElement; let opener:HTMLElement|null=null; let engine:Engine|null=null; let generation=0;
+ function valid(v:Book){return v&&typeof v.id==='string'&&typeof v.title==='string'&&typeof v.author==='string'&&typeof v.file==='string'&&/^\/books\/[a-zA-Z0-9._/-]+\.epub$/i.test(v.file)&&!v.file.includes('..');}
+ onMount(()=>{
+  const controller=new AbortController(); const publications:Publication[]=[];
+  (async()=>{try{
+   const moduleUrl='/books/epub.js'; engine=await import(/* @vite-ignore */ moduleUrl) as Engine;
+   const res=await fetch('/books/catalog.json',{signal:controller.signal}); if(!res.ok) throw Error(); const data=await res.json(); if(!Array.isArray(data)) throw Error(); books=data.filter(valid);
+   await Promise.all(books.map(async b=>{try{const p=await engine!.openEpub(b.file);if(controller.signal.aborted){p.dispose();return;} publications.push(p);covers={...covers,[b.id]:p.cover};}catch{/* fallback cover */}}));
+  }catch{if(!controller.signal.aborted) failed=true;}finally{if(!controller.signal.aborted) loading=false;}})();
+  return()=>{controller.abort();publications.forEach(p=>p.dispose());publication?.dispose();};
+ });
+ async function showChapter(n:number){if(!publication)return;const token=++generation;error='';try{const html=await publication.chapter(n);if(token===generation){chapter=n;content=html;localStorage.setItem('9cr-reading-'+active?.id,String(n));}}catch{if(token===generation)error='Could not open this chapter.';}}
+ async function openBook(book:Book,event:MouseEvent){opener=event.currentTarget as HTMLElement;active=book;chapter=0;content='';error='';await tick();closeButton?.focus();try{if(!engine)throw Error();const p=await engine.openEpub(book.file);if(active!==book){p.dispose();return;}publication=p;let saved=0;try{saved=Number(localStorage.getItem('9cr-reading-'+book.id))||0;}catch{}await showChapter(Math.max(0,Math.min(p.count-1,saved)));}catch{error='This EPUB could not be opened in your browser.';}}
+ async function closeReader(){generation++;publication?.dispose();publication=null;active=null;await tick();opener?.focus();}
+ function key(e:KeyboardEvent){if(!active)return;if(e.key==='Escape'){e.preventDefault();closeReader();}else if(e.key==='ArrowLeft'&&chapter>0)showChapter(chapter-1);else if(e.key==='ArrowRight'&&publication&&chapter<publication.count-1)showChapter(chapter+1);}
+ $: readerDoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html{background:#f7f3e9;color:#25231f}body{max-width:44rem;margin:0 auto;padding:2rem 1.5rem 5rem;font: '+fontSize+'px/1.8 Georgia,serif;overflow-wrap:anywhere}img,svg{max-width:100%;height:auto}p{margin:0 0 1em}a{color:inherit}h1,h2,h3{line-height:1.2}pre{white-space:pre-wrap}</style></head><body>'+content+'</body></html>';
 </script>
 
-<svelte:window on:keydown={handleKey} />
-
+<svelte:window on:keydown={key}/>
 <section id="books" class="books wrapper" aria-labelledby="books-title">
-    <div class="library-intro">
-        <div>
-            <p class="eyebrow"><span></span> THE READING ROOM / 01</p>
-            <h2 id="books-title">Books worth<br /><em>getting lost in.</em></h2>
-        </div>
-        <div class="intro-side">
-            <p>A quiet corner of the internet for stories, ideas and the pleasure of reading slowly.</p>
-            <span class="library-note">READ HERE · AT YOUR OWN PACE</span>
-        </div>
-    </div>
-
-    <div class="shelf-heading">
-        <span>THE COLLECTION</span>
-        <span>{loading ? 'LOADING' : `${String(books.length).padStart(2, '0')} TITLES`}</span>
-    </div>
-
-    {#if loading}
-        <p class="empty" role="status">Opening the shelves…</p>
-    {:else if failed}
-        <p class="empty" role="status">The reading room is temporarily unavailable.</p>
-    {:else if books.length === 0}
-        <div class="empty-shelf">
-            <span class="empty-icon" aria-hidden="true">✳</span>
-            <div><h3>The first chapter is waiting.</h3><p>New books will appear here when they are added.</p></div>
-        </div>
-    {:else}
-        <div class="book-grid">
-            {#each books as book, index (book.id)}
-                <button class="book" type="button" on:click={(event) => openBook(book, event)}>
-                    <span class="book-cover">
-                        {#if book.cover}<img src={book.cover} alt="" loading="lazy" />
-                        {:else}<span class="cover-placeholder"><span>9CR / {String(index + 1).padStart(2, '0')}</span><strong>{book.title}</strong><span>{book.author}</span></span>{/if}
-                    </span>
-                    <span class="book-info">
-                        <span class="book-category">{book.category || 'THE LIBRARY'}</span>
-                        <span class="book-title">{book.title}</span>
-                        <span class="book-author">{book.author}</span>
-                        {#if book.description}<span class="book-description">{book.description}</span>{/if}
-                        <span class="read-label">Read book <span aria-hidden="true">↗</span></span>
-                    </span>
-                </button>
-            {/each}
-        </div>
-    {/if}
+ <div class="library-intro"><div><p class="eyebrow"><span></span> THE READING ROOM / 01</p><h2 id="books-title">Books worth<br/><em>getting lost in.</em></h2></div><div class="intro-side"><p>A quiet corner of the internet for stories, ideas and the pleasure of reading slowly.</p><span class="library-note">READ HERE · AT YOUR OWN PACE</span></div></div>
+ <div class="shelf-heading"><span>THE COLLECTION</span><span>{loading?'LOADING':String(books.length).padStart(2,'0')+' TITLES'}</span></div>
+ {#if loading}<p class="empty" role="status">Opening the shelves…</p>{:else if failed}<p class="empty" role="status">The reading room is temporarily unavailable.</p>{:else if !books.length}<p class="empty">New books will appear here when they are added.</p>{:else}
+ <div class="book-grid">{#each books as book,index (book.id)}<button class="book" type="button" on:click={e=>openBook(book,e)}><span class="book-cover">{#if covers[book.id]}<img src={covers[book.id]} alt="" loading="lazy"/>{:else}<span class="cover-placeholder"><span>9CR / {String(index+1).padStart(2,'0')}</span><strong>{book.title}</strong><span>{book.author}</span></span>{/if}</span><span class="book-info"><span class="book-category">{book.category||'THE LIBRARY'}</span><span class="book-title">{book.title}</span><span class="book-author">{book.author}</span>{#if book.description}<span class="book-description">{book.description}</span>{/if}<span class="read-label">Read book <span aria-hidden="true">↗</span></span></span></button>{/each}</div>{/if}
 </section>
-
-{#if active}
-    <div class="reader-backdrop" role="presentation" on:click|self={closeReader}>
-        <div class="reader" role="dialog" aria-modal="true" aria-label={`Reading ${active.title}`}>
-            <header class="reader-header">
-                <div class="reader-title"><span>9CR / READING ROOM</span><h3>{active.title}</h3><p>{active.author}</p></div>
-                <button bind:this={closeButton} type="button" class="reader-close" aria-label="Close reader" on:click={closeReader}>×</button>
-            </header>
-            <div class="reader-tools" aria-label="Reading controls">
-                <button type="button" on:click={() => changePage(-1)} disabled={page <= 1} aria-label="Previous page">←</button>
-                <label>Page <input type="number" min="1" max={active.pages} bind:value={page} on:change={() => { page = Math.max(1, Math.min(active?.pages ?? Number.MAX_SAFE_INTEGER, Number(page) || 1)); }} /></label>
-                {#if active.pages}<span class="page-count">of {active.pages}</span>{/if}
-                <button type="button" on:click={() => changePage(1)} disabled={active.pages !== undefined && page >= active.pages} aria-label="Next page">→</button>
-                <label class="zoom">View <select bind:value={zoom}><option value="page-width">Fit width</option><option value="page-fit">Fit page</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option></select></label>
-            </div>
-            <iframe title={`${active.title} PDF reader`} src={readerUrl}></iframe>
-            <p class="reader-footnote">Reading progress and zoom depend on your browser’s PDF viewer.</p>
-        </div>
-    </div>
-{/if}
+{#if active}<div class="reader-backdrop" role="presentation" on:click|self={closeReader}><div class="reader" role="dialog" aria-modal="true" aria-label={'Reading '+active.title}><header class="reader-header"><div class="reader-title"><span>9CR / READING ROOM</span><h3>{active.title}</h3><p>{active.author}</p></div><button bind:this={closeButton} type="button" class="reader-close" aria-label="Close reader" on:click={closeReader}>×</button></header><div class="reader-tools"><button type="button" aria-label="Previous chapter" disabled={chapter===0} on:click={()=>showChapter(chapter-1)}>←</button><span class="page-count">Chapter {chapter+1} of {publication?.count||'…'}</span><button type="button" aria-label="Next chapter" disabled={!publication||chapter>=publication.count-1} on:click={()=>showChapter(chapter+1)}>→</button><label class="zoom">Text size <input type="range" min="14" max="30" bind:value={fontSize}/></label></div>{#if error}<p class="reader-footnote" role="alert">{error}</p>{:else if content}<iframe title={active.title+' EPUB reader'} sandbox="" srcdoc={readerDoc}></iframe>{:else}<p class="reader-footnote" role="status">Opening book…</p>{/if}<p class="reader-footnote">Chapter position is saved on this device when storage is available.</p></div></div>{/if}
 
 <style lang="scss">
     .books { --library-serif: Georgia, 'Times New Roman', serif; --library-sans: 'Space Grotesk', system-ui, sans-serif; --library-line: color-mix(in srgb, var(--text-primary) 18%, transparent); max-width: 62rem; }
