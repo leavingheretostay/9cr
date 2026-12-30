@@ -1,23 +1,43 @@
 <script lang="ts">
  export let step=0; export let rtl=false; export let paper='#fff'; export let ink='#222';
  export let skip:()=>void=()=>{}; export let complete:()=>void=()=>{};
+ export let next:()=>void=()=>{}; export let previous:()=>void=()=>{}; export let menu:()=>void=()=>{};
  $: side=step===3?'center':(step===1)!==rtl?'right':'left';
- $: hint=step===1?'Tap '+side+' edge or swipe '+(rtl?'right':'left')+' for next page.':step===2?'Tap '+side+' edge or swipe '+(rtl?'left':'right')+' to go back.':'Tap center to show controls, font settings, and bookmarks.';
+ $: title=step===1?'Tap here to continue':step===2?'Tap here to go back':'Tap center for menu & settings';
+ $: hint=step===1?'Ready for the next page? Tap the '+side+' edge—or swipe '+(rtl?'right':'left')+'—to turn forward.':step===2?'Missed a sentence? Tap the '+side+' edge—or swipe '+(rtl?'left':'right')+'—to flip back to the previous page.':'Reveal font size (Aa), brightness, themes, bookmarks, table of contents, and reader controls anytime.';
 </script>
 {#if step>0}
 <div class="guide" style:--paper={paper} style:--ink={ink}>
- <div class="edge {side}" aria-hidden="true"></div>
- <div class="hint" role="status"><small>STEP {step} OF 3</small><span>{hint}</span><div><button on:click={skip}>Skip</button>{#if step===3}<button on:click={complete}>Got it</button>{/if}</div></div>
+ <div class="shade"></div><div class="zone {side}"></div>
+ <div class="progress" aria-label={'Step '+step+' of 3'}>{#each [1,2,3] as n}<span class:active={step===n}></span>{/each}</div>
+ <button class="skip" on:click={skip}>Skip</button>
+ {#if step!==3}<div class="target {side}"></div>{/if}
+ <div class="hint {side}" role="status">
+  <small>STEP {step} OF 3</small><strong>{title}</strong><p>{hint}</p>
+  <button class="primary" on:click={step===1?next:step===2?previous:menu}>{step===3?'Open Reader Menu':'Got it, next tip'}</button>
+ </div>
 </div>
 {/if}
 <style>
-.guide{position:absolute;inset:0;z-index:7;pointer-events:none;font:500 13px/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
-.edge{position:absolute;inset:0;opacity:.45;animation:pulse 2s ease-in-out infinite alternate}
-.edge.right{left:76%;border-right:3px solid #72b9bd;background:linear-gradient(90deg,transparent,#72b9bd30)}
-.edge.left{right:76%;border-left:3px solid #72b9bd;background:linear-gradient(-90deg,transparent,#72b9bd30)}
-.edge.center{inset:35% 25%;border:1px solid #72b9bd;border-radius:16px}
-.hint{position:absolute;left:50%;top:68%;transform:translateX(-50%);width:max-content;max-width:80%;padding:12px 15px;border-radius:14px;background:var(--paper);color:var(--ink);border:1px solid #8885;box-shadow:0 4px 16px #0002;display:grid;gap:6px}
-small{font-size:10px;opacity:.65}button{pointer-events:auto;color:inherit;background:transparent;border:1px solid #8885;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}button+button{margin-left:8px}
-@keyframes pulse{from{opacity:.25}to{opacity:.75}}
-@media(prefers-reduced-motion:reduce){.edge{animation:none;opacity:.4}}
+.guide{position:absolute;inset:0;z-index:7;pointer-events:none;font:500 15px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+.shade{position:absolute;inset:0;background:#10182770}
+.zone{position:absolute;inset:0;background:#6e9fe04a;animation:pulse 2s ease-in-out infinite alternate}
+.zone.left{right:65%;border-right:2px dashed #e5efff}
+.zone.right{left:65%;border-left:2px dashed #e5efff}
+.zone.center{left:27%;right:27%;border-inline:2px dashed #e5efff}
+.progress{position:absolute;top:7%;left:6%;display:flex;gap:6px;align-items:center;padding:9px 12px;background:#10182766;border-radius:30px}
+.progress span{width:7px;height:7px;border-radius:9px;background:#fff7}.progress .active{width:20px;background:#fff}
+button{pointer-events:auto;font:inherit;cursor:pointer;border:0}
+.skip{position:absolute;top:7%;right:6%;background:#10182799;color:white;padding:6px 17px;border-radius:24px}
+.target{position:absolute;top:48%;width:22px;height:22px;border-radius:50%;background:white;box-shadow:0 0 0 6px #75a9ee70;animation:pulse 1.4s ease-in-out infinite alternate}
+.target.left{left:16%}.target.right{right:16%}
+.hint{position:absolute;top:50%;transform:translateY(-50%);box-sizing:border-box;width:66%;max-width:340px;padding:22px;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 8px 28px #0003;display:grid;gap:9px;pointer-events:none}
+.hint.left{right:7%}.hint.right{left:7%}.hint.center{left:10%;width:80%;max-width:none}
+small{font-size:12px;font-weight:700;letter-spacing:.04em;color:#2476d4}
+strong{font-size:22px;line-height:1.2;font-weight:700}
+p{margin:0;font-size:15px;line-height:1.55;opacity:.78}
+.primary{width:100%;margin-top:9px;padding:12px 8px;border-radius:15px;background:#2375df;color:white;font-size:15px;font-weight:650;line-height:1.3}
+button:focus-visible{outline:2px solid #85baff;outline-offset:3px}
+@keyframes pulse{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.zone,.target{animation:none}}
 </style>
