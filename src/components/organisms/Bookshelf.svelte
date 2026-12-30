@@ -70,9 +70,6 @@ function dragPage(dx:number){
  viewer.appendChild(snapshot);pane.appendChild(viewer);track.appendChild(pane);overlay.appendChild(track);host.appendChild(overlay);
  dragOverlay=overlay;dragTrack=track;
 
- },{once:true});
- viewer.appendChild(snapshot);pane.appendChild(viewer);track.appendChild(pane);overlay.appendChild(track);host.appendChild(overlay);
- dragOverlay=overlay;dragTrack=track;snapshot.srcdoc=makeDoc(html);
  }
  const shift=Math.max(-dragWidth,Math.min(dragWidth,dx));
  if(movingPage)movingPage.style.translate=shift+'px 0';if(dragOverlay)dragOverlay.style.translate=shift+'px 0';
