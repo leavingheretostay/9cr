@@ -1,7 +1,7 @@
 <script lang="ts">
 import {onMount,tick} from 'svelte';
 type Book={id:string;title:string;author:string;file:string};
-type Pub={count:number;cover:string;chapter:(n:number)=>Promise<string>;dispose:()=>void};
+type Pub={count:number;cover:string;chapter:(n:number)=>Promise<string>;dispose:()=>void;pageMap?:{section:number;fragment:string;label:string}[]};
 let books:Book[]=[],covers:Record<string,string>={},active:Book|null=null,pub:Pub|null=null,frame:HTMLIFrameElement,close:HTMLButtonElement;
 let searchOpen=false,searchTerm='',searchResults:{section:number;excerpt:string}[]=[],searchToken=0; let tab='Text',fontName='Original',align='justify',bright=100; const fonts:Record<string,string>={Original:"'Sorts Mill Goudy',serif",Sans:'Inter,sans-serif',Literata:'Literata,serif',Merriweather:'Merriweather,serif'}; let chapter=0,page=0,pages=1,html='',controls=false,settings=false,contents=false,busy=false,error='',font=20,theme='auto',line=1.6,margin=18,start=0,sx=0,sy=0,lastTouch=0, shelfIndex=0;
 const epubModuleUrl: string = '/books/epub.js';
