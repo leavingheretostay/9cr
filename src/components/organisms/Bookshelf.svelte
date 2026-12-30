@@ -6,7 +6,7 @@ let books:Book[]=[],covers:Record<string,string>={},active:Book|null=null,pub:Pu
 let searchOpen=false,searchTerm='',searchResults:{section:number;excerpt:string}[]=[],searchToken=0; let tab='Text',fontName='Original',align='justify',bright=100; const fonts:Record<string,string>={Original:"'Sorts Mill Goudy',serif",Sans:'Inter,sans-serif',Literata:'Literata,serif',Merriweather:'Merriweather,serif'}; let chapter=0,page=0,pages=1,html='',controls=false,settings=false,contents=false,busy=false,error='',font=20,theme='auto',line=1.6,margin=18,start=0,sx=0,sy=0,lastTouch=0, shelfIndex=0;
 const epubModuleUrl: string = '/books/epub.js';
 let pageCounts:number[]=[],countEpoch=0;let gesture:{id:number;x:number;y:number;t:number}|null=null; let touchGesture:{id:number;x:number;y:number;horizontal:boolean}|null=null;
-let panelSwipe:{x:number;y:number}|null=null;function panelTouchStart(e:TouchEvent){if(e.touches.length===1)panelSwipe={x:e.touches[0].clientX,y:e.touches[0].clientY};}function panelTouchEnd(e:TouchEvent){const g=panelSwipe,t=e.changedTouches[0];panelSwipe=null;if(!g||!t)return;const dx=t.screenX-g.x,dy=t.screenY-g.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){e.stopPropagation();dismissPanel();}}function touchStart(e:TouchEvent){if(turning||e.touches.length!==1)return;const t=e.changedTouches[0];touchGesture={id:t.identifier,x:t.screenX,y:t.screenY,horizontal:false};}
+let panelSwipe:{x:number;y:number}|null=null;function panelTouchStart(e:TouchEvent){if(e.touches.length===1)panelSwipe={x:e.touches[0].clientX,y:e.touches[0].clientY};}function panelTouchEnd(e:TouchEvent){const g=panelSwipe,t=e.changedTouches[0];panelSwipe=null;if(!g||!t)return;const dx=t.clientX-g.x,dy=t.clientY-g.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){e.stopPropagation();dismissPanel();}}function touchStart(e:TouchEvent){if(turning||e.touches.length!==1)return;const t=e.changedTouches[0];touchGesture={id:t.identifier,x:t.screenX,y:t.screenY,horizontal:false};}
 function touchMove(e:TouchEvent){const g=touchGesture,t=Array.from(e.touches).find(t=>t.identifier===g?.id);if(!g||!t)return;const dx=t.screenX-g.x,dy=t.screenY-g.y;if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){g.horizontal=true;if(e.cancelable)e.preventDefault();dragPage(dx);}}
 function touchEnd(e:TouchEvent){const g=touchGesture,t=Array.from(e.changedTouches).find(t=>t.identifier===g?.id);touchGesture=null;if(!g||!t)return;const dx=t.screenX-g.x,dy=t.screenY-g.y;if(g.horizontal||Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){if(e.cancelable)e.preventDefault();const d=Math.abs(dx)>Math.max(40,(frame?.clientWidth||window.innerWidth)*.25)?(dx<0?1:-1):0;finishDrag(d);gesture=null;return;}tapEnd({pointerId:g.id,clientX:t.clientX,clientY:t.clientY,currentTarget:e.currentTarget} as PointerEvent);}
 function touchCancel(){touchGesture=null;gesture=null;finishDrag(0);}
@@ -48,7 +48,7 @@ function dragPage(dx:number){
  if(dragDirection!==dir){
  clearDrag();dragDirection=dir;
  const live=frame?.closest('.page') as HTMLElement|null;if(!live)return;movingPage=live;
- dragWidth=live.clientWidth;
+ dragWidth=live.getBoundingClientRect().width*(controls?1.1:1);
  const host=live.parentElement!,overlay=document.createElement('div'),track=document.createElement('div');
  overlay.className='page swipe-overlay';overlay.setAttribute('aria-hidden','true');track.className='swipe-track';
  const pane=document.createElement('div');pane.className='swipe-pane';pane.style.left=(dir*(controls?110:100))+'%';
