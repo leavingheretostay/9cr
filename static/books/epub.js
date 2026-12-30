@@ -53,8 +53,8 @@ export async function openEpub(url) {
   }
   for(const el of doc.querySelectorAll('img[src],image[href],image[xlink\\:href]')){
    const key=el.hasAttribute('src')?'src':el.hasAttribute('href')?'href':'xlink:href', val=el.getAttribute(key);
-   const path=resolve(item.path,val); const target=await asset(path,'image/'+(path.split('.').pop()==='svg'?'svg+xml':path.split('.').pop()==='jpg'?'jpeg':path.split('.').pop()));
-   if(target){el.setAttribute(key,target);if(salawatPaths.has(path)){const targetEl=el.tagName.toLowerCase()==='image'?el.closest('svg')||el:el;targetEl.classList.add('reader-salawat');}} else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
+   const path=resolve(item.path,val); const resource=manifest.size?[...manifest.values()].find(x=>x.path===path):null; const ext=path.split('.').pop().toLowerCase(); const type=resource?.type||({'svg':'image/svg+xml','jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','gif':'image/gif','webp':'image/webp','avif':'image/avif'}[ext]||'application/octet-stream'); const target=/^(data:image\/|blob:)/i.test(val)?val:await asset(path,type);
+   if(target){el.setAttribute(key,target);if(el.tagName.toLowerCase()==='image'){el.setAttribute('href',target);el.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',target);}if(salawatPaths.has(path)){const targetEl=el.tagName.toLowerCase()==='image'?el.closest('svg')||el:el;targetEl.classList.add('reader-salawat');}} else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
   }
   for(const a of doc.querySelectorAll('a[href]')) { const href=a.getAttribute('href'); if(href.startsWith('#')) continue; const path=resolve(item.path,href); const next=chapters.findIndex(c=>c.path===path); if(next>=0) a.setAttribute('href','#'); else a.removeAttribute('href'); }
   for(const svg of doc.querySelectorAll('svg')){if(!svg.querySelector('image, text, path, rect, circle'))svg.remove();}
