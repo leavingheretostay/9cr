@@ -39,6 +39,12 @@ export async function openEpub(url) {
  let coverPath=coverItem?.path||'';
  if(!coverPath&&guide){const gp=resolve(opf,attr(guide,'href'));if(entries.has(gp)){try{const gd=new DOMParser().parseFromString(dec.decode(await read(gp)),'text/html');const im=gd.querySelector('img[src],image[href],image[xlink\\:href]');if(im)coverPath=resolve(gp,im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href'));}catch{}}}
  const coverUrl=coverPath?await asset(coverPath,coverItem?.type||'image/'+(coverPath.split('.').pop()==='jpg'?'jpeg':coverPath.split('.').pop())):'';
+ const salawatPaths=new Set();
+ if(/secrets-of-divine-love/i.test(url)){
+  const occurrences=new Map();
+  for(const item of chapters){const d=new DOMParser().parseFromString(dec.decode(await read(item.path)),'text/html');const seen=new Set();for(const el of d.querySelectorAll('img[src],image[href],image[xlink\\:href]')){const v=el.getAttribute('src')||el.getAttribute('href')||el.getAttribute('xlink:href');if(v)seen.add(resolve(item.path,v));}for(const path of seen)occurrences.set(path,(occurrences.get(path)||0)+1);}
+  for(const [path,count] of occurrences){if(count<2||path===coverPath)continue;try{const bytes=await read(path);const bitmap=await createImageBitmap(new Blob([bytes]));if(bitmap.width>300||bitmap.height>150||bitmap.width/bitmap.height<1||bitmap.width/bitmap.height>5){bitmap.close();continue;}const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let light=0,dark=0,colored=0;for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]<20)continue;const lo=Math.min(pixels[i],pixels[i+1],pixels[i+2]),hi=Math.max(pixels[i],pixels[i+1],pixels[i+2]);if(hi-lo>25)colored++;if(lo>225)light++;if(hi<90)dark++;}const n=canvas.width*canvas.height;if(light/n>.6&&dark/n>.01&&colored/n<.02)salawatPaths.add(path);}catch{}}
+ }
  async function render(item){
   const doc=new DOMParser().parseFromString(dec.decode(await read(item.path)),'text/html');
   doc.querySelectorAll('script,iframe,object,embed,form,base,meta,link').forEach(n=>n.remove());
@@ -48,7 +54,7 @@ export async function openEpub(url) {
   for(const el of doc.querySelectorAll('img[src],image[href],image[xlink\\:href]')){
    const key=el.hasAttribute('src')?'src':el.hasAttribute('href')?'href':'xlink:href', val=el.getAttribute(key);
    const path=resolve(item.path,val); const target=await asset(path,'image/'+(path.split('.').pop()==='svg'?'svg+xml':path.split('.').pop()==='jpg'?'jpeg':path.split('.').pop()));
-   if(target) el.setAttribute(key,target); else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
+   if(target){el.setAttribute(key,target);if(salawatPaths.has(path)){const targetEl=el.tagName.toLowerCase()==='image'?el.closest('svg')||el:el;targetEl.classList.add('reader-salawat');}} else {if(el.tagName.toLowerCase()==='image') el.closest('svg')?.remove();el.remove();}
   }
   for(const a of doc.querySelectorAll('a[href]')) { const href=a.getAttribute('href'); if(href.startsWith('#')) continue; const path=resolve(item.path,href); const next=chapters.findIndex(c=>c.path===path); if(next>=0) a.setAttribute('href','#'); else a.removeAttribute('href'); }
   for(const svg of doc.querySelectorAll('svg')){if(!svg.querySelector('image, text, path, rect, circle'))svg.remove();}
