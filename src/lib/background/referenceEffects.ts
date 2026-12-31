@@ -1,10 +1,12 @@
 import type {Renderer } from './engine';
 import { glossyShapes } from './glossyShapes';
+import { spaceBackground } from './space';
 const TAU=Math.PI*2;
 const rand=()=>Math.random();
 const wrap=(n:number,m=1)=>(n%m+m)%m;
 export function referenceEffects(mode:string):Renderer {
  if(mode==='shapes')return glossyShapes();
+ if(mode==='space')return spaceBackground();
  const circles=[[.20,.05,8000,.225,.025,7000,133,0,.05,.8],[.85,.03,9000,.185,.035,6500,93,2,.035,.6],[.715,.035,7500,.44,.04,8500,67,2,.04,.4],[.815,.035,9500,.785,.035,7200,107,1,.035,.7],[.24,.04,8200,.765,.035,6800,60,0,.04,.5],[.525,.025,8800,.895,.025,7800,73,1,.04,.6]] as const;
  const rings=[[.2,.2,.3,.25,9000,8000,[47,63,80],.8],[.85,.15,.8,.2,10000,7500,[43,60],.6],[.5,.5,.55,.55,8500,9500,[37,53,70],.5],[.15,.75,.2,.8,7000,8000,[50,67],.7],[.8,.85,.85,.8,8800,7600,[40,57,73],.6],[.75,.4,.8,.45,9200,8400,[45,62],.4]] as const;
  const periods=[2600,3400,2200,3000,3700,2800];
