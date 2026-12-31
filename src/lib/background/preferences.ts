@@ -16,8 +16,8 @@ export interface Preferences {
  randomInterval: 'launch' | 'daily' | 'threeDays';
 }
 export const defaults: Preferences = {
- version: 1, background: 'snow', seasonal: false, theme: 'system',
- speed: 1, parallax: true, reducedMotion: false, randomInterval: 'daily'
+ version: 1, background: 'random', seasonal: false, theme: 'system',
+ speed: 1, parallax: true, reducedMotion: false, randomInterval: 'launch'
 };
 const choices: readonly string[] = ['none','random',...regular,...seasonal,'matrix'];
 const intervals: readonly string[] = ['launch','daily','threeDays'];
@@ -31,7 +31,7 @@ export function normalize(value: unknown): Preferences {
   speed: typeof v.speed === 'number' && Number.isFinite(v.speed) ? Math.max(0,Math.min(2,v.speed)) : 1,
   parallax: typeof v.parallax === 'boolean' ? v.parallax : true,
   reducedMotion: typeof v.reducedMotion === 'boolean' ? v.reducedMotion : false,
-  randomInterval: intervals.includes(String(v.randomInterval)) ? v.randomInterval! : 'daily'
+  randomInterval: intervals.includes(String(v.randomInterval)) ? v.randomInterval! : defaults.randomInterval
  };
 }
 export function seasonalEffect(date: Date): Effect | undefined {
