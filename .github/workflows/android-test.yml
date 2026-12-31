@@ -4,7 +4,7 @@ on:
     branches: [android-reader-v0.1]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,15 +23,27 @@ jobs:
         run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
       - name: Generate SvelteKit TypeScript configuration
         run: npx svelte-kit sync
-      - name: Build bundled reader
+      - name: Build bundled fallback
         run: npx vite build --config vite.mobile.config.ts
       - name: Generate Android project
         run: npx cap add android
       - name: Build installable debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Prepare APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk 9cr-v0.1.0-test.1.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: 9cr-reader-v0.1-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: 9cr-v0.1.0-test.1
+          path: 9cr-v0.1.0-test.1.apk
           if-no-files-found: error
+      - name: Publish GitHub testing pre-release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/android-reader-v0.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0-test.1 >/dev/null 2>&1; then
+            echo "Pre-release already exists; leaving it unchanged."
+          else
+            gh release create v0.1.0-test.1 9cr-v0.1.0-test.1.apk --target "$GITHUB_SHA" --title "9cr v0.1.0 – Android test" --notes "Testing pre-release of the complete 9cr website in an Android wrapper. Requires internet. APK is debug-signed for testing only; not a Play Store release. Please test navigation, reader and Android back behavior." --prerelease
+          fi
