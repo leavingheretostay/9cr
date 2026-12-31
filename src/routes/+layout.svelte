@@ -6,7 +6,19 @@
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
         import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
         import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
-        import { preferences } from '../lib/background/preferences';
+        import { preferences, regular, resolveEffect } from '../lib/background/preferences';
+        import type { Effect } from '../lib/background/preferences';
+        import { referenceEffects } from '../lib/background/referenceEffects';
+        import { mountEngine } from '../lib/background/engine';
+        let randomEffect: Effect = 'space';
+        let ambientCanvas: HTMLCanvasElement;
+        let effective: Effect | 'none' = 'none';
+        let mounted=false;
+        let activeMode='';
+        let stopEngine: (()=>void)|undefined;
+        $: effective = resolveEffect($preferences, new Date(), randomEffect);
+        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
+        function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
         import { playSharedSFX } from '../util/audio';
 
         let loading = true;
@@ -15,6 +27,9 @@
         let scrollTimeout: ReturnType<typeof setTimeout>;
 
         onMount(() => {
+                mounted=true;
+                try {const saved=localStorage.getItem('9cr.random.effect');if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;const last=Number(localStorage.getItem('9cr.random.at'));const period=$preferences.randomInterval==='daily'?86400000:259200000;if(!last||$preferences.randomInterval==='launch'||Date.now()-last>=period)chooseRandom();}catch{}
+                const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
                 };
@@ -56,6 +71,7 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
+                        mounted=false;stopEngine?.();stopPrefs();
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);
@@ -87,9 +103,8 @@
         </button>
 {/if}
 
-{#if $preferences.background === 'grid'}
-        <AmbientGrid />
-{:else if $preferences.background === 'snow'}
+<canvas bind:this={ambientCanvas} class="ambient-background" aria-hidden="true"></canvas>
+{#if effective === 'snow' || effective === 'fireworks'}
         <NewYearFireworks />
 {/if}
 <BackgroundSettings />
@@ -100,6 +115,7 @@
 
 <style>
         .loading * { transition: none; }
+        .ambient-background{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
 
         #particles {
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
