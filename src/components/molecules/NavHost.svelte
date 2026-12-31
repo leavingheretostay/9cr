@@ -2,7 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
-    import { settings, resolveEffect } from '../../lib/settings';
+    import { settings, resolvedRandom, resolveEffect } from '../../lib/settings';
 
     let y = 0;
     let bar: HTMLDivElement;
@@ -16,16 +16,18 @@
         let timer: ReturnType<typeof setInterval> | undefined;
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const syncSnow = () => {
-            const active = resolveEffect($settings) === 'snow' && $settings.speed > 0 &&
+            const active = resolveEffect($settings,new Date(),$resolvedRandom) === 'snow' && $settings.speed > 0 &&
                 !$settings.reducedMotion && !motion.matches;
             if (active && !stopSnow) stopSnow = startSnow(bar);
             if (!active && stopSnow) { stopSnow(); stopSnow = undefined; }
         };
         const unsub = settings.subscribe(syncSnow);
+  const unsubRandom = resolvedRandom.subscribe(syncSnow);
         motion.addEventListener('change', syncSnow);
         timer = setInterval(syncSnow, 60000);
         return () => {
             unsub();
+   unsubRandom();
             motion.removeEventListener('change', syncSnow);
             if (timer) clearInterval(timer);
             stopSnow?.();
