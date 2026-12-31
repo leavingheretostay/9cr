@@ -1,5 +1,5 @@
 /** Lightweight, reversible navbar snowfall. */
-export function startSnow(bar: HTMLElement): () => void {
+export function startSnow(bar: HTMLElement, speedMultiplier:()=>number=()=>1): () => void {
  const canvas = document.createElement('canvas');
  canvas.setAttribute('aria-hidden', 'true');
  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
@@ -59,7 +59,7 @@ export function startSnow(bar: HTMLElement): () => void {
   const gradient=capCtx!.createLinearGradient(0,box.top-5,0,box.top+5);gradient.addColorStop(0,light.matches?'#f1f7ff':'#ffffff');gradient.addColorStop(1,light.matches?'#c5d9f2':'#dce5ee');capCtx!.fillStyle=gradient;capCtx!.fill();capCtx!.restore();
  }
  function frame(now:number){
-  const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);ctx!.shadowBlur=0;
+  const dt=Math.min((now-last)/1000,.05)*Math.max(0,speedMultiplier());last=now;measure();ctx!.clearRect(0,0,w,h);ctx!.shadowBlur=0;
   if(media.matches){for(let i=0;i<depth.length;i++)depth[i]=limit(i*step)*.65;}
   else if(!document.hidden){
    for(let k=0;k<3;k++)deposit(random(0,box.width),dt*.48);
