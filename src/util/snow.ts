@@ -1,5 +1,5 @@
 /** Lightweight, reversible navbar snowfall. */
-export function startSnow(bar: HTMLElement, host: HTMLElement = document.body): () => void {
+export function startSnow(bar: HTMLElement, host: HTMLElement = document.body, winter = false): () => void {
  const canvas = document.createElement('canvas');
  canvas.setAttribute('aria-hidden', 'true');
  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
@@ -19,10 +19,10 @@ export function startSnow(bar: HTMLElement, host: HTMLElement = document.body): 
  type Flake = {x:number;y:number;r:number;speed:number;phase:number;alpha:number};
  let w=0,h=0,box=bar.getBoundingClientRect(),radius=0,raf=0,last=performance.now();
  let depth=new Float32Array(0),flakes:Flake[]=[],released:Flake[]=[];
- const step=2, maxDepth=6.5;
- const flake=(initial=false):Flake=>({x:random(0,w),y:initial?random(0,h):-5,r:random(.9,2.25),speed:random(20,50),phase:random(0,6.28),alpha:random(.65,.95)});
+ const step=2, maxDepth=winter?14:6.5, cornerClearance=winter?4:14;
+ const flake=(initial=false):Flake=>({x:random(0,w),y:initial?random(0,h):-5,r:winter?random(.55,1.35):random(.9,2.25),speed:random(20,50),phase:random(0,6.28),alpha:random(.65,.95)});
  const edge=(x:number)=>{const d=Math.min(x,box.width-x);return d>=radius?0:radius-Math.sqrt(Math.max(0,radius*radius-(radius-d)*(radius-d)));};
- const limit=(x:number)=>{const d=Math.min(x,box.width-x);const t=Math.max(0,Math.min(1,(d-radius)/14));return maxDepth*t*(.91+.09*Math.sin(x/23));};
+ const limit=(x:number)=>{const d=Math.min(x,box.width-x);const t=Math.max(0,Math.min(1,(d-radius)/cornerClearance));return maxDepth*t*(.91+.09*Math.sin(x/23));};
  function measure(){
   const old=box; box=bar.getBoundingClientRect();
   radius=Math.min(parseFloat(getComputedStyle(bar).borderTopLeftRadius)||0,box.width/2,box.height/2);
