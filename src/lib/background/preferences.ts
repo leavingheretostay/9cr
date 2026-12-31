@@ -41,10 +41,11 @@ export function seasonalEffect(date: Date): Effect | undefined {
  if ((m===10&&d>=24)||(m===11&&d===1)) return 'halloween';
 }
 export function resolveEffect(p: Preferences, date: Date, random: Effect): Effect|'none' {
+ if(p.seasonal) { const event=seasonalEffect(date); if(event==='fireworks'||event==='snow') return event; }
  if(p.background==='none') return 'none';
- if(p.seasonal) { const event=seasonalEffect(date); if(event) return event; }
  return p.background==='random' ? random : p.background;
 }
+export const activeEffect=writable<Effect|'none'>('none');
 export const preferences=writable<Preferences>({...defaults});
 export function initializePreferences(storage: Storage, key='9cr.background.v2') {
  try { const raw=storage.getItem(key); if(raw) preferences.set(normalize(JSON.parse(raw))); } catch {}
