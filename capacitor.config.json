@@ -1,5 +1,9 @@
 {
   "appId": "dev.pages.cr9.reader",
-  "appName": "9cr Reader",
-  "webDir": "mobile-dist"
+  "appName": "9cr",
+  "webDir": "mobile-dist",
+  "server": {
+    "url": "https://9cr.pages.dev",
+    "cleartext": false
+  }
 }
