@@ -18,7 +18,7 @@
         const syncSnow = () => {
             const active = resolveEffect($settings,new Date(),$resolvedRandom) === 'snow' && $settings.speed > 0 &&
                 !$settings.reducedMotion && !motion.matches;
-            if (active && !stopSnow) stopSnow = startSnow(bar);
+            if (active && !stopSnow) stopSnow = startSnow(bar,()=> $settings.speed);
             if (!active && stopSnow) { stopSnow(); stopSnow = undefined; }
         };
         const unsub = settings.subscribe(syncSnow);
