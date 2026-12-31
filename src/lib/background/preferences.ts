@@ -49,5 +49,8 @@ export const activeEffect=writable<Effect|'none'>('none');
 export const preferences=writable<Preferences>({...defaults});
 export function initializePreferences(storage: Storage, key='9cr.background.v2') {
  try { const raw=storage.getItem(key); if(raw) preferences.set(normalize(JSON.parse(raw))); } catch {}
- return preferences.subscribe(value=>{try {storage.setItem(key,JSON.stringify(value));} catch {}});
+ const stop=preferences.subscribe(value=>{try {const raw=JSON.stringify(value);if(storage.getItem(key)!==raw)storage.setItem(key,raw);} catch {}});
+ const sync=(event:StorageEvent)=>{if(event.storageArea!==storage)return;if(event.key===key){try{preferences.set(event.newValue?normalize(JSON.parse(event.newValue)):{...defaults});}catch{}}else if(event.key===null){preferences.set({...defaults});}};
+ if(typeof window!=='undefined')window.addEventListener('storage',sync);
+ return ()=>{stop();if(typeof window!=='undefined')window.removeEventListener('storage',sync);};
 }
