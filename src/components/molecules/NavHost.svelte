@@ -105,7 +105,11 @@
                     <path d="M15 9L17 12L15 15" fill="none" stroke="var(--bg-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
             </Nav>
-            <li class="settings-item"><button type="button" class="settings-button" aria-label="Settings" title="Settings" on:click={(e) => window.dispatchEvent(new CustomEvent('9cr:open-settings', { detail: e.currentTarget }))}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12m0-14.14-2.12 2.12m-9.9 9.9-2.12 2.12"/></svg></button></li>
+            <Nav section="Settings" isSelected={false} action={() => window.dispatchEvent(new CustomEvent('9cr:open-settings', { detail: document.activeElement }))}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="var(--accent)" aria-hidden="true">
+                    <path d="M19.14 12.94a7.96 7.96 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94L14.38 2.8a.5.5 0 0 0-.49-.42h-3.78a.5.5 0 0 0-.49.42L9.26 5.32c-.59.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.96 7.96 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.4 1.04.71 1.63.94l.36 2.52a.5.5 0 0 0 .49.42h3.78a.5.5 0 0 0 .49-.42l.36-2.52c.59-.23 1.13-.54 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
+                </svg>
+            </Nav>
         </ul>
     </div>
 </nav>
@@ -148,11 +152,6 @@
         }
     }
 
-    .settings-item { list-style:none; }
-    .settings-button { display:grid; place-items:center; width:42px; height:42px; border:0; border-radius:50%; background:transparent; color:var(--accent); cursor:pointer; transition:background .2s,transform .2s; }
-    .settings-button:hover { background:var(--accent-opacity); transform:rotate(20deg); }
-    .settings-button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-    @media(max-width:868px){.settings-button{width:38px;height:38px}.nav-container ul{gap:clamp(0px,1.2vw,0.5rem)!important}.nav-container{max-width:calc(100vw - 1rem);box-sizing:border-box}}
     .scrolled {
         background: var(--elevation-two);
         box-shadow: 0 4px 24px rgba(0,0,0,0.3);
