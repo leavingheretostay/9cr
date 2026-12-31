@@ -1,15 +1,16 @@
 import { writable } from 'svelte/store';
 export const effects = ['circles','rings','mesh','space','shapes','snow','grid','particles','lava','matrix','halloween','fireworks'] as const;
-export const randomEffects = ['circles','rings'] as const;
-export const seasonalEffects = ['snow','fireworks','halloween'] as const;
+export const randomEffects = ['circles','rings','snow'] as const;
+export const seasonalEffects = ['halloween','fireworks'] as const;
 export const availableEffects = ['circles','rings','snow','fireworks'] as const;
 export type Effect = typeof effects[number];
 export interface Preferences {
  version: 1; theme: 'system'|'light'|'dark'; background: Effect|'none'|'random'; seasonal: boolean; speed: number; parallax: boolean; reducedMotion: boolean;
  reader: { fontSize:number; lineHeight:number; mode:'paged'|'scroll'; margin:number };
 }
-export const defaults: Preferences={version:1,theme:'system',background:'random',seasonal:true,speed:1,parallax:true,reducedMotion:false,reader:{fontSize:18,lineHeight:1.6,mode:'paged',margin:20}};
+export const defaults: Preferences={version:1,theme:'system',background:'circles',seasonal:true,speed:1,parallax:true,reducedMotion:false,reader:{fontSize:18,lineHeight:1.6,mode:'paged',margin:20}};
 export const settings=writable<Preferences>(defaults);
+export const resolvedRandom=writable<Effect>('circles');
 const key='9cr.settings.v1';
 const clamp=(v:unknown,min:number,max:number,f:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):f;
 export function normalize(raw:unknown):Preferences {
@@ -25,6 +26,7 @@ export function initializeSettings(){
 export function resetSettings(){settings.set({...defaults,reader:{...defaults.reader}})}
 export function getSeasonalEffect(date=new Date()):Effect|undefined {
  const m=date.getMonth()+1,d=date.getDate();
+ if((m===10&&d>=24)||(m===11&&d===1))return 'halloween';
  if((m===12&&d===31)||(m===1&&d===1))return 'fireworks';
  if((m===12&&d>=20)||(m===1&&d<=7))return 'snow';
  return undefined;
