@@ -1,13 +1,25 @@
 name: Android test APK
 on:
   push:
-    branches: [android-reader-v0.1]
+    branches: [main]
+  pull_request:
+    paths:
+      - '.github/workflows/android-test.yml'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+      - 'static/**'
+      - 'mobile/**'
+      - 'vite.mobile.config.ts'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,23 +39,46 @@ jobs:
         run: npx vite build --config vite.mobile.config.ts
       - name: Generate Android project
         run: npx cap add android
+      - name: Set unique Android test version
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TEST_VERSION_CODE="$((GITHUB_RUN_NUMBER + 1))"
+          export TEST_VERSION_NAME="0.1.0-test.${GITHUB_RUN_NUMBER}"
+          python - <<'PY'
+          import os, pathlib, re
+          p = pathlib.Path("android/app/build.gradle")
+          s = p.read_text()
+          s, c = re.subn(r'versionCode\s+\d+', 'versionCode ' + os.environ['TEST_VERSION_CODE'], s)
+          s, n = re.subn(r'versionName\s+"[^"]+"', 'versionName "' + os.environ['TEST_VERSION_NAME'] + '"', s)
+          assert c == n == 1, "Could not safely update Android version"
+          p.write_text(s)
+          PY
       - name: Build installable debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
       - name: Prepare APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk 9cr-v0.1.0-test.1.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "9cr-v0.1.0-test.${GITHUB_RUN_NUMBER}.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: 9cr-v0.1.0-test.1
-          path: 9cr-v0.1.0-test.1.apk
+          name: 9cr-v0.1.0-test.${{ github.run_number }}
+          path: 9cr-v0.1.0-test.${{ github.run_number }}.apk
           if-no-files-found: error
       - name: Publish GitHub testing pre-release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/android-reader-v0.1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          if gh release view v0.1.0-test.1 >/dev/null 2>&1; then
-            echo "Pre-release already exists; leaving it unchanged."
-          else
-            gh release create v0.1.0-test.1 9cr-v0.1.0-test.1.apk --target "$GITHUB_SHA" --title "9cr v0.1.0 – Android test" --notes "Testing pre-release of the complete 9cr website in an Android wrapper. Requires internet. APK is debug-signed for testing only; not a Play Store release. Please test navigation, reader and Android back behavior." --prerelease
+          set -euo pipefail
+          tag="v0.1.0-test.${GITHUB_RUN_NUMBER}"
+          apk="9cr-${tag}.apk"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists."
+            exit 0
           fi
+          cat > release-notes.md <<EOF
+          Automated Android testing pre-release for commit ${GITHUB_SHA}.
+          Debug-signed APK for testing only. The app loads the live 9cr website and requires internet; this release does not provide offline support or a Play Store-ready signed build.
+          EOF
+          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "9cr ${tag} – Android test" --notes-file release-notes.md --generate-notes --prerelease
