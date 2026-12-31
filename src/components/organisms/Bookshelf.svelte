@@ -118,9 +118,9 @@ async function openMini(){await tick();miniCenter(page,true);}
 function miniScroll(){if(miniRaf||!miniTrack)return;miniRaf=requestAnimationFrame(()=>{miniRaf=0;if(!miniTrack)return;const center=miniTrack.scrollLeft+miniTrack.clientWidth/2;let best=page,dist=Infinity;[...miniTrack.children].forEach((c,i)=>{const e=c as HTMLElement,d=Math.abs(e.offsetLeft+e.offsetWidth/2-center);if(d<dist){best=i;dist=d;}});if(best!==page)go(best);});}
 function miniRender(f:HTMLIFrameElement,n:number){const live=frame?.contentDocument;if(!live)return;const d=f.contentDocument;if(!d)return;d.open();d.write(live.documentElement.outerHTML);d.close();const flow=d.getElementById('flow');if(flow){flow.style.overflow='hidden';flow.style.scrollSnapType='none';flow.scrollLeft=n*(scroller()?.clientWidth||0);}d.querySelectorAll('script').forEach(x=>x.remove());}
 function miniTap(n:number){if(miniDragged)return;go(n);controls=false;}
-function miniDown(e:PointerEvent){if(e.pointerType!=='mouse'||!miniTrack)return;miniMouse={x:e.clientX,left:miniTrack.scrollLeft};miniDragged=false;miniTrack.setPointerCapture(e.pointerId);}
+function miniDown(e:PointerEvent){if(e.pointerType!=='mouse'||!miniTrack)return;miniMouse={x:e.clientX,left:miniTrack.scrollLeft};miniDragged=false;}
 function miniMove(e:PointerEvent){if(!miniMouse||!miniTrack)return;const dx=e.clientX-miniMouse.x;if(Math.abs(dx)>4)miniDragged=true;if(miniDragged)miniTrack.scrollLeft=miniMouse.left-dx;}
-function miniUp(){if(!miniMouse)return;miniMouse=null;if(miniDragged)requestAnimationFrame(()=>miniCenter(page));}
+function miniUp(){if(!miniMouse)return;miniMouse=null;if(miniDragged)setTimeout(()=>miniCenter(page),0);}
 
 function toggle(){if(settings||contents||searchOpen){dismissPanel();return;}clearDrag();controls=!controls;if(controls){guideAction('menu');void openMini();}}
 function dismissPanel(){settings=false;contents=false;searchOpen=false;helpOpen=false;controls=false;gesture=null;touchGesture=null;}
