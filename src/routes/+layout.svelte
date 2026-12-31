@@ -14,8 +14,6 @@
         import { mountEngine } from '../lib/background/engine';
         let settingsHost:HTMLElement|null=null;
         let calendarDate=new Date();
-        // Temporary, URL-only preview override; never persisted to user preferences.
-        let previewWinter = false;
         function portal(node:HTMLElement,host:HTMLElement|null){const parent=node.parentNode!;const marker=document.createComment('background');parent.insertBefore(marker,node);function move(target:HTMLElement|null){if(target)target.prepend(node);else marker.parentNode?.insertBefore(node,marker.nextSibling);}move(host);return{update:move,destroy(){move(null);marker.remove();}};}
         let randomEffect: Effect = 'space';
         let ambientCanvas: HTMLCanvasElement;
@@ -24,7 +22,7 @@
         let activeMode='';
         let stopEngine: (()=>void)|undefined;
         let stopSeasonal: (()=>void)|undefined;
-        $: effective = previewWinter ? 'winter' : resolveEffect($preferences, calendarDate, randomEffect);
+        $: effective = resolveEffect($preferences, calendarDate, randomEffect);
         $: activeEffect.set(effective);
         $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; stopSeasonal?.(); if(effective==='winter'||effective==='halloween')stopSeasonal=mountSeasonal(ambientCanvas,effective==='winter'?'snow':'halloween',()=>$preferences.reducedMotion); if(effective!=='none'&&effective!=='snow'&&effective!=='winter'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
         function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
@@ -37,7 +35,6 @@
 
         onMount(() => {
                 mounted=true;
-                previewWinter = new URLSearchParams(window.location.search).get('previewSeason') === 'winter';
                 const seasonKey='9cr.background.activeSeason';
                 let previousSeason: Effect|undefined;
                 try { const savedSeason=localStorage.getItem(seasonKey); if(savedSeason)previousSeason=savedSeason as Effect; } catch {}
