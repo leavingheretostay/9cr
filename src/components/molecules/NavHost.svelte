@@ -2,6 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
+    import { settings, resolveEffect } from '../../lib/settings';
 
     let y = 0;
     let bar: HTMLDivElement;
@@ -9,7 +10,27 @@
 
     const dispatch = createEventDispatcher();
 
-    onMount(() => { updateActiveSection(); return startSnow(bar); });
+    onMount(() => {
+        updateActiveSection();
+        let stopSnow: (() => void) | undefined;
+        let timer: ReturnType<typeof setInterval> | undefined;
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const syncSnow = () => {
+            const active = resolveEffect($settings) === 'snow' && $settings.speed > 0 &&
+                !$settings.reducedMotion && !motion.matches;
+            if (active && !stopSnow) stopSnow = startSnow(bar);
+            if (!active && stopSnow) { stopSnow(); stopSnow = undefined; }
+        };
+        const unsub = settings.subscribe(syncSnow);
+        motion.addEventListener('change', syncSnow);
+        timer = setInterval(syncSnow, 60000);
+        return () => {
+            unsub();
+            motion.removeEventListener('change', syncSnow);
+            if (timer) clearInterval(timer);
+            stopSnow?.();
+        };
+    });
 
     function openMuseum() {
         dispatch('museum');
