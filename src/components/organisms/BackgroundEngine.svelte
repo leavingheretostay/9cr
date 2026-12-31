@@ -11,7 +11,7 @@
   const unsub=settings.subscribe(update);theme.addEventListener('change',update);motion.addEventListener('change',update);
   const daily=()=>{const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return randomEffects[Math.abs(Math.imul(day,2654435761))%randomEffects.length]};
   random=daily();resolvedRandom.set(random);
-  const timer=setInterval(()=>{random=daily();effect=resolveEffect($settings,new Date(),random)},60000);
+  const timer=setInterval(()=>{random=daily();resolvedRandom.set(random);effect=resolveEffect($settings,new Date(),random)},60000);
   const move=(e:DeviceOrientationEvent)=>{tiltX=Math.max(-1,Math.min(1,(e.gamma||0)/45));tiltY=Math.max(-1,Math.min(1,(e.beta||0)/45))};
   window.addEventListener('deviceorientation',move);
   return ()=>{cleanup();unsub();theme.removeEventListener('change',update);motion.removeEventListener('change',update);clearInterval(timer);window.removeEventListener('deviceorientation',move)};
