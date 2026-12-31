@@ -2,6 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
+    import { activeEffect } from '../../lib/background/preferences';
 
     let y = 0;
     let bar: HTMLDivElement;
@@ -9,7 +10,17 @@
 
     const dispatch = createEventDispatcher();
 
-    onMount(() => { updateActiveSection(); return startSnow(bar); });
+    onMount(() => {
+        updateActiveSection();
+        let stop: (() => void) | undefined;
+        let snow = false;
+        let host: HTMLElement | undefined;
+        const sync = () => { stop?.(); stop = snow ? startSnow(bar, host) : undefined; };
+        const surface = (event: Event) => { host = (event as CustomEvent<HTMLElement|null>).detail ?? undefined; if (snow) sync(); };
+        window.addEventListener('9cr:settings-surface', surface);
+        const unsubscribe = activeEffect.subscribe(effect => { if (snow !== (effect === 'snow')) { snow = effect === 'snow'; sync(); } });
+        return () => { unsubscribe(); stop?.(); window.removeEventListener('9cr:settings-surface', surface); };
+    });
 
     function openMuseum() {
         dispatch('museum');
@@ -94,6 +105,11 @@
                     <circle cx="12" cy="12" r="10" fill="var(--accent)" />
                     <path d="M9 9L7 12L9 15" fill="none" stroke="var(--bg-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <path d="M15 9L17 12L15 15" fill="none" stroke="var(--bg-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </Nav>
+            <Nav section="Settings" isSelected={false} action={() => window.dispatchEvent(new CustomEvent('9cr:open-settings', { detail: document.activeElement }))}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="var(--accent)" aria-hidden="true">
+                    <path d="M19.14 12.94a7.96 7.96 0 0 0 0-1.88l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.3 7.3 0 0 0-1.63-.94L14.38 2.8a.5.5 0 0 0-.49-.42h-3.78a.5.5 0 0 0-.49.42L9.26 5.32c-.59.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.96 7.96 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .61.22l2.39-.96c.5.4 1.04.71 1.63.94l.36 2.52a.5.5 0 0 0 .49.42h3.78a.5.5 0 0 0 .49-.42l.36-2.52c.59-.23 1.13-.54 1.63-.94l2.39.96a.5.5 0 0 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>
                 </svg>
             </Nav>
         </ul>
