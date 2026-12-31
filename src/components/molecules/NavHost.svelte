@@ -2,6 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
+    import { preferences } from '../../lib/background/preferences';
 
     let y = 0;
     let bar: HTMLDivElement;
@@ -9,7 +10,15 @@
 
     const dispatch = createEventDispatcher();
 
-    onMount(() => { updateActiveSection(); return startSnow(bar); });
+    onMount(() => {
+        updateActiveSection();
+        let stop: (() => void) | undefined;
+        const unsubscribe = preferences.subscribe(p => {
+            if (p.background === 'grid') { stop?.(); stop = undefined; }
+            else if (!stop) stop = startSnow(bar);
+        });
+        return () => { unsubscribe(); stop?.(); };
+    });
 
     function openMuseum() {
         dispatch('museum');
