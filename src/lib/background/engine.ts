@@ -11,7 +11,7 @@ export function mountEngine(canvas:HTMLCanvasElement,renderer:Renderer,speed:()=
  const invalidate=()=>{dirty=true;last=0;if(!raf&&!document.hidden)raf=requestAnimationFrame(tick);};
  const tick=(now:number)=>{raf=0;if(document.hidden)return;const dt=last?Math.min(64,now-last):0;last=now;const moving=!motion.matches&&!reduced()&&speed()>0;time=(time+(moving?dt*speed():0))%3600000;
  if(parallax()&&moving){tx+=(px-tx)*.05;ty+=(py-ty)*.05;}else{tx=0;ty=0;}
- if(moving||dirty){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);renderer(ctx,{width:w,height:h,density:1,time,dt,tiltX:tx,tiltY:ty});dirty=false;}
+ if(moving||dirty){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);renderer(ctx,{width:w,height:h,density:dpr,time,dt,tiltX:tx,tiltY:ty});dirty=false;}
  if(moving)raf=requestAnimationFrame(tick);
  };
  const visibility=()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else invalidate();};
