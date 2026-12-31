@@ -6,6 +6,7 @@
         import Cursor from '../components/atoms/Cursor.svelte';
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
         import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
+        import { mountSeasonal } from '../lib/background/seasonalCanvas';
         import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
         import { preferences, regular, resolveEffect, seasonalEffect, activeEffect } from '../lib/background/preferences';
         import type { Effect } from '../lib/background/preferences';
@@ -20,9 +21,10 @@
         let mounted=false;
         let activeMode='';
         let stopEngine: (()=>void)|undefined;
+        let stopSeasonal: (()=>void)|undefined;
         $: effective = resolveEffect($preferences, calendarDate, randomEffect);
         $: activeEffect.set(effective);
-        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
+        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; stopSeasonal?.(); if(effective==='snow'||effective==='halloween')stopSeasonal=mountSeasonal(ambientCanvas,effective,()=>$preferences.reducedMotion); if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
         function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
         import { playSharedSFX } from '../util/audio';
 
@@ -104,7 +106,7 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
-                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
+                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopSeasonal?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);

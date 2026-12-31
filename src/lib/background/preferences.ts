@@ -16,7 +16,7 @@ export interface Preferences {
  randomInterval: 'launch' | 'daily' | 'threeDays';
 }
 export const defaults: Preferences = {
- version: 1, background: 'random', seasonal: false, theme: 'system',
+ version: 1, background: 'random', seasonal: true, theme: 'system',
  speed: 1, parallax: true, reducedMotion: false, randomInterval: 'launch'
 };
 const choices: readonly string[] = ['none','random',...regular,...seasonal,'matrix'];
@@ -34,16 +34,19 @@ export function normalize(value: unknown): Preferences {
   randomInterval: intervals.includes(String(v.randomInterval)) ? v.randomInterval! : defaults.randomInterval
  };
 }
-export function seasonalEffect(date: Date): Effect | undefined {
- const m=date.getMonth()+1,d=date.getDate();
- if ((m===12&&d===31)||(m===1&&d===1)) return 'fireworks';
- if ((m===12&&d>=20)||(m===1&&d<=7)) return 'snow';
- if ((m===10&&d>=24)||(m===11&&d===1)) return 'halloween';
+export const seasonalEvents = [
+ { id:'newYear', start:[12,31], end:[1,1], effect:'fireworks', greetings:['Happy New Year!','Here’s to new beginnings.','Make this year yours.','A fresh chapter awaits.'], decoration:'santaHat' },
+ { id:'winterHolidays', start:[12,20], end:[1,7], effect:'snow', greetings:['Warm winter wishes!','Let it snow.','Wishing you peaceful holidays.','Stay cozy this season.'], decoration:'santaHat' },
+ { id:'halloween', start:[10,24], end:[11,1], effect:'halloween', greetings:['Happy Halloween!','Something spooky is in the air.','Trick or treat!','Enjoy the spooky season.'] }
+] as const;
+export function activeSeason(date:Date) {
+ const day=(date.getMonth()+1)*100+date.getDate();
+ return seasonalEvents.find(e=>{const start=e.start[0]*100+e.start[1],end=e.end[0]*100+e.end[1];return start<=end ? day>=start&&day<=end : day>=start||day<=end;});
 }
-export function resolveEffect(p: Preferences, date: Date, random: Effect): Effect|'none' {
- if(p.seasonal) { const event=seasonalEffect(date); if(event==='fireworks'||event==='snow') return event; }
- if(p.background==='none') return 'none';
- return p.background==='random' ? random : p.background;
+export function seasonalEffect(date:Date):Effect|undefined{return activeSeason(date)?.effect;}
+export function resolveEffect(p:Preferences,date:Date,random:Effect):Effect|'none' {
+ if(p.background==='none')return 'none';
+ return (p.seasonal&&seasonalEffect(date)) || (p.background==='random'?random:p.background);
 }
 export const activeEffect=writable<Effect|'none'>('none');
 export const preferences=writable<Preferences>({...defaults});
