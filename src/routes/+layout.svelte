@@ -6,10 +6,12 @@
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
         import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
         import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
-        import { preferences, regular, resolveEffect } from '../lib/background/preferences';
+        import { preferences, regular, resolveEffect, activeEffect } from '../lib/background/preferences';
         import type { Effect } from '../lib/background/preferences';
         import { referenceEffects } from '../lib/background/referenceEffects';
         import { mountEngine } from '../lib/background/engine';
+        let settingsHost:HTMLElement|null=null;
+        function portal(node:HTMLElement,host:HTMLElement|null){const parent=node.parentNode!;const marker=document.createComment('background');parent.insertBefore(marker,node);function move(target:HTMLElement|null){if(target)target.prepend(node);else marker.parentNode?.insertBefore(node,marker.nextSibling);}move(host);return{update:move,destroy(){move(null);marker.remove();}};}
         let randomEffect: Effect = 'space';
         let ambientCanvas: HTMLCanvasElement;
         let effective: Effect | 'none' = 'none';
@@ -17,7 +19,8 @@
         let activeMode='';
         let stopEngine: (()=>void)|undefined;
         $: effective = resolveEffect($preferences, new Date(), randomEffect);
-        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
+        $: activeEffect.set(effective);
+        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
         function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
         import { playSharedSFX } from '../util/audio';
 
@@ -29,6 +32,7 @@
         onMount(() => {
                 mounted=true;
                 try {const saved=localStorage.getItem('9cr.random.effect');if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;const last=Number(localStorage.getItem('9cr.random.at'));const period=$preferences.randomInterval==='daily'?86400000:259200000;if(!last||$preferences.randomInterval==='launch'||Date.now()-last>=period)chooseRandom();}catch{}
+                const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
                 const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
@@ -71,7 +75,7 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
-                        mounted=false;stopEngine?.();stopPrefs();
+                        mounted=false;stopEngine?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);
@@ -103,9 +107,9 @@
         </button>
 {/if}
 
-<canvas bind:this={ambientCanvas} class="ambient-background" aria-hidden="true"></canvas>
-{#if effective === 'snow' || effective === 'fireworks'}
-        <NewYearFireworks />
+<canvas bind:this={ambientCanvas} use:portal={settingsHost} class="ambient-background" aria-hidden="true"></canvas>
+{#if effective === 'fireworks'}
+        <NewYearFireworks host={settingsHost} />
 {/if}
 <BackgroundSettings />
 <Cursor />
