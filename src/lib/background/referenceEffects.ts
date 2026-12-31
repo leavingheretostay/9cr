@@ -1,14 +1,15 @@
 import type {Renderer } from './engine';
+import { glossyShapes } from './glossyShapes';
 const TAU=Math.PI*2;
 const rand=()=>Math.random();
 const wrap=(n:number,m=1)=>(n%m+m)%m;
 export function referenceEffects(mode:string):Renderer {
+ if(mode==='shapes')return glossyShapes();
  const circles=[[.20,.05,8000,.225,.025,7000,133,0,.05,.8],[.85,.03,9000,.185,.035,6500,93,2,.035,.6],[.715,.035,7500,.44,.04,8500,67,2,.04,.4],[.815,.035,9500,.785,.035,7200,107,1,.035,.7],[.24,.04,8200,.765,.035,6800,60,0,.04,.5],[.525,.025,8800,.895,.025,7800,73,1,.04,.6]] as const;
  const rings=[[.2,.2,.3,.25,9000,8000,[47,63,80],.8],[.85,.15,.8,.2,10000,7500,[43,60],.6],[.5,.5,.55,.55,8500,9500,[37,53,70],.5],[.15,.75,.2,.8,7000,8000,[50,67],.7],[.8,.85,.85,.8,8800,7600,[40,57,73],.6],[.75,.4,.8,.45,9200,8400,[45,62],.4]] as const;
  const periods=[2600,3400,2200,3000,3700,2800];
  const mesh=Array.from({length:18},()=>({x:rand(),y:rand(),vx:(rand()-.5)*.00035,vy:(rand()-.5)*.00035}));
  const stars=Array.from({length:110},()=>({x:rand(),y:rand(),z:.25+rand()*.85,tw:rand()*TAU}));
- const shapes=Array.from({length:16},(_,i)=>({x:rand(),y:rand(),size:14+(i%4)*9,sides:[3,4,5,6][i%4],rot:rand()*TAU,vRot:(rand()-.5)*.015,vy:.00018+rand()*.00025}));
  const particles=Array.from({length:46},()=>({x:rand(),y:rand(),vx:(rand()-.5)*.0005,vy:(rand()-.5)*.0005,r:2+rand()*2.5}));
  const blobs=Array.from({length:7},(_,i)=>({x:.15+(i%4)*.22,y:.2+(i%3)*.28,r:52+(i%3)*26,vy:(i%2===0?-1:1)*(.00035+rand()*.0003),phase:i*1.1}));
  let cols:{x:number;y:number;speed:number}[]=[];let matrixWidth=0;
@@ -48,8 +49,6 @@ export function referenceEffects(mode:string):Renderer {
  for(let i=0;i<mesh.length;i++){const a=mesh[i];for(let j=i+1;j<mesh.length;j++){const b=mesh[j],d=Math.hypot((a.x-b.x)*w,(a.y-b.y)*h);if(d<175){ctx.globalAlpha=(1-d/175)*(dark?.35:.24);ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(a.x*w,a.y*h);ctx.lineTo(b.x*w,b.y*h);ctx.stroke();}}ctx.globalAlpha=dark?.65:.45;circle(a.x*w,a.y*h,3);ctx.fill();}
  }else if(mode==='space'){
  for(const s of stars){s.tw+=.04*step;const x=wrap(s.x*w+tiltX*26*s.z*1.4,w),y=wrap(s.y*h+tiltY*26*s.z*1.4,h);ctx.globalAlpha=Math.max(0,(.35+.55*Math.sin(s.tw))*(dark?.95:.55));ctx.fillStyle=s.z>.8?ink2:ink;circle(x,y,s.z*2.2);ctx.fill();}
- }else if(mode==='shapes'){
- ctx.strokeStyle=ink3;ctx.lineWidth=1.8;for(const s of shapes){s.y=wrap(s.y+s.vy*step+.1,1.2)-.1;s.rot+=s.vRot*step;ctx.globalAlpha=dark?.36:.25;ctx.save();ctx.translate(s.x*w,s.y*h);ctx.rotate(s.rot);ctx.beginPath();for(let i=0;i<s.sides;i++){const a=i/s.sides*TAU,x=Math.cos(a)*s.size,y=Math.sin(a)*s.size;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();ctx.restore();}
  }else if(mode==='grid'){
  ctx.fillStyle=ink;for(let x=0;x<w+34;x+=34)for(let y=0;y<h+34;y+=34){const wave=Math.sin(time*.002+(x+y)*.012);ctx.globalAlpha=(.14+.2*Math.max(0,wave))*(dark?1.2:.9);circle(x,y,1.8+wave*.6);ctx.fill();}
  }else if(mode==='particles'){
