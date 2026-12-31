@@ -39,7 +39,7 @@ export function mountSeasonal(canvas:HTMLCanvasElement,mode:'snow'|'halloween',r
    for(const l of lanterns){const r=20+l.d*14,y=h-120-r*1.4+Math.sin(TAU*cycle*l.bobs+l.phase)*r*.25+tiltY*l.d*10;lantern(l.x*w+tiltX*l.d*10,y,r,la,.8+.2*Math.sin(TAU*cycle*l.flickers));}
   }frame=requestAnimationFrame(draw);
  }
- const pointer=(e:PointerEvent)=>{tiltX=(e.clientX/Math.max(w,1)-.5)*.2;tiltY=(e.clientY/Math.max(h,1)-.5)*.2;};
+ const pointer=(e:PointerEvent)=>{tiltX=(e.clientX/Math.max(w,1)-.5)*1.2;tiltY=(e.clientY/Math.max(h,1)-.5)*1.2;};
  resize();window.addEventListener('resize',resize);window.addEventListener('pointermove',pointer,{passive:true});frame=requestAnimationFrame(draw);
  return ()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',resize);window.removeEventListener('pointermove',pointer);c.clearRect(0,0,w,h);};
 }
