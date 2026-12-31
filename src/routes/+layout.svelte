@@ -5,6 +5,9 @@
         import Cursor from '../components/atoms/Cursor.svelte';
         import { playSharedSFX } from '../util/audio';
 
+        import Settings from '../components/organisms/Settings.svelte';
+        import BackgroundEngine from '../components/organisms/BackgroundEngine.svelte';
+        let settingsOpen = false;
         let loading = true;
         let playSFX: (() => void) | undefined;
         let showBackTop = false;
@@ -83,12 +86,16 @@
         </button>
 {/if}
 
+<BackgroundEngine />
+<button class="settings-trigger" aria-label="Open settings" on:click={() => settingsOpen = true}>⚙</button>
+<Settings open={settingsOpen} on:close={() => settingsOpen = false} />
 <Cursor />
 <span class:loading>
         <slot />
 </span>
 
 <style>
+        .settings-trigger { position:fixed; top:1rem; right:1rem; z-index:9997; border:1px solid var(--accent,#888); border-radius:50%; width:42px; height:42px; background:var(--background,#18181b); color:inherit; cursor:pointer; font-size:20px; }
         .loading * { transition: none; }
 
         #particles {
