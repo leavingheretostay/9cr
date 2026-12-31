@@ -26,4 +26,4 @@ resize();burst(.5,Math.min(h/w*.36,.75),.85,0);launch(.28);launch(.74);rockets[0
 });
 </script>
 <canvas bind:this={canvas} use:portal={host} class="fireworks" aria-hidden="true"></canvas>
-<style>.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}@media(prefers-reduced-motion:reduce){.fireworks{display:none}}</style>
+<style>.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}@media(prefers-reduced-motion:reduce){.fireworks{display:none}}</style>
