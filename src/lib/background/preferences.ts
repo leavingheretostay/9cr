@@ -1,7 +1,7 @@
 import { writable } from 'svelte/store';
 
 export const regular = ['circles','rings','mesh','space','shapes','snow','grid','particles','lava'] as const;
-export const seasonal = ['fireworks','halloween'] as const;
+export const seasonal = ['fireworks','winter','halloween'] as const;
 export type Effect = typeof regular[number] | typeof seasonal[number] | 'matrix';
 export type Choice = Effect | 'none' | 'random';
 export type Theme = 'system' | 'dark' | 'light';
@@ -36,7 +36,7 @@ export function normalize(value: unknown): Preferences {
 }
 export const seasonalEvents = [
  { id:'newYear', start:[12,31], end:[1,1], effect:'fireworks', greetings:['Happy New Year!','Here’s to new beginnings.','Make this year yours.','A fresh chapter awaits.'], decoration:'santaHat' },
- { id:'winterHolidays', start:[12,20], end:[1,7], effect:'snow', greetings:['Warm winter wishes!','Let it snow.','Wishing you peaceful holidays.','Stay cozy this season.'], decoration:'santaHat' },
+ { id:'winterHolidays', start:[12,20], end:[1,7], effect:'winter', greetings:['Warm winter wishes!','Let it snow.','Wishing you peaceful holidays.','Stay cozy this season.'], decoration:'santaHat' },
  { id:'halloween', start:[10,24], end:[11,1], effect:'halloween', greetings:['Happy Halloween!','Something spooky is in the air.','Trick or treat!','Enjoy the spooky season.'] }
 ] as const;
 export function activeSeason(date:Date) {
