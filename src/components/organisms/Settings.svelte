@@ -18,7 +18,7 @@ function reader(k:keyof Preferences['reader'],v:string|number){settings.update(s
 <button class="tile" class:selected={$settings.background==='none'} on:click={()=>choose('none')}><span class="swatch none"></span><span>None</span></button>
 <button class="tile" class:selected={$settings.background==='random'} on:click={()=>choose('random')}><span class="swatch random">✦</span><span>Random<small>{randomEffects.map(label).join(', ')}</small></span></button>
 {#if $settings.seasonal && getSeasonalEffect() && resolveEffect($settings,new Date(),$resolvedRandom)!==$settings.background}<p class="notice">Seasonal background active: {label(getSeasonalEffect()||'')}</p>{/if}
-<h3>Backgrounds</h3><div class="tiles">{#each effects.filter(e=>!seasonalEffects.some(s=>s===e)) as effect}<button class="tile" class:selected={$settings.background===effect} disabled={!availableEffects.some(e=>e===effect)} on:click={()=>choose(effect)}><span class={'swatch '+effect}></span><span>{label(effect)}</span></button>{/each}</div>
+<h3>Backgrounds</h3><div class="tiles">{#each effects.filter(e=>e!=='matrix'&&!seasonalEffects.some(s=>s===e)) as effect}<button class="tile" class:selected={$settings.background===effect} disabled={!availableEffects.some(e=>e===effect)} on:click={()=>choose(effect)}><span class={'swatch '+effect}></span><span>{label(effect)}</span></button>{/each}</div>
 <button class="background-row" on:click={()=>choosing=false}>Close</button>
 {:else}
 <h3>Appearance</h3><label>Theme<select bind:value={$settings.theme}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
