@@ -11,6 +11,7 @@
         import { referenceEffects } from '../lib/background/referenceEffects';
         import { mountEngine } from '../lib/background/engine';
         let settingsHost:HTMLElement|null=null;
+        let calendarDate=new Date();
         function portal(node:HTMLElement,host:HTMLElement|null){const parent=node.parentNode!;const marker=document.createComment('background');parent.insertBefore(marker,node);function move(target:HTMLElement|null){if(target)target.prepend(node);else marker.parentNode?.insertBefore(node,marker.nextSibling);}move(host);return{update:move,destroy(){move(null);marker.remove();}};}
         let randomEffect: Effect = 'space';
         let ambientCanvas: HTMLCanvasElement;
@@ -18,7 +19,7 @@
         let mounted=false;
         let activeMode='';
         let stopEngine: (()=>void)|undefined;
-        $: effective = resolveEffect($preferences, new Date(), randomEffect);
+        $: effective = resolveEffect($preferences, calendarDate, randomEffect);
         $: activeEffect.set(effective);
         $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
         function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
@@ -31,6 +32,7 @@
 
         onMount(() => {
                 mounted=true;
+                const calendarTimer=setInterval(()=>{calendarDate=new Date();},60000);
                 try {const saved=localStorage.getItem('9cr.random.effect');if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;const last=Number(localStorage.getItem('9cr.random.at'));const period=$preferences.randomInterval==='daily'?86400000:259200000;if(!last||$preferences.randomInterval==='launch'||Date.now()-last>=period)chooseRandom();}catch{}
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
                 const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
@@ -75,7 +77,7 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
-                        mounted=false;stopEngine?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
+                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);
