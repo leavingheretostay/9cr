@@ -2,7 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
-    import { preferences } from '../../lib/background/preferences';
+    import { activeEffect } from '../../lib/background/preferences';
 
     let y = 0;
     let bar: HTMLDivElement;
@@ -13,11 +13,13 @@
     onMount(() => {
         updateActiveSection();
         let stop: (() => void) | undefined;
-        const unsubscribe = preferences.subscribe(p => {
-            if (p.background !== 'snow') { stop?.(); stop = undefined; }
-            else if (!stop) stop = startSnow(bar);
-        });
-        return () => { unsubscribe(); stop?.(); };
+        let snow = false;
+        let host: HTMLElement | undefined;
+        const sync = () => { stop?.(); stop = snow ? startSnow(bar, host) : undefined; };
+        const surface = (event: Event) => { host = (event as CustomEvent<HTMLElement|null>).detail ?? undefined; if (snow) sync(); };
+        window.addEventListener('9cr:settings-surface', surface);
+        const unsubscribe = activeEffect.subscribe(effect => { if (snow !== (effect === 'snow')) { snow = effect === 'snow'; sync(); } });
+        return () => { unsubscribe(); stop?.(); window.removeEventListener('9cr:settings-surface', surface); };
     });
 
     function openMuseum() {
