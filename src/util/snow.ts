@@ -19,8 +19,8 @@ export function startSnow(bar: HTMLElement, host: HTMLElement = document.body, w
  type Flake = {x:number;y:number;r:number;speed:number;phase:number;alpha:number};
  let w=0,h=0,box=bar.getBoundingClientRect(),radius=0,raf=0,last=performance.now();
  let depth=new Float32Array(0),flakes:Flake[]=[],released:Flake[]=[];
- const step=2, maxDepth=winter?14:6.5, cornerClearance=winter?4:14;
- const flake=(initial=false):Flake=>({x:random(0,w),y:initial?random(0,h):-5,r:winter?random(.55,1.35):random(.9,2.25),speed:random(20,50),phase:random(0,6.28),alpha:random(.65,.95)});
+ const step=2, maxDepth=winter?18:6.5, cornerClearance=winter?4:14;
+ const flake=(initial=false):Flake=>({x:random(0,w),y:initial?random(0,h):-5,r:winter?random(.55,1.35):random(.9,2.25),speed:winter?random(30,68):random(20,50),phase:random(0,6.28),alpha:random(.65,.95)});
  const edge=(x:number)=>{const d=Math.min(x,box.width-x);return d>=radius?0:radius-Math.sqrt(Math.max(0,radius*radius-(radius-d)*(radius-d)));};
  const limit=(x:number)=>{const d=Math.min(x,box.width-x);const t=Math.max(0,Math.min(1,(d-radius)/cornerClearance));return maxDepth*t*(.91+.09*Math.sin(x/23));};
  function measure(){
@@ -62,7 +62,7 @@ export function startSnow(bar: HTMLElement, host: HTMLElement = document.body, w
   const dt=Math.min((now-last)/1000,.05);last=now;measure();ctx!.clearRect(0,0,w,h);ctx!.shadowBlur=0;
   if(media.matches){for(let i=0;i<depth.length;i++)depth[i]=limit(i*step)*.65;}
   else if(!document.hidden){
-   for(let k=0;k<3;k++)deposit(random(0,box.width),dt*.48);
+   for(let k=0;k<3;k++)deposit(random(0,box.width),dt*(winter?.72:.48));
    flakes=flakes.filter(f=>{const before=f.y;f.phase+=dt;f.y+=f.speed*dt;f.x+=Math.sin(f.phase)*10*dt;
     const x=f.x-box.left;if(x>=0&&x<=box.width){const i=Math.min(depth.length-1,Math.max(0,Math.round(x/step)));const surface=box.top+edge(x)-depth[i];if(before<=surface&&f.y>=surface){deposit(x,f.r*.7);return false;}}
     if(f.y>h+5)return false;
