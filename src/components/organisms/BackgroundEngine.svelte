@@ -1,15 +1,18 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {settings,resolveEffect,effects,initializeSettings} from '../../lib/settings';
- let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random=effects[0];
+ import {settings,resolveEffect,randomEffects,initializeSettings}
+ import NewYearFireworks from './NewYearFireworks.svelte';
+ from '../../lib/settings';
+ let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random:typeof randomEffects[number]=randomEffects[0];
  let dark=true,systemDark=true,systemReduce=false,tiltX=0,tiltY=0;
  $: effect=resolveEffect($settings,new Date(),random);
  onMount(()=>{
   const cleanup=initializeSettings();const theme=matchMedia('(prefers-color-scheme: dark)'),motion=matchMedia('(prefers-reduced-motion: reduce)');
   const update=()=>{systemDark=theme.matches;systemReduce=motion.matches;dark=$settings.theme==='system'?systemDark:$settings.theme==='dark';document.documentElement.style.colorScheme=dark?'dark':'light';document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--reader-font-size',$settings.reader.fontSize+'px');document.documentElement.style.setProperty('--reader-line-height',String($settings.reader.lineHeight));document.documentElement.style.setProperty('--reader-margin',$settings.reader.margin+'px')};
   const unsub=settings.subscribe(update);theme.addEventListener('change',update);motion.addEventListener('change',update);
-  random=(['circles','rings'] as const)[Math.floor(Math.random()*2)];
-  const timer=setInterval(()=>{effect=resolveEffect($settings,new Date(),random)},60000);
+  const daily=()=>{const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return randomEffects[Math.abs(Math.imul(day,2654435761))%randomEffects.length]};
+  random=daily();
+  const timer=setInterval(()=>{random=daily();effect=resolveEffect($settings,new Date(),random)},60000);
   const move=(e:DeviceOrientationEvent)=>{tiltX=Math.max(-1,Math.min(1,(e.gamma||0)/45));tiltY=Math.max(-1,Math.min(1,(e.beta||0)/45))};
   window.addEventListener('deviceorientation',move);
   return ()=>{cleanup();unsub();theme.removeEventListener('change',update);motion.removeEventListener('change',update);clearInterval(timer);window.removeEventListener('deviceorientation',move)};
@@ -30,4 +33,5 @@
  });
 </script>
 <canvas bind:this={canvas} aria-hidden="true"></canvas>
+{#if effect==='fireworks'}<NewYearFireworks/>{/if}
 <style>canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}</style>
