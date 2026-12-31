@@ -24,7 +24,7 @@
         let stopSeasonal: (()=>void)|undefined;
         $: effective = resolveEffect($preferences, calendarDate, randomEffect);
         $: activeEffect.set(effective);
-        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; stopSeasonal?.(); if(effective==='snow'||effective==='halloween')stopSeasonal=mountSeasonal(ambientCanvas,effective,()=>$preferences.reducedMotion); if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
+        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; stopSeasonal?.(); if(effective==='winter'||effective==='halloween')stopSeasonal=mountSeasonal(ambientCanvas,effective==='winter'?'snow':'halloween',()=>$preferences.reducedMotion); if(effective!=='none'&&effective!=='snow'&&effective!=='winter'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
         function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
         import { playSharedSFX } from '../util/audio';
 

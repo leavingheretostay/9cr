@@ -13,12 +13,12 @@
     onMount(() => {
         updateActiveSection();
         let stop: (() => void) | undefined;
-        let snow = false;
+        let snowMode: 'regular'|'winter'|undefined;
         let host: HTMLElement | undefined;
-        const sync = () => { stop?.(); stop = snow ? startSnow(bar, host) : undefined; };
-        const surface = (event: Event) => { host = (event as CustomEvent<HTMLElement|null>).detail ?? undefined; if (snow) sync(); };
+        const sync = () => { stop?.(); stop = snowMode ? startSnow(bar, host, snowMode === 'winter') : undefined; };
+        const surface = (event: Event) => { host = (event as CustomEvent<HTMLElement|null>).detail ?? undefined; if (snowMode) sync(); };
         window.addEventListener('9cr:settings-surface', surface);
-        const unsubscribe = activeEffect.subscribe(effect => { if (snow !== (effect === 'snow')) { snow = effect === 'snow'; sync(); } });
+        const unsubscribe = activeEffect.subscribe(effect => { const next = effect === 'snow' ? 'regular' : effect === 'winter' ? 'winter' : undefined; if (snowMode !== next) { snowMode = next; sync(); } });
         return () => { unsubscribe(); stop?.(); window.removeEventListener('9cr:settings-surface', surface); };
     });
 
