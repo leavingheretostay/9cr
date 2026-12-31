@@ -2,7 +2,7 @@
     import Nav from '../atoms/Nav.svelte';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
-    import { settings, resolvedRandom, resolveEffect } from '../../lib/settings';
+import { settings, resolvedRandom, resolveEffect } from '../../lib/settings';
 
     let y = 0;
     let bar: HTMLDivElement;
