@@ -2,13 +2,11 @@
         export let href = '#';
         export let section = 'home';
         export let isSelected: boolean;
-        export let action: (() => void) | undefined = undefined;
 
         import { page } from '$app/stores';
         let currentPage = $page.url.pathname;
 
         async function handleClick() {
-                if (action) { action(); return; }
                 if (currentPage !== '/') {
                         window.location.href = '/' + href;
                         return;

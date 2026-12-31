@@ -1,8 +1,8 @@
 /** Lightweight, reversible navbar snowfall. */
-export function startSnow(bar: HTMLElement, host: HTMLElement = document.body): () => void {
+export function startSnow(bar: HTMLElement): () => void {
  const canvas = document.createElement('canvas');
  canvas.setAttribute('aria-hidden', 'true');
- canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+ canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
  const ctx = canvas.getContext('2d');
  const cap = document.createElement('canvas');
  cap.setAttribute('aria-hidden','true');
@@ -12,7 +12,7 @@ export function startSnow(bar: HTMLElement, host: HTMLElement = document.body): 
  const oldPosition=bar.style.position;
  if(getComputedStyle(bar).position==='static')bar.style.position='relative';
  bar.appendChild(cap);
- host.prepend(canvas);
+ document.body.appendChild(canvas);
  const media = matchMedia('(prefers-reduced-motion: reduce)');
  const light = matchMedia('(prefers-color-scheme: light)');
  const random = (a:number,b:number) => a+Math.random()*(b-a);

@@ -1,7 +1,5 @@
 <script lang="ts">
 import { onMount } from 'svelte';
-export let host: HTMLElement | null = null;
-function portal(node:HTMLElement,target:HTMLElement|null){const parent=node.parentNode!;const marker=document.createComment('fireworks');parent.insertBefore(marker,node);function move(next:HTMLElement|null){if(next)next.prepend(node);else marker.parentNode?.insertBefore(node,marker.nextSibling);}move(target);return{update:move,destroy(){move(null);marker.remove();}};}
 let canvas: HTMLCanvasElement;
 const dark=[[255,213,79],[255,110,110],[100,255,218],[179,136,255],[130,177,255],[255,255,255]],light=[[224,160,0],[211,47,47],[0,137,123],[123,31,162],[30,99,214],[69,90,100]];
 const rand=(a:number,b:number)=>a+Math.random()*(b-a),rgba=(c:number[],a:number)=>`rgba(${c.join(',')},${Math.max(0,Math.min(1,a))})`;
@@ -25,5 +23,5 @@ g.lineCap='round';for(let s of sparks){let fade=Math.pow(Math.max(0,s.life/s.max
 resize();burst(.5,Math.min(h/w*.36,.75),.85,0);launch(.28);launch(.74);rockets[0].y=h/w*.72;rockets[1].y=h/w*.84;raf=requestAnimationFrame(frame);const visibility=()=>{last=performance.now()};document.addEventListener('visibilitychange',visibility);window.addEventListener('resize',resize);return()=>{cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',visibility);window.removeEventListener('resize',resize)};
 });
 </script>
-<canvas bind:this={canvas} use:portal={host} class="fireworks" aria-hidden="true"></canvas>
-<style>.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}@media(prefers-reduced-motion:reduce){.fireworks{display:none}}</style>
+<canvas bind:this={canvas} class="fireworks" aria-hidden="true"></canvas>
+<style>.fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}@media(prefers-reduced-motion:reduce){.fireworks{display:none}}</style>

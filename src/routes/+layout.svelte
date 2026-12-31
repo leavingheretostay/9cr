@@ -1,29 +1,9 @@
 <script lang="ts">
         import { onMount } from 'svelte';
-        import { get } from 'svelte/store';
         import '../styles/global.scss';
         import '../styles/fonts.scss';
         import Cursor from '../components/atoms/Cursor.svelte';
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
-        import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
-        import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
-        import { preferences, regular, resolveEffect, seasonalEffect, activeEffect } from '../lib/background/preferences';
-        import type { Effect } from '../lib/background/preferences';
-        import { referenceEffects } from '../lib/background/referenceEffects';
-        import { mountEngine } from '../lib/background/engine';
-        let settingsHost:HTMLElement|null=null;
-        let calendarDate=new Date();
-        function portal(node:HTMLElement,host:HTMLElement|null){const parent=node.parentNode!;const marker=document.createComment('background');parent.insertBefore(marker,node);function move(target:HTMLElement|null){if(target)target.prepend(node);else marker.parentNode?.insertBefore(node,marker.nextSibling);}move(host);return{update:move,destroy(){move(null);marker.remove();}};}
-        let randomEffect: Effect = 'space';
-        let ambientCanvas: HTMLCanvasElement;
-        let effective: Effect | 'none' = 'none';
-        let mounted=false;
-        let activeMode='';
-        let stopEngine: (()=>void)|undefined;
-        $: effective = resolveEffect($preferences, calendarDate, randomEffect);
-        $: activeEffect.set(effective);
-        $: if(mounted && ambientCanvas && effective!==activeMode){ stopEngine?.(); ambientCanvas.getContext('2d')?.clearRect(0,0,ambientCanvas.width,ambientCanvas.height); activeMode=effective; if(effective!=='none'&&effective!=='snow'&&effective!=='fireworks'&&effective!=='halloween'){ stopEngine=mountEngine(ambientCanvas,referenceEffects(effective),()=>$preferences.speed,()=>$preferences.parallax,()=>$preferences.reducedMotion); } }
-        function chooseRandom(){const options=regular.filter(x=>x!==randomEffect);randomEffect=options[Math.floor(Math.random()*options.length)];try{localStorage.setItem('9cr.random.effect',randomEffect);localStorage.setItem('9cr.random.at',String(Date.now()));}catch{}}
         import { playSharedSFX } from '../util/audio';
 
         let loading = true;
@@ -32,37 +12,6 @@
         let scrollTimeout: ReturnType<typeof setTimeout>;
 
         onMount(() => {
-                mounted=true;
-                const seasonKey='9cr.background.activeSeason';
-                let previousSeason: Effect|undefined;
-                try { const savedSeason=localStorage.getItem(seasonKey); if(savedSeason)previousSeason=savedSeason as Effect; } catch {}
-                function checkSeason(now:Date){
-                        const p=get(preferences);
-                        const nextSeason=p.seasonal ? seasonalEffect(now) : undefined;
-                        const ended=p.seasonal && !!previousSeason && !nextSeason;
-                        if(ended && p.background==='random')chooseRandom();
-                        previousSeason=nextSeason;
-                        try{if(nextSeason)localStorage.setItem(seasonKey,nextSeason);else localStorage.removeItem(seasonKey);}catch{}
-                        calendarDate=now;
-                        return ended;
-                }
-                function refreshRandom(now:Date,launch=false){
-                        const p=get(preferences);
-                        if(p.background!=='random')return;
-                        try {
-                                const saved=localStorage.getItem('9cr.random.effect');
-                                const last=Number(localStorage.getItem('9cr.random.at'));
-                                const period=p.randomInterval==='daily'?86400000:259200000;
-                                if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;
-                                if(!last||(launch&&p.randomInterval==='launch')||(p.randomInterval!=='launch'&&now.getTime()-last>=period))chooseRandom();
-                        }catch{if(launch)chooseRandom();}
-                }
-                const now=new Date();
-                const ended=checkSeason(now);
-                if(!ended)refreshRandom(now,true);
-                const calendarTimer=setInterval(()=>{const now=new Date();if(!checkSeason(now))refreshRandom(now);},60000);
-                const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
-                const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
                 };
@@ -104,7 +53,6 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
-                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);
@@ -136,11 +84,7 @@
         </button>
 {/if}
 
-<canvas bind:this={ambientCanvas} use:portal={settingsHost} class="ambient-background" aria-hidden="true"></canvas>
-{#if effective === 'fireworks'}
-        <NewYearFireworks host={settingsHost} />
-{/if}
-<BackgroundSettings />
+<NewYearFireworks />
 <Cursor />
 <span class:loading>
         <slot />
@@ -148,7 +92,6 @@
 
 <style>
         .loading * { transition: none; }
-        .ambient-background{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;}
 
         #particles {
                 position: fixed; top: 0; left: 0; width: 100%; height: 100%;
