@@ -3,6 +3,7 @@
         import '../styles/global.scss';
         import '../styles/fonts.scss';
         import Cursor from '../components/atoms/Cursor.svelte';
+        import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
         import { playSharedSFX } from '../util/audio';
 
         let loading = true;
@@ -83,6 +84,7 @@
         </button>
 {/if}
 
+<NewYearFireworks />
 <Cursor />
 <span class:loading>
         <slot />
