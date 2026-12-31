@@ -89,7 +89,7 @@
 
 {#if $preferences.background === 'grid'}
         <AmbientGrid />
-{:else}
+{:else if $preferences.background === 'snow'}
         <NewYearFireworks />
 {/if}
 <BackgroundSettings />
