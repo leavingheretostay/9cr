@@ -16,7 +16,7 @@ export interface Preferences {
  randomInterval: 'launch' | 'daily' | 'threeDays';
 }
 export const defaults: Preferences = {
- version: 1, background: 'circles', seasonal: true, theme: 'system',
+ version: 1, background: 'snow', seasonal: false, theme: 'system',
  speed: 1, parallax: true, reducedMotion: false, randomInterval: 'daily'
 };
 const choices: readonly string[] = ['none','random',...regular,...seasonal,'matrix'];
