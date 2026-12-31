@@ -1,8 +1,7 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {settings,resolveEffect,randomEffects,initializeSettings}
+ import {settings,resolveEffect,randomEffects,initializeSettings} from '../../lib/settings';
  import NewYearFireworks from './NewYearFireworks.svelte';
- from '../../lib/settings';
  let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random:typeof randomEffects[number]=randomEffects[0];
  let dark=true,systemDark=true,systemReduce=false,tiltX=0,tiltY=0;
  $: effect=resolveEffect($settings,new Date(),random);
