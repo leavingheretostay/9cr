@@ -32,18 +32,24 @@
 
         onMount(() => {
                 mounted=true;
-                let previousSeason = $preferences.seasonal ? seasonalEffect(calendarDate) : undefined;
-                const calendarTimer=setInterval(()=>{
-                        const now=new Date();
+                const seasonKey='9cr.background.activeSeason';
+                let previousSeason: Effect|undefined;
+                try { const savedSeason=localStorage.getItem(seasonKey); if(savedSeason)previousSeason=savedSeason as Effect; } catch {}
+                function checkSeason(now:Date){
                         const nextSeason=$preferences.seasonal ? seasonalEffect(now) : undefined;
-                        if(previousSeason && !nextSeason && $preferences.seasonal){
+                        const ended=$preferences.seasonal && !!previousSeason && !nextSeason;
+                        if(ended){
                                 preferences.update(p=>({...p,background:'random'}));
                                 chooseRandom();
                         }
                         previousSeason=nextSeason;
+                        try{if(nextSeason)localStorage.setItem(seasonKey,nextSeason);else localStorage.removeItem(seasonKey);}catch{}
                         calendarDate=now;
-                },60000);
+                        return ended;
+                }
                 try {const saved=localStorage.getItem('9cr.random.effect');if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;const last=Number(localStorage.getItem('9cr.random.at'));const period=$preferences.randomInterval==='daily'?86400000:259200000;if(!last||$preferences.randomInterval==='launch'||Date.now()-last>=period)chooseRandom();}catch{}
+                checkSeason(new Date());
+                const calendarTimer=setInterval(()=>checkSeason(new Date()),60000);
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
                 const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
                 playSFX = () => {
