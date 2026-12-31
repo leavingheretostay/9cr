@@ -15,7 +15,7 @@ const key='9cr.settings.v1';
 const clamp=(v:unknown,min:number,max:number,f:number)=>typeof v==='number'&&Number.isFinite(v)?Math.max(min,Math.min(max,v)):f;
 export function normalize(raw:unknown):Preferences {
  const v=(raw&&typeof raw==='object'?raw:{}) as Partial<Preferences>; const r=v.reader||defaults.reader;
- return {...defaults,theme:['system','light','dark'].includes(String(v.theme))?v.theme!:defaults.theme,background:['none','random',...effects].includes(String(v.background))?v.background!:defaults.background,seasonal:typeof v.seasonal==='boolean'?v.seasonal:false,speed:clamp(v.speed,0,2,1),parallax:typeof v.parallax==='boolean'?v.parallax:true,reducedMotion:typeof v.reducedMotion==='boolean'?v.reducedMotion:false,reader:{fontSize:clamp(r.fontSize,12,36,18),lineHeight:clamp(r.lineHeight,1.2,2.4,1.6),margin:clamp(r.margin,0,60,20),mode:r.mode==='scroll'?'scroll':'paged'}};
+ return {...defaults,theme:['system','light','dark'].includes(String(v.theme))?v.theme!:defaults.theme,background:['none','random',...effects].includes(String(v.background))?v.background!:defaults.background,seasonal:typeof v.seasonal==='boolean'?v.seasonal:defaults.seasonal,speed:clamp(v.speed,0,2,1),parallax:typeof v.parallax==='boolean'?v.parallax:true,reducedMotion:typeof v.reducedMotion==='boolean'?v.reducedMotion:false,reader:{fontSize:clamp(r.fontSize,12,36,18),lineHeight:clamp(r.lineHeight,1.2,2.4,1.6),margin:clamp(r.margin,0,60,20),mode:r.mode==='scroll'?'scroll':'paged'}};
 }
 export function initializeSettings(){
  try{const raw=localStorage.getItem(key);if(raw)settings.set(normalize(JSON.parse(raw)))}catch{}
