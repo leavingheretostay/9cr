@@ -4,6 +4,9 @@
         import '../styles/fonts.scss';
         import Cursor from '../components/atoms/Cursor.svelte';
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
+        import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
+        import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
+        import { preferences } from '../lib/background/preferences';
         import { playSharedSFX } from '../util/audio';
 
         let loading = true;
@@ -84,7 +87,12 @@
         </button>
 {/if}
 
-<NewYearFireworks />
+{#if $preferences.background === 'grid'}
+        <AmbientGrid />
+{:else}
+        <NewYearFireworks />
+{/if}
+<BackgroundSettings />
 <Cursor />
 <span class:loading>
         <slot />
