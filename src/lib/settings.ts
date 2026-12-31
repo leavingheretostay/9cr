@@ -1,8 +1,8 @@
 import { writable } from 'svelte/store';
 export const effects = ['circles','rings','mesh','space','shapes','snow','grid','particles','lava','matrix','halloween','fireworks'] as const;
-export const randomEffects = ['circles','rings','snow'] as const;
+export const randomEffects = ['circles','rings','mesh','space','shapes','snow','grid','particles','lava'] as const;
 export const seasonalEffects = ['halloween','fireworks'] as const;
-export const availableEffects = ['circles','rings','snow','fireworks'] as const;
+export const availableEffects = ['circles','rings','mesh','space','shapes','snow','grid','particles','lava','fireworks','halloween'] as const;
 export type Effect = typeof effects[number];
 export interface Preferences {
  version: 1; theme: 'system'|'light'|'dark'; background: Effect|'none'|'random'; seasonal: boolean; speed: number; parallax: boolean; reducedMotion: boolean;
