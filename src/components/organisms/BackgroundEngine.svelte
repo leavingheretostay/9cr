@@ -1,6 +1,7 @@
 <script lang="ts">
  import {onMount} from 'svelte';
  import {settings,resolveEffect,randomEffects,resolvedRandom,initializeSettings} from '../../lib/settings';
+ import {drawAmbient} from '../../lib/ambientBackgrounds';
  import NewYearFireworks from './NewYearFireworks.svelte';
  let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random:typeof randomEffects[number]=randomEffects[0];
  let dark=true,systemDark=true,systemReduce=false,tiltX=0,tiltY=0;
@@ -25,7 +26,7 @@
   function draw(now:number){frame=requestAnimationFrame(draw);if(document.hidden){last=now;return}const dt=last?Math.min(now-last,50):0;last=now;const s=$settings;const speed=(systemReduce||s.reducedMotion)?0:s.speed;t+=dt*speed;ctx.clearRect(0,0,w,h);
    const colors=dark?['#a5b4fc','#c4b5fd','#93c5fd']:['#6366f1','#8b5cf6','#3b82f6'];
    if(effect==='rings'){rings.forEach(([x,y,ex,ey,px,py,radii,depth],i)=>{const p=s.parallax&&speed!==0;const cx=w*(x+(ex-x)/2*(1+Math.sin(t*2*Math.PI/px)))+(p?tiltX*depth*17:0);const cy=h*(y+(ey-y)/2*(1+Math.sin(t*2*Math.PI/py)))+(p?tiltY*depth*17:0);const ripple=(t/periods[i])%1;const inner=radii[0],outer=radii[radii.length-1],spacing=(outer-inner)/(radii.length-1);for(let j=0;j<radii.length;j++){const pos=j+ripple,travel=pos/radii.length;ctx.globalAlpha=.15*(1-travel)*Math.min(1,pos/.6);ctx.strokeStyle=colors[i%3];ctx.lineWidth=2-.8*travel;ctx.beginPath();ctx.arc(cx,cy,inner+pos*spacing,0,2*Math.PI);ctx.stroke()}});ctx.globalAlpha=1;return}
-   if(effect!=='circles')return;
+   if(effect!=='circles'){drawAmbient(ctx,effect,w,h,t,dark,s.parallax&&speed!==0?tiltX:0,s.parallax&&speed!==0?tiltY:0);return;}
    for(const [x,sx,px,y,sy,py,r,c,a,depth] of circles){const p=s.parallax&&speed!==0;const cx=w*(x+sx*Math.sin(t*2*Math.PI/px))+(p?tiltX*depth*17:0);const cy=h*(y+sy*Math.sin(t*2*Math.PI/py))+(p?tiltY*depth*17:0);ctx.globalAlpha=a;ctx.fillStyle=colors[c];ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fill()}ctx.globalAlpha=1;
   }
   frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);observer.disconnect()};
