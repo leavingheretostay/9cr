@@ -13,7 +13,7 @@ export function referenceEffects(mode:string):Renderer {
  let cols:{x:number;y:number;speed:number}[]=[];let matrixWidth=0;
  return (ctx,f)=>{
  const {width:w,height:h,time,dt,tiltX,tiltY}=f;
- const step=Math.min(4,dt/(1000/60));const root=getComputedStyle(document.documentElement);
+ const step=Math.min(4,dt/(1000/60));const root=document.documentElement;
  const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
  const ink=dark?'#7c9cff':'#1b65c4',ink2=dark?'#38bdf8':'#4b7bec',ink3=dark?'#c084fc':'#6c5ce7';
  const circle=(x:number,y:number,r:number)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);};
