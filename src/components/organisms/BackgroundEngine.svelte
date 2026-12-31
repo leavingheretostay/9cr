@@ -1,6 +1,6 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {settings,resolveEffect,randomEffects,initializeSettings} from '../../lib/settings';
+ import {settings,resolveEffect,randomEffects,resolvedRandom,initializeSettings} from '../../lib/settings';
  import NewYearFireworks from './NewYearFireworks.svelte';
  let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random:typeof randomEffects[number]=randomEffects[0];
  let dark=true,systemDark=true,systemReduce=false,tiltX=0,tiltY=0;
@@ -10,7 +10,7 @@
   const update=()=>{systemDark=theme.matches;systemReduce=motion.matches;dark=$settings.theme==='system'?systemDark:$settings.theme==='dark';document.documentElement.style.colorScheme=dark?'dark':'light';document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--reader-font-size',$settings.reader.fontSize+'px');document.documentElement.style.setProperty('--reader-line-height',String($settings.reader.lineHeight));document.documentElement.style.setProperty('--reader-margin',$settings.reader.margin+'px')};
   const unsub=settings.subscribe(update);theme.addEventListener('change',update);motion.addEventListener('change',update);
   const daily=()=>{const d=new Date();const day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);return randomEffects[Math.abs(Math.imul(day,2654435761))%randomEffects.length]};
-  random=daily();
+  random=daily();resolvedRandom.set(random);
   const timer=setInterval(()=>{random=daily();effect=resolveEffect($settings,new Date(),random)},60000);
   const move=(e:DeviceOrientationEvent)=>{tiltX=Math.max(-1,Math.min(1,(e.gamma||0)/45));tiltY=Math.max(-1,Math.min(1,(e.beta||0)/45))};
   window.addEventListener('deviceorientation',move);
