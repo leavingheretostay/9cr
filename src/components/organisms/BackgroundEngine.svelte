@@ -1,0 +1,30 @@
+<script lang="ts">
+ import {onMount} from 'svelte';
+ import {settings,resolveEffect,effects,initializeSettings} from '../../lib/settings';
+ let canvas:HTMLCanvasElement; let effect=resolveEffect($settings); let random=effects[0];
+ let dark=true,systemDark=true,systemReduce=false,tiltX=0,tiltY=0;
+ $: effect=resolveEffect($settings,new Date(),random);
+ onMount(()=>{
+  const cleanup=initializeSettings();const theme=matchMedia('(prefers-color-scheme: dark)'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const update=()=>{systemDark=theme.matches;systemReduce=motion.matches;dark=$settings.theme==='system'?systemDark:$settings.theme==='dark';document.documentElement.style.colorScheme=dark?'dark':'light';document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.setProperty('--reader-font-size',$settings.reader.fontSize+'px');document.documentElement.style.setProperty('--reader-line-height',String($settings.reader.lineHeight));document.documentElement.style.setProperty('--reader-margin',$settings.reader.margin+'px')};
+  const unsub=settings.subscribe(update);theme.addEventListener('change',update);motion.addEventListener('change',update);
+  random=effects[Math.floor(Math.random()*effects.length)];
+  const timer=setInterval(()=>{effect=resolveEffect($settings,new Date(),random)},60000);
+  const move=(e:DeviceOrientationEvent)=>{tiltX=Math.max(-1,Math.min(1,(e.gamma||0)/45));tiltY=Math.max(-1,Math.min(1,(e.beta||0)/45))};
+  window.addEventListener('deviceorientation',move);
+  return ()=>{cleanup();unsub();theme.removeEventListener('change',update);motion.removeEventListener('change',update);clearInterval(timer);window.removeEventListener('deviceorientation',move)};
+ });
+ onMount(()=>{
+  const ctx=canvas.getContext('2d');if(!ctx)return;let frame=0,last=0,t=0,w=0,h=0;
+  const resize=()=>{const dpr=Math.min(devicePixelRatio||1,3);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+  const circles=[[.20,.05,8000,.225,.025,7000,133,0,.05,.8],[.85,.03,9000,.185,.035,6500,93,2,.035,.6],[.715,.035,7500,.44,.04,8500,67,2,.04,.4],[.815,.035,9500,.785,.035,7200,107,1,.035,.7],[.24,.04,8200,.765,.035,6800,60,0,.04,.5],[.525,.025,8800,.895,.025,7800,73,1,.04,.6]];
+  function draw(now:number){frame=requestAnimationFrame(draw);if(document.hidden){last=now;return}const dt=last?Math.min(now-last,50):0;last=now;const s=$settings;const speed=(systemReduce||s.reducedMotion)?0:s.speed;t+=dt*speed;ctx.clearRect(0,0,w,h);if(effect!=='circles')return;
+   const colors=dark?['#a5b4fc','#c4b5fd','#93c5fd']:['#6366f1','#8b5cf6','#3b82f6'];
+   for(const [x,sx,px,y,sy,py,r,c,a,depth] of circles){const p=s.parallax&&speed!==0;const cx=w*(x+sx*Math.sin(t*2*Math.PI/px))+(p?tiltX*depth*17:0);const cy=h*(y+sy*Math.sin(t*2*Math.PI/py))+(p?tiltY*depth*17:0);ctx.globalAlpha=a;ctx.fillStyle=colors[c];ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.fill()}ctx.globalAlpha=1;
+  }
+  frame=requestAnimationFrame(draw);return()=>{cancelAnimationFrame(frame);observer.disconnect()};
+ });
+</script>
+<canvas bind:this={canvas} aria-hidden="true"></canvas>
+<style>canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}</style>
