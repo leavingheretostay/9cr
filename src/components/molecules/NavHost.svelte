@@ -14,7 +14,7 @@
         updateActiveSection();
         let stop: (() => void) | undefined;
         const unsubscribe = preferences.subscribe(p => {
-            if (p.background === 'grid') { stop?.(); stop = undefined; }
+            if (p.background !== 'snow') { stop?.(); stop = undefined; }
             else if (!stop) stop = startSnow(bar);
         });
         return () => { unsubscribe(); stop?.(); };
