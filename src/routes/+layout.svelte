@@ -6,7 +6,7 @@
         import NewYearFireworks from '../components/organisms/NewYearFireworks.svelte';
         import BackgroundSettings from '../components/organisms/BackgroundSettings.svelte';
         import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
-        import { preferences, regular, resolveEffect, activeEffect } from '../lib/background/preferences';
+        import { preferences, regular, resolveEffect, seasonalEffect, activeEffect } from '../lib/background/preferences';
         import type { Effect } from '../lib/background/preferences';
         import { referenceEffects } from '../lib/background/referenceEffects';
         import { mountEngine } from '../lib/background/engine';
@@ -32,7 +32,17 @@
 
         onMount(() => {
                 mounted=true;
-                const calendarTimer=setInterval(()=>{calendarDate=new Date();},60000);
+                let previousSeason = $preferences.seasonal ? seasonalEffect(calendarDate) : undefined;
+                const calendarTimer=setInterval(()=>{
+                        const now=new Date();
+                        const nextSeason=$preferences.seasonal ? seasonalEffect(now) : undefined;
+                        if(previousSeason && !nextSeason && $preferences.seasonal){
+                                preferences.update(p=>({...p,background:'random'}));
+                                chooseRandom();
+                        }
+                        previousSeason=nextSeason;
+                        calendarDate=now;
+                },60000);
                 try {const saved=localStorage.getItem('9cr.random.effect');if(regular.includes(saved as typeof regular[number]))randomEffect=saved as Effect;const last=Number(localStorage.getItem('9cr.random.at'));const period=$preferences.randomInterval==='daily'?86400000:259200000;if(!last||$preferences.randomInterval==='launch'||Date.now()-last>=period)chooseRandom();}catch{}
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
                 const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
