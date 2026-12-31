@@ -1,5 +1,4 @@
 import type {Renderer } from './engine';
-import { drawSpaceStation } from './spaceStation';
 const N=300, TAU=Math.PI*2, LOOP=3600000;
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const fract=(v:number)=>v-Math.floor(v);
@@ -22,7 +21,6 @@ export function spaceBackground():Renderer {
  const streak=clamp((warp-1.3)/4,0,1)*.12;
  for(let i=0;i<N;i++){const z=Math.max(.01,1-progress[i]);if(z<.05||z>1.5)continue;const pf=1/z,bx=x[i]*w*.5,by=y[i]*h*.5,px=tx*depth[i]*50*(1-clamp(z,0,1)),py=ty*depth[i]*50*(1-clamp(z,0,1)),hx=w*.5+bx*pf+px,hy=h*.5+by*pf+py,tw=z>.5?.7+.3*Math.sin(twinkle[i]):1,a=clamp(alpha[i]*tw,0,1),col=colors[tint[i]];ctx.strokeStyle=col;ctx.fillStyle=col;if(streak>0&&z<.85){const tf=1/(z+streak);ctx.globalAlpha=a*.82;ctx.lineWidth=Math.max(1,size[i]*pf*.65);ctx.beginPath();ctx.moveTo(w*.5+bx*tf+px,h*.5+by*tf+py);ctx.lineTo(hx,hy);ctx.stroke();}else{ctx.globalAlpha=a*.2;ctx.beginPath();ctx.arc(hx,hy,size[i]*pf*.8,0,TAU);ctx.fill();}ctx.globalAlpha=a;ctx.beginPath();ctx.arc(hx,hy,Math.max(.7,size[i]*pf*.5),0,TAU);ctx.fill();}
  ctx.globalAlpha=1;
- drawSpaceStation(ctx,w,h,time,tx,ty,light);
  if(meteor){const m=meteor,d=Math.max(w,h)*1.15*m.p,cx=m.x+Math.cos(m.angle)*d,cy=m.y+Math.sin(m.angle)*d;ctx.strokeStyle=colors[0];ctx.globalAlpha=(1-m.p)*.85;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx-Math.cos(m.angle)*110,cy-Math.sin(m.angle)*110);ctx.stroke();}
  ctx.globalAlpha=1;
  };
