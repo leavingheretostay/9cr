@@ -18,7 +18,7 @@ export function referenceEffects(mode:string):Renderer {
  const ink=dark?'#7c9cff':'#1b65c4',ink2=dark?'#38bdf8':'#4b7bec',ink3=dark?'#c084fc':'#6c5ce7';
  const circle=(x:number,y:number,r:number)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);};
  const move=(p:{x:number;y:number;vx:number;vy:number})=>{p.x=wrap(p.x+p.vx*step);p.y=wrap(p.y+p.vy*step);};
- ctx.save();ctx.translate(tiltX*26,tiltY*26);
+ ctx.save();if(mode!=='space')ctx.translate(tiltX*26,tiltY*26);
  if(mode==='circles'){
  ctx.strokeStyle=ink;for(const c of circles){move(c);c.phase+=.015*step;ctx.globalAlpha=dark?.28:.22;ctx.lineWidth=2;circle(c.x*w,c.y*h,c.r*(1+Math.sin(c.phase)*.14));ctx.stroke();}
  }else if(mode==='rings'){
@@ -29,7 +29,7 @@ export function referenceEffects(mode:string):Renderer {
  }else if(mode==='space'){
  for(const s of stars){s.tw+=.04*step;const x=wrap(s.x*w+tiltX*26*s.z*1.4,w),y=wrap(s.y*h+tiltY*26*s.z*1.4,h);ctx.globalAlpha=Math.max(0,(.35+.55*Math.sin(s.tw))*(dark?.95:.55));ctx.fillStyle=s.z>.8?ink2:ink;circle(x,y,s.z*2.2);ctx.fill();}
  }else if(mode==='shapes'){
- ctx.strokeStyle=ink3;ctx.lineWidth=1.8;for(const s of shapes){s.y=wrap(s.y+s.vy*step,1.1);s.rot+=s.vRot*step;ctx.globalAlpha=dark?.36:.25;ctx.save();ctx.translate(s.x*w,s.y*h);ctx.rotate(s.rot);ctx.beginPath();for(let i=0;i<s.sides;i++){const a=i/s.sides*TAU,x=Math.cos(a)*s.size,y=Math.sin(a)*s.size;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();ctx.restore();}
+ ctx.strokeStyle=ink3;ctx.lineWidth=1.8;for(const s of shapes){s.y=wrap(s.y+s.vy*step+.1,1.2)-.1;s.rot+=s.vRot*step;ctx.globalAlpha=dark?.36:.25;ctx.save();ctx.translate(s.x*w,s.y*h);ctx.rotate(s.rot);ctx.beginPath();for(let i=0;i<s.sides;i++){const a=i/s.sides*TAU,x=Math.cos(a)*s.size,y=Math.sin(a)*s.size;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();ctx.stroke();ctx.restore();}
  }else if(mode==='grid'){
  ctx.fillStyle=ink;for(let x=0;x<w+34;x+=34)for(let y=0;y<h+34;y+=34){const wave=Math.sin(time*.002+(x+y)*.012);ctx.globalAlpha=(.14+.2*Math.max(0,wave))*(dark?1.2:.9);circle(x,y,1.8+wave*.6);ctx.fill();}
  }else if(mode==='particles'){
