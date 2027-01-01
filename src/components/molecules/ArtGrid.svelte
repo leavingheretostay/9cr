@@ -1,15 +1,16 @@
 <script lang="ts">
  import { onDestroy, tick } from 'svelte';
  import art from '../../util/art.json';
+ import { playSharedSFX } from '../../util/audio';
  type GalleryItem={name:string;src?:string;position?:string;subtitle?:string;commission?:boolean;tall?:boolean};
  const galleryArt:GalleryItem[]=[{name:'Portrait',src:'/art/my-photo.png',position:'center'},...art];
  let order=galleryArt.map((_,i)=>i), drag=0, startX=0, startY=0, leaving=0, pointer:number|null=null, moved=false, timer:ReturnType<typeof setTimeout>, zoom:number|null=null, closeButton:HTMLButtonElement, trigger:HTMLElement;
- function move(direction:number){if(leaving||galleryArt.length<2)return;leaving=direction;timer=setTimeout(()=>{order=direction<0?[...order.slice(1),order[0]]:[order[order.length-1],...order.slice(0,-1)];drag=0;leaving=0;},260);}
+ function move(direction:number){if(leaving||galleryArt.length<2)return;void playSharedSFX('/sounds/paper.mp3',0.42);leaving=direction;timer=setTimeout(()=>{order=direction<0?[...order.slice(1),order[0]]:[order[order.length-1],...order.slice(0,-1)];drag=0;leaving=0;},260);}
  function down(e:PointerEvent){if(e.button!==0||zoom!==null)return;pointer=e.pointerId;startX=e.clientX;startY=e.clientY;drag=0;moved=false;}
  function motion(e:PointerEvent){if(pointer!==e.pointerId||leaving)return;const x=e.clientX-startX,y=e.clientY-startY;if(Math.abs(x)>Math.abs(y)&&Math.abs(x)>8){drag=x;moved=true;}}
  function up(e:PointerEvent){if(pointer!==e.pointerId)return;pointer=null;if(Math.abs(drag)>55)move(drag>0?1:-1);else drag=0;}
- function open(e:MouseEvent,i:number){if(moved){moved=false;return;}trigger=e.currentTarget as HTMLElement;zoom=i;tick().then(()=>closeButton?.focus());}
- function close(){zoom=null;tick().then(()=>trigger?.focus());}
+ function open(e:MouseEvent,i:number){if(moved){moved=false;return;}trigger=e.currentTarget as HTMLElement;zoom=i;void playSharedSFX('/sounds/paper.mp3',0.55);tick().then(()=>closeButton?.focus());}
+ function close(){if(zoom===null)return;zoom=null;void playSharedSFX('/sounds/crumple.mp3',0.48);tick().then(()=>trigger?.focus());}
  function keys(e:KeyboardEvent){if(e.key==='Escape'&&zoom!==null){close();return;}if(zoom===null&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}}
  onDestroy(()=>clearTimeout(timer));
 </script>
