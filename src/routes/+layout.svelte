@@ -9,7 +9,7 @@
         import { mountSeasonal } from '../lib/background/seasonalCanvas';
         import AmbientGrid from '../components/organisms/AmbientGrid.svelte';
         import { preferences, regular, resolveEffect, seasonalEffect, activeEffect } from '../lib/background/preferences';
-        import type { Effect } from '../lib/background/preferences';
+        import type { Effect, Preferences } from '../lib/background/preferences';
         import { referenceEffects } from '../lib/background/referenceEffects';
         import { mountEngine } from '../lib/background/engine';
         let settingsHost:HTMLElement|null=null;
@@ -71,7 +71,7 @@
                                 document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta=>{meta.content=color;});
                         });
                 };
-                const applyTheme=(p:ReturnType<typeof get<typeof preferences>>)=>{
+                const applyTheme=(p:Preferences)=>{
                         if(p.theme==='system')document.documentElement.removeAttribute('data-theme');
                         else document.documentElement.dataset.theme=p.theme;
                         syncBrowserTheme();
