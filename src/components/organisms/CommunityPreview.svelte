@@ -3,7 +3,7 @@
   const previewLabel = 'Preview of community post formats';
 </script>
 
-<section class="community-preview wrapper" aria-labelledby="community-heading">
+<section class="community-preview" aria-labelledby="community-heading">
   <div class="community-heading">
     <div><p class="community-eyebrow">A SPACE TO SHARE</p><h2 id="community-heading">From the community</h2><p class="community-intro">Ideas, images and little things worth making.</p></div>
     <span class="community-mark" aria-hidden="true">✳</span>
