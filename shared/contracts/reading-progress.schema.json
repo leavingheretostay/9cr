@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://9cr.pages.dev/schemas/reading-progress.schema.json",
+  "title": "9CR Reading Progress",
+  "description": "Portable reading progress. Locator coordinates remain reader-engine-specific.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bookId", "locator", "updatedAt"],
+  "properties": {
+    "bookId": { "type": "string", "minLength": 1 },
+    "locator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": { "type": "string", "enum": ["epub-cfi", "section", "page"] },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    },
+    "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

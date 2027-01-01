@@ -1,18 +1,14 @@
-name: Validate website
-
+name: Validate web and shared contracts
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main, improve/mobile-performance]
-
 permissions:
   contents: read
-
 concurrency:
   group: validate-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   check-and-build:
     runs-on: ubuntu-latest
@@ -26,6 +22,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Check repository boundaries and catalogue contract
+        run: |
+          python scripts/check_architecture.py
+          python scripts/validate_catalog.py
       - name: Run Svelte and TypeScript checks
         run: npm run check
       - name: Build production site
