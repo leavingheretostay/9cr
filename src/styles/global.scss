@@ -215,7 +215,7 @@ main:has(#home) > section:not(#home) {
 }
 main:has(#home) > #fragments { max-width:760px; }
 main:has(#home) > #music { margin-top:clamp(2.5rem,5vw,4rem); }
-main:has(#home) > #recent-books { width:min(calc(100% - 3rem),62rem); margin-inline:auto; }
+main:has(#home) > #recent-books { width:100vw !important; max-width:none; margin-left:calc(50% - 50vw); margin-right:0; }
 @media(max-width:768px) {
-    main:has(#home) > #recent-books { width:calc(100% - 2.5rem); }
+    main:has(#home) > #recent-books { width:100vw !important; margin-left:calc(50% - 50vw); }
 }
