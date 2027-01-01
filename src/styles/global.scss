@@ -206,3 +206,16 @@ html,body { background:var(--bg-color); color:var(--text-primary); }
 main { max-width:100%; position:relative; z-index:1; }
 main > section { scroll-margin-top:6rem; }
 @media(max-width:868px){main > section {scroll-margin-top:1rem;} main {padding-bottom:5rem;} }
+
+
+/* Home composition: quieter separators and tactile spacing. */
+main:has(#home) > section:not(#home) {
+    border-top-color: color-mix(in srgb,var(--text-secondary) 14%,transparent);
+    padding-top: clamp(2rem,4.5vw,3.4rem);
+}
+main:has(#home) > #fragments { max-width:760px; }
+main:has(#home) > #music { margin-top:clamp(2.5rem,5vw,4rem); }
+main:has(#home) > #recent-books { width:min(calc(100% - 3rem),62rem); margin-inline:auto; }
+@media(max-width:768px) {
+    main:has(#home) > #recent-books { width:calc(100% - 2.5rem); }
+}
