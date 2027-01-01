@@ -117,7 +117,15 @@ Deno.serve(async (request) => {
     if (updateError) throw updateError;
 
     if (status === "rejected") {
-      await admin.from("museum_collections").update({ status: "rejected" }).eq("id", image.collection_id);
+      const { data: collection } = await admin
+        .from("museum_collections")
+        .select("status")
+        .eq("id", image.collection_id)
+        .single();
+      // A rejected addition should not take an already-published collection offline.
+      if (collection && collection.status !== "published") {
+        await admin.from("museum_collections").update({ status: "rejected" }).eq("id", image.collection_id);
+      }
       return json({ status, message: "This image cannot be published in the Museum." });
     }
 
