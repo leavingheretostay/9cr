@@ -1,4 +1,4 @@
-:root {
+:root[data-theme="light"] {
     --text-primary: #1a1a1a;
     --text-secondary: #555555;
     --accent: #4c6ef5;
@@ -12,4 +12,22 @@
     --elevation-six: #0a0a0a15;
     --art-modal-light-font-primary: #e8e6e3;
     --art-modal-light-font-secondary: #a0a0a0;
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        --text-primary: #1a1a1a;
+        --text-secondary: #555555;
+        --accent: #4c6ef5;
+        --accent-opacity: #4c6ef52a;
+        --bg-color: #ffffff;
+        --elevation-one: #efefef;
+        --elevation-two: #efefefd9;
+        --elevation-three: #e8e8e8;
+        --elevation-four: #e0e0e0;
+        --elevation-five: #ffffffed;
+        --elevation-six: #0a0a0a15;
+        --art-modal-light-font-primary: #e8e6e3;
+        --art-modal-light-font-secondary: #a0a0a0;
+    }
 }
