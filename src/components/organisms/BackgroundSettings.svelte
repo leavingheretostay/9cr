@@ -119,13 +119,13 @@
    <div class="appearance-section-heading" id="appearance-theme-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/></svg><span>Theme</span></div>
    <div class="appearance-theme-card">
     <div class="appearance-group-label">Theme mode</div>
-    <div class="appearance-segmented" role="group" aria-label="Theme mode">
+    <div class="appearance-option-grid" role="group" aria-label="Theme mode">
      <button type="button" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span>System</span></button>
      <button type="button" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light</span></button>
      <button type="button" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Dark</span></button>
     </div>
     <div class="appearance-group-label appearance-spaced">Color style</div>
-    <div class="appearance-segmented" role="group" aria-label="Color style">
+    <div class="appearance-option-grid" role="group" aria-label="Color style">
      <button type="button" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span>Morphe</span></button>
      <button type="button" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span>Material You</span></button>
      <button type="button" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tight">Monochrome</span></button>
@@ -291,13 +291,14 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-theme-card{padding:18px 16px 20px;border:1px solid transparent;border-radius:24px;background:#e3eff1;transition:border-color .2s ease}
  .appearance-group-label{padding-left:2px;margin:0 0 12px;color:#172427;font-size:15px;font-weight:600;line-height:1.25}
  .appearance-group-label.appearance-spaced{margin-top:20px}
- .appearance-segmented{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
- .appearance-segmented button{appearance:none;display:flex;min-width:0;min-height:82px;padding:14px 6px;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;background:#ebf3f4;color:#172427;font:500 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,border-color .2s,border-radius .2s}
- .appearance-segmented button:first-child{border-radius:999px 6px 6px 999px}.appearance-segmented button:nth-child(2){border-radius:6px}.appearance-segmented button:last-child{border-radius:6px 999px 999px 6px}
- .appearance-segmented button.active{background:#c6eff8;border:2px solid #60b4c8;border-radius:999px;font-weight:600}
- .appearance-segmented button svg{width:22px;height:22px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- .appearance-segmented button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .appearance-segmented button span.tight{font-size:12px;letter-spacing:-.2px}
+ .appearance-option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+ .appearance-option-grid button{appearance:none;display:flex;min-width:0;min-height:80px;padding:12px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text-primary);font:500 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background 160ms ease,border-color 160ms ease}
+ .appearance-option-grid button.active{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--text-primary);border-color:var(--accent);border-radius:20px;font-weight:600}
+ .appearance-option-grid button svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-option-grid button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .appearance-option-grid button span.tight{font-size:12px;letter-spacing:-.2px}
+ .appearance-option-grid button:active{transform:scale(.98)}
+ @media(max-width:380px){.appearance-option-grid{gap:6px}.appearance-option-grid button{padding:10px 4px;font-size:12px}.appearance-option-grid button span.tight{font-size:11px}}
  .appearance-effects{display:flex;flex-direction:column;gap:3px}
  .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid transparent;border-radius:6px;background:#e3eff1;color:#172427;text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
  .appearance-effect-row:first-child{border-radius:22px 22px 6px 6px}.appearance-effect-row:last-child{border-radius:6px 6px 22px 22px}
@@ -317,11 +318,11 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-switch input:focus-visible+.appearance-switch-track{outline:2px solid #006678;outline-offset:3px}
  .appearance-chevron{display:grid;place-items:center;flex:none;color:#006678}
  .appearance-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
- @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-segmented button{padding-inline:4px}.appearance-segmented button span{font-size:12px}}
- @media(prefers-reduced-motion:reduce){.appearance-segmented button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
+ @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
+ @media(prefers-reduced-motion:reduce){.appearance-option-grid button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
  /* Color-style selection is intentionally local to Appearance. Preserve 9cr's existing site-wide palette. */
  :global(html[data-9cr-outlines="true"] .settings-topbar),:global(html[data-9cr-outlines="true"] .appearance-theme-card),:global(html[data-9cr-outlines="true"] .appearance-effect-row),:global(html[data-9cr-outlines="true"] .setting-row),:global(html[data-9cr-outlines="true"] .account-entry),:global(html[data-9cr-outlines="true"] .close),:global(html[data-9cr-outlines="true"] .search-trigger),:global(html[data-9cr-outlines="true"] .m-toggle),:global(html[data-9cr-outlines="true"] .m-tile){border:1px solid #8ca1a6}
- :global(html[data-9cr-outlines="true"] .appearance-segmented button.active){border:2px solid #60b4c8}
+ :global(html[data-9cr-outlines="true"] .appearance-option-grid button.active){border:2px solid #60b4c8}
  :global(html[data-9cr-blur="false"] .settings-topbar){backdrop-filter:none;-webkit-backdrop-filter:none}
  :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-theme-card),:global(html[data-9cr-blur="true"] .appearance-effect-row),:global(html[data-9cr-blur="true"] .m-toggle){backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 
