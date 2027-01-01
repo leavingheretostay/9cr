@@ -65,6 +65,7 @@
         .deck { position: relative; display: grid; min-height: 20rem; padding: 1rem 1.4rem 2rem; isolation: isolate; touch-action: pan-y; outline-offset: 4px; }
         .quote {
                 grid-area: 1 / 1;
+                padding: 1.8rem;
                 align-self: center;
                 margin: 0;
                 min-height: 15rem;
