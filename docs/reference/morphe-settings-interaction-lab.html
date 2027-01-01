@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>9cr · Settings interaction lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#171a20;--panel2:#1d2129;--line:#ffffff16;--text:#f2f3f5;--muted:#9ca3af;--accent:#91a8ff;--accent-soft:#91a8ff20;--green:#9ad6b3;--danger:#ff9b9b;font:15px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% 0%,#29324c44,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,select{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.app{max-width:1180px;margin:auto;padding:28px;display:grid;grid-template-columns:238px minmax(0,1fr);gap:26px;min-height:100vh}.rail{position:sticky;top:28px;height:calc(100vh - 56px);display:flex;flex-direction:column;padding:18px 12px;border:1px solid var(--line);border-radius:24px;background:#151820d9;backdrop-filter:blur(22px)}.brand{display:flex;align-items:center;gap:11px;padding:7px 10px 24px;font-weight:650;letter-spacing:-.04em}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border:1px solid #91a8ff70;border-radius:11px;color:var(--accent);font-size:17px}.nav-label{padding:12px 11px 7px;color:#737c8b;text-transform:uppercase;letter-spacing:.13em;font-size:10px;font-weight:700}.nav button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;margin:2px 0;border:1px solid transparent;border-radius:13px;background:transparent;text-align:left;color:var(--muted);font-size:13px}.nav button.active{background:var(--accent-soft);border-color:#91a8ff2b;color:var(--text)}.nav button:hover{background:#ffffff0a;color:var(--text)}.nav .ico{width:18px;text-align:center;color:var(--accent)}.rail-foot{margin-top:auto;padding:14px 11px 4px;color:#747d8a;font-size:11px}.main{min-width:0;padding:3px 0 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}.top h1{margin:0;font-size:28px;font-weight:570;letter-spacing:-.055em}.top p{margin:5px 0 0;color:var(--muted);font-size:13px}.pill{padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px}.page{display:none}.page.active{display:block;animation:appear .24s ease}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.section-title{display:flex;align-items:center;gap:10px;margin:27px 0 12px;font-size:13px;font-weight:650}.section-title .gear{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:var(--panel)}.card{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#ffffff08,transparent 55%),var(--panel);overflow:hidden}.account{display:flex;align-items:center;gap:14px;padding:17px}.avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#91a8ff20;color:var(--accent);font-size:18px}.account-copy{flex:1;min-width:0}.account-copy strong,.account-copy small{display:block}.account-copy strong{font-size:13px}.account-copy small{color:var(--muted);font-size:11px;margin-top:3px}.arrow{color:#737c8b;font-size:20px}.search-row{display:flex;gap:10px;align-items:center;margin:0 0 20px}.search{flex:1;display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#ffffff08;color:var(--muted)}.search input{width:100%;border:0;outline:0;background:transparent;color:var(--text)}.search input::placeholder{color:#77808e}.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#ffffff0a}.group{padding:5px 16px}.row{min-height:67px;display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--line);padding:12px 0}.row:last-child{border-bottom:0}.row-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:#ffffff07;color:var(--accent);font-size:15px}.row-copy{flex:1;min-width:0}.row-copy strong,.row-copy small{display:block}.row-copy strong{font-size:13px;font-weight:580}.row-copy small{font-size:11px;color:var(--muted);margin-top:3px}.row-action{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.switch{appearance:none;width:42px;height:24px;border-radius:20px;background:#414753;position:relative;cursor:pointer;transition:background .18s}.switch:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#e9edf5;transition:transform .18s}.switch:checked{background:var(--accent)}.switch:checked:after{transform:translateX(18px);background:#121722}.subhead{margin:0 0 20px}.subhead h2{font-size:23px;letter-spacing:-.045em;margin:0 0 5px}.subhead p{font-size:12px;color:var(--muted);margin:0}.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.theme-option{padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--panel);text-align:left}.theme-option.active{border-color:var(--accent);background:var(--accent-soft)}.theme-sample{height:48px;border-radius:9px;margin-bottom:10px;border:1px solid #ffffff20}.theme-option strong{font-size:12px}.theme-option small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.control{padding:16px}.control+.control{border-top:1px solid var(--line)}.control-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.control-head strong{font-size:13px}.control-head small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.select{border:1px solid var(--line);border-radius:10px;background:#20242c;color:var(--text);padding:8px 10px;font-size:12px}.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:15px}.tile{min-height:78px;border:1px solid var(--line);border-radius:13px;background:#ffffff06;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:11px;color:var(--muted)}.tile span:first-child{font-size:20px;color:var(--accent)}.tile.active{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}.source-toolbar{display:flex;gap:10px;margin-bottom:14px}.source-toolbar .search{height:42px}.primary{border:1px solid var(--accent);border-radius:12px;background:var(--accent);color:#111722;padding:0 15px;font-size:12px;font-weight:650}.source-card{padding:15px 16px;margin-bottom:10px}.source-top{display:flex;align-items:center;gap:12px}.source-logo{width:39px;height:39px;border:1px solid var(--line);border-radius:13px;background:#ffffff08;display:grid;place-items:center;color:var(--accent);font-size:17px}.source-name{flex:1;min-width:0}.source-name strong{display:block;font-size:13px}.source-name small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.tag{border:1px solid #9ad6b350;background:#9ad6b311;color:var(--green);border-radius:999px;padding:3px 8px;font-size:9px}.source-meta{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 0 51px;color:var(--muted);font-size:10px}.source-meta b{color:var(--text);font-weight:600}.source-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0 51px}.soft-btn{border:1px solid var(--line);border-radius:9px;background:#ffffff06;padding:7px 10px;font-size:10px;color:var(--muted)}.source-detail{display:none;margin:14px 0 0 51px;padding-top:13px;border-top:1px solid var(--line)}.source-card.expanded .source-detail{display:block}.source-detail .row{min-height:51px}.empty{color:var(--muted);font-size:12px;padding:24px;text-align:center}.modal-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#05070bbd;backdrop-filter:blur(14px);padding:20px;align-items:center;justify-content:center}.modal-backdrop.open{display:flex}.modal{width:min(560px,100%);max-height:min(92vh,850px);overflow:auto;border:1px solid #ffffff20;border-radius:23px;background:#171a20;box-shadow:0 24px 100px #0009;padding:20px}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.modal-head h3{font-size:17px;margin:0}.close{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:#ffffff08}.compare{display:flex;align-items:center;gap:13px;margin-bottom:15px}.swatch{width:49px;height:49px;border-radius:50%;border:2px solid #ffffff28;background:#fff;flex:none}.hex{flex:1;min-width:0}.hex label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.hex input{width:100%;border:1px solid var(--line);border-radius:10px;background:#0f1217;color:var(--text);padding:10px 12px;font-family:ui-monospace,monospace;font-size:13px}.picker-canvas{display:block;width:100%;height:190px;border-radius:13px;touch-action:none;cursor:crosshair}.hue{width:100%;height:16px;margin:13px 0 16px;appearance:none;border-radius:999px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);cursor:pointer}.hue::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border:3px solid #fff;border-radius:50%;background:transparent;box-shadow:0 1px 5px #0008}.presets{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:5px 0 20px}.preset{aspect-ratio:1;border-radius:50%;border:2px solid #ffffff24;background:var(--swatch);padding:0}.preset.active{outline:2px solid var(--accent);outline-offset:2px}.modal-actions{display:flex;justify-content:flex-end;gap:9px}.secondary{border:1px solid var(--line);border-radius:11px;background:#ffffff08;padding:10px 15px;font-size:12px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;border:1px solid var(--line);border-radius:999px;background:#252b35;padding:9px 14px;color:var(--text);font-size:11px;transition:.2s;z-index:40}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.app{display:block;padding:15px 15px 90px}.rail{position:fixed;z-index:10;left:12px;right:12px;bottom:10px;top:auto;height:auto;display:block;padding:8px;border-radius:18px;background:#181b22ed;backdrop-filter:blur(20px)}.brand,.nav-label,.rail-foot{display:none}.nav{display:flex;justify-content:space-around}.nav button{justify-content:center;flex-direction:column;gap:3px;padding:8px 4px;margin:0;font-size:9px}.nav .ico{font-size:17px}.main{padding:5px 0 30px}.top{margin-bottom:22px}.top h1{font-size:24px}.tiles{grid-template-columns:repeat(3,1fr)}.source-meta,.source-actions,.source-detail{margin-left:0}.source-meta{gap:10px}.source-detail .row{padding-left:0}.theme-grid{gap:7px}.theme-option{padding:8px}.theme-sample{height:38px}.modal{padding:16px}.picker-canvas{height:170px}.presets{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail">
+ <div class="brand"><span class="brand-mark">9</span><span>9cr / interface lab</span></div>
+ <div class="nav-label">Workspace</div>
+ <nav class="nav" aria-label="Reference pages">
+  <button class="active" data-page="settings"><span class="ico">⚙</span><span>Settings</span></button>
+  <button data-page="appearance"><span class="ico">◐</span><span>Appearance</span></button>
+  <button data-page="sources"><span class="ico">▤</span><span>Sources</span></button>
+ </nav>
+ <div class="rail-foot">Original interaction study · local demo state</div>
+</aside>
+<main class="main">
+ <div class="top"><div><h1 id="page-title">Settings</h1><p id="page-subtitle">A considered home for your preferences.</p></div><span class="pill">INTERACTIVE PREVIEW</span></div>
+ <section class="page active" id="page-settings">
+  <div class="search-row"><label class="search">⌕ <input id="settings-search" placeholder="Search settings and sections…" aria-label="Search settings"></label><button class="icon-btn" id="clear-search" aria-label="Clear search">×</button></div>
+  <div class="section-title"><span class="gear">⚙</span>Account</div>
+  <div class="card account" data-search="account profile sign in"><span class="avatar">◎</span><span class="account-copy"><strong>Your account</strong><small>Sign in to personalise and sync your reading space</small></span><span class="arrow">›</span></div>
+  <div class="section-title"><span class="gear">⚙</span>General</div>
+  <div class="card group" id="settings-list">
+   <button class="row" data-open="appearance" data-search="appearance theme background atmosphere"><span class="row-icon">◐</span><span class="row-copy"><strong>Appearance</strong><small>Theme, accent colour and ambient background</small></span><span class="arrow">›</span></button>
+   <button class="row" data-search="reader typography font line spacing margins"><span class="row-icon">▤</span><span class="row-copy"><strong>Reader</strong><small>Typography, page layout and reading comfort</small></span><span class="arrow">›</span></button>
+   <button class="row" data-search="library books sort collections"><span class="row-icon">▥</span><span class="row-copy"><strong>Library</strong><small>Books, sorting and organisation</small></span><span class="arrow">›</span></button>
+   <button class="row" data-search="motion accessibility animation"><span class="row-icon">⌁</span><span class="row-copy"><strong>Motion & accessibility</strong><small>Movement, speed and visual comfort</small></span><span class="arrow">›</span></button>
+  </div>
+  <div class="section-title"><span class="gear">⚙</span>Files & data</div>
+  <div class="card group">
+   <div class="row"><span class="row-icon">↓</span><span class="row-copy"><strong>Downloads & storage</strong><small>Offline books and device storage</small></span><span class="arrow">›</span></div>
+   <div class="row"><span class="row-icon">◇</span><span class="row-copy"><strong>Privacy & data</strong><small>Local data and preferences</small></span><span class="arrow">›</span></div>
+  </div>
+ </section>
+ <section class="page" id="page-appearance">
+  <div class="subhead"><h2>Appearance</h2><p>Shape the atmosphere around your reading.</p></div>
+  <div class="section-title">Theme</div>
+  <div class="theme-grid" id="theme-options">
+   <button class="theme-option active" data-theme="dark"><div class="theme-sample" style="background:linear-gradient(135deg,#171a20,#343b4d)"></div><strong>Dark</strong><small>Quiet and low-glare</small></button>
+   <button class="theme-option" data-theme="light"><div class="theme-sample" style="background:linear-gradient(135deg,#f4f5f7,#cbd2df)"></div><strong>Light</strong><small>Bright and clear</small></button>
+   <button class="theme-option" data-theme="system"><div class="theme-sample" style="background:linear-gradient(90deg,#f2f4f8 50%,#171a20 50%)"></div><strong>System</strong><small>Follow your device</small></button>
+  </div>
+  <div class="section-title">Accent colour</div>
+  <div class="card control">
+   <div class="control-head"><div><strong>Custom accent</strong><small>Choose a colour for highlights and controls.</small></div><button class="soft-btn" id="open-picker">Choose colour · <span id="accent-label">#91A8FF</span></button></div>
+  </div>
+  <div class="section-title">Atmosphere</div>
+  <div class="card">
+   <div class="control"><div class="control-head"><div><strong>Background animation</strong><small>Select the ambient visual behind the interface.</small></div><select class="select" id="background-select"><option>Random</option><option>Circles</option><option>Rings</option><option>Web</option><option>Space</option><option>Shapes</option><option>Snow</option><option>Grid</option><option>Particles</option><option>Lava lamp</option><option>None</option></select></div></div>
+   <div class="tiles" id="background-tiles">
+    <button class="tile active" data-bg="Random"><span>✧</span>Random</button><button class="tile" data-bg="Circles"><span>◉</span>Circles</button><button class="tile" data-bg="Rings"><span>◎</span>Rings</button><button class="tile" data-bg="Web"><span>⌘</span>Web</button><button class="tile" data-bg="Space"><span>✦</span>Space</button><button class="tile" data-bg="Shapes"><span>⬡</span>Shapes</button><button class="tile" data-bg="Snow"><span>❄</span>Snow</button><button class="tile" data-bg="Grid"><span>⠿</span>Grid</button><button class="tile" data-bg="Particles"><span>⁙</span>Particles</button><button class="tile" data-bg="Lava lamp"><span>◍</span>Lava lamp</button><button class="tile" data-bg="None"><span>◌</span>None</button>
+   </div>
+  </div>
+  <div class="section-title">Motion</div>
+  <div class="card">
+   <label class="control control-head"><span><strong>Reduce motion</strong><small>Respect a calmer, less animated experience.</small></span><input class="switch" type="checkbox" id="reduce-motion"></label>
+   <label class="control control-head"><span><strong>Parallax</strong><small>Allow subtle movement with device orientation.</small></span><input class="switch" type="checkbox" id="parallax" checked></label>
+   <div class="control"><div class="control-head"><span><strong>Animation speed</strong><small>Adjust the pace of supported effects.</small></span><output id="speed-value">1.0×</output></div><input id="speed" type="range" min="0" max="2" step=".1" value="1" style="width:100%;margin-top:15px;accent-color:var(--accent)"></div>
+  </div>
+ </section>
+ <section class="page" id="page-sources">
+  <div class="subhead"><h2>Sources</h2><p>Manage the repositories that provide your patch collections.</p></div>
+  <div class="source-toolbar"><label class="search">⌕ <input id="source-search" placeholder="Search sources and patches"></label><button class="primary" id="add-source">＋ Add source</button></div>
+  <div id="source-list">
+   <article class="card source-card" data-name="morphe patches community">
+    <div class="source-top"><div class="source-logo">◈</div><div class="source-name"><strong>Morphe Patches</strong><small>github.com/MorpheApp/morphe-patches</small></div><span class="tag">PRE-INSTALLED</span><button class="soft-btn expand-source">Details⌄</button></div>
+    <div class="source-meta"><span><b>128</b> patches</span><span><b>v1.8.2</b> version</span><span><b>42 / 51</b> apps</span><span>Updated <b>recently</b></span></div>
+    <div class="source-actions"><button class="soft-btn" data-action="browser">Open in browser ↗</button><button class="soft-btn" data-action="issue">Report issue</button><button class="soft-btn" data-action="share">Share</button></div>
+    <div class="source-detail">
+     <label class="row"><span class="row-copy"><strong>Pre-release patches</strong><small>Receive experimental patch releases early.</small></span><input class="switch" type="checkbox"></label>
+     <label class="row"><span class="row-copy"><strong>Experimental app versions</strong><small>Include app targets still being refined.</small></span><input class="switch" type="checkbox"></label>
+     <div class="row"><span class="row-copy"><strong>Source status</strong><small>Metadata available · source enabled</small></span><span class="tag">READY</span></div>
+    </div>
+   </article>
+   <article class="card source-card" data-name="community extras">
+    <div class="source-top"><div class="source-logo">✳</div><div class="source-name"><strong>Community Extras</strong><small>example.org/community-patches</small></div><button class="soft-btn expand-source">Details⌄</button></div>
+    <div class="source-meta"><span><b>34</b> patches</span><span><b>v0.9.4</b> version</span><span><b>8 / 12</b> apps</span><span>Updated <b>yesterday</b></span></div>
+    <div class="source-actions"><button class="soft-btn" data-action="browser">Open in browser ↗</button><button class="soft-btn" data-action="issue">Report issue</button><button class="soft-btn" data-action="share">Share</button></div>
+    <div class="source-detail"><label class="row"><span class="row-copy"><strong>Pre-release patches</strong><small>Receive experimental patch releases early.</small></span><input class="switch" type="checkbox" checked></label><div class="row"><span class="row-copy"><strong>Source status</strong><small>Metadata available · source enabled</small></span><span class="tag">READY</span></div></div>
+   </article>
+  </div>
+ </section>
+</main>
+</div>
+<div class="modal-backdrop" id="color-modal" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+ <div class="modal">
+  <div class="modal-head"><h3 id="picker-title">Choose accent colour</h3><button class="close" id="close-picker" aria-label="Close">×</button></div>
+  <div class="compare"><div class="swatch" id="before-swatch"></div><div class="swatch" id="after-swatch"></div><div class="hex"><label for="hex-value">HEX VALUE</label><input id="hex-value" value="#91A8FF" spellcheck="false" maxlength="7"></div></div>
+  <canvas class="picker-canvas" id="sv-canvas" width="900" height="380" aria-label="Saturation and brightness colour field"></canvas>
+  <input class="hue" id="hue-value" type="range" min="0" max="360" value="225" aria-label="Hue">
+  <div class="presets" id="presets"></div>
+  <div class="modal-actions"><button class="secondary" id="cancel-picker">Cancel</button><button class="primary" id="save-picker">Save colour</button></div>
+ </div>
+</div>
+<div class="modal-backdrop" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+ <div class="modal">
+  <div class="modal-head"><h3 id="add-title">Add a source</h3><button class="close" id="close-add" aria-label="Close">×</button></div>
+  <div class="control"><div class="control-head"><span><strong>Remote source URL</strong><small>Paste a repository or source metadata link.</small></span></div><input id="new-source-url" placeholder="https://example.com/source.json" style="width:100%;margin-top:12px;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0f1217;color:var(--text)"></div>
+  <div class="modal-actions"><button class="secondary" id="cancel-add">Cancel</button><button class="primary" id="save-source">Add source</button></div>
+  <p style="font-size:10px;color:var(--muted);margin:13px 0 0">Demo only: this adds a local preview card. It does not fetch, trust or install a real source.</p>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const toast=message=>{const t=$('#toast');t.textContent=message;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2100)};
+const pageMeta={settings:['Settings','A considered home for your preferences.'],appearance:['Appearance','Theme, atmosphere and visual comfort.'],sources:['Sources','Repositories and their available collections.']};
+function go(page){$$('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));$$('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#page-title').textContent=pageMeta[page][0];$('#page-subtitle').textContent=pageMeta[page][1];}
+$$('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.open)));
+$('#settings-search').addEventListener('input',e=>{$$('#settings-list [data-search]').forEach(row=>row.hidden=!row.dataset.search.toLowerCase().includes(e.target.value.toLowerCase()));});
+$('#clear-search').addEventListener('click',()=>{$('#settings-search').value='';$('#settings-search').dispatchEvent(new Event('input'));});
+$$('[data-theme]').forEach(b=>b.addEventListener('click',()=>{$$('[data-theme]').forEach(x=>x.classList.toggle('active',x===b));localStorage.setItem('9cr.lab.theme',b.dataset.theme);toast('Theme preview set to '+b.dataset.theme);}));
+function setBackground(value){$('#background-select').value=value;$$('[data-bg]').forEach(x=>x.classList.toggle('active',x.dataset.bg===value));localStorage.setItem('9cr.lab.background',value);}
+$$('[data-bg]').forEach(b=>b.addEventListener('click',()=>setBackground(b.dataset.bg)));
+$('#background-select').addEventListener('change',e=>setBackground(e.target.value));
+['reduce-motion','parallax','speed'].forEach(id=>$('#'+id).addEventListener('input',()=>{const val=id==='speed'?$('#speed').value:$('#'+id).checked;localStorage.setItem('9cr.lab.'+id,String(val));if(id==='speed')$('#speed-value').textContent=Number(val).toFixed(1)+'×';toast('Preference updated locally');}));
+$('#source-search').addEventListener('input',e=>{$$('#source-list .source-card').forEach(card=>card.hidden=!card.dataset.name.includes(e.target.value.toLowerCase()));});
+$$('.expand-source').forEach(b=>b.addEventListener('click',()=>{const card=b.closest('.source-card');card.classList.toggle('expanded');b.textContent=card.classList.contains('expanded')?'Hide details⌃':'Details⌄';}));
+$$('[data-action]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.action==='share'?'Demo share action':b.dataset.action==='issue'?'Demo issue action':'Demo browser action')));
+$('#add-source').addEventListener('click',()=>$('#add-modal').classList.add('open'));
+['close-add','cancel-add'].forEach(id=>$('#'+id).addEventListener('click',()=>$('#add-modal').classList.remove('open')));
+$('#save-source').addEventListener('click',()=>{const url=$('#new-source-url').value.trim();try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol))throw 0;const card=document.createElement('article');card.className='card source-card';card.dataset.name=parsed.hostname.toLowerCase();const safe=document.createElement('strong');safe.textContent=parsed.hostname;const small=document.createElement('small');small.textContent=parsed.href;const top=document.createElement('div');top.className='source-top';const logo=document.createElement('div');logo.className='source-logo';logo.textContent='＋';const name=document.createElement('div');name.className='source-name';name.append(safe,small);top.append(logo,name);card.append(top);$('#source-list').append(card);$('#new-source-url').value='';$('#add-modal').classList.remove('open');toast('Added to this local preview');}catch{toast('Enter a valid http or https URL');}});
+let hue=225,sat=.42,val=1,chosen='#91A8FF',original='#91A8FF',dragging=false;
+const hsvToRgb=(h,s,v)=>{const f=(n,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0);return [Math.round(f(5)*255),Math.round(f(3)*255),Math.round(f(1)*255)]};
+const rgbHex=rgb=>'#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+function color(){return rgbHex(hsvToRgb(hue,sat,val))}
+function hexRgb(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex);return m?m[1].match(/.{2}/g).map(v=>parseInt(v,16)):null}
+function rgbHsv([r,g,b]){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return [h,max===0?0:d/max,max];}
+const canvas=$('#sv-canvas'),ctx=canvas.getContext('2d');
+function draw(){const w=canvas.width,h=canvas.height;ctx.fillStyle='hsl('+hue+' 100% 50%)';ctx.fillRect(0,0,w,h);const white=ctx.createLinearGradient(0,0,w,0);white.addColorStop(0,'#fff');white.addColorStop(1,'#fff0');ctx.fillStyle=white;ctx.fillRect(0,0,w,h);const black=ctx.createLinearGradient(0,0,0,h);black.addColorStop(0,'#0000');black.addColorStop(1,'#000');ctx.fillStyle=black;ctx.fillRect(0,0,w,h);ctx.beginPath();ctx.arc(sat*w,(1-val)*h,12,0,Math.PI*2);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.arc(sat*w,(1-val)*h,14,0,Math.PI*2);ctx.strokeStyle='#0008';ctx.lineWidth=2;ctx.stroke();$('#hue-value').value=hue;$('#after-swatch').style.background=color();$('#hex-value').value=color();}
+function fromPointer(e){const r=canvas.getBoundingClientRect();sat=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));val=1-Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));draw();}
+canvas.addEventListener('pointerdown',e=>{dragging=true;canvas.setPointerCapture(e.pointerId);fromPointer(e)});canvas.addEventListener('pointermove',e=>{if(dragging)fromPointer(e)});canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+$('#hue-value').addEventListener('input',e=>{hue=Number(e.target.value);draw()});
+$('#hex-value').addEventListener('input',e=>{const rgb=hexRgb(e.target.value);e.target.setCustomValidity(rgb?'':'Enter a six-digit HEX colour');if(rgb){[hue,sat,val]=rgbHsv(rgb);draw();}});
+const palette=['#91A8FF','#A78BFA','#F472B6','#FB7185','#F59E0B','#FDE047','#4ADE80','#2DD4BF','#38BDF8','#60A5FA','#E5E7EB','#64748B','#FFFFFF','#111827','#B8A58A','#D4A373'];
+palette.forEach(hex=>{const b=document.createElement('button');b.className='preset';b.style.setProperty('--swatch',hex);b.title=hex;b.addEventListener('click',()=>{[hue,sat,val]=rgbHsv(hexRgb(hex));draw();$$('.preset').forEach(x=>x.classList.toggle('active',x===b));});$('#presets').append(b);});
+function openPicker(){original=localStorage.getItem('9cr.lab.accent')||'#91A8FF';chosen=original;[hue,sat,val]=rgbHsv(hexRgb(chosen));$('#before-swatch').style.background=original;$('#color-modal').classList.add('open');draw();}
+$('#open-picker').addEventListener('click',openPicker);
+['close-picker','cancel-picker'].forEach(id=>$('#'+id).addEventListener('click',()=>$('#color-modal').classList.remove('open')));
+$('#save-picker').addEventListener('click',()=>{const rgb=hexRgb($('#hex-value').value);if(!rgb){$('#hex-value').reportValidity();return;}chosen=rgbHex(rgb);localStorage.setItem('9cr.lab.accent',chosen);$('#accent-label').textContent=chosen;document.documentElement.style.setProperty('--accent',chosen);$('#color-modal').classList.remove('open');toast('Accent colour saved in this preview');});
+$('#color-modal').addEventListener('click',e=>{if(e.target===$('#color-modal'))$('#color-modal').classList.remove('open')});
+$('#add-modal').addEventListener('click',e=>{if(e.target===$('#add-modal'))$('#add-modal').classList.remove('open')});
+const savedBg=localStorage.getItem('9cr.lab.background');if(savedBg)setBackground(savedBg);
+const savedAccent=localStorage.getItem('9cr.lab.accent');if(savedAccent&&hexRgb(savedAccent)){document.documentElement.style.setProperty('--accent',savedAccent);$('#accent-label').textContent=savedAccent;}
+const savedTheme=localStorage.getItem('9cr.lab.theme');if(savedTheme){$$('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===savedTheme));}
+const savedReduce=localStorage.getItem('9cr.lab.reduce-motion');if(savedReduce!==null)$('#reduce-motion').checked=savedReduce==='true';
+const savedParallax=localStorage.getItem('9cr.lab.parallax');if(savedParallax!==null)$('#parallax').checked=savedParallax==='true';
+const savedSpeed=localStorage.getItem('9cr.lab.speed');if(savedSpeed!==null){$('#speed').value=savedSpeed;$('#speed-value').textContent=Number(savedSpeed).toFixed(1)+'×';}
+</script>
+</body>
+</html>
