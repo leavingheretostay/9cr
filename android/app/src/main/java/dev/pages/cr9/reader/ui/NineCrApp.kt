@@ -93,7 +93,7 @@ fun NineCrApp() {
             modifier = Modifier.padding(innerPadding),
             transitionSpec = {
                 fadeIn(tween(180)).togetherWith(fadeOut(tween(120)))
-                    .using(SizeTransform(clip = false))
+
             },
             label = "9cr-destination"
         ) { destination ->
