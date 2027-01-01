@@ -32,7 +32,7 @@
  function applyAppearancePreferences(){
   if(typeof document==='undefined')return;
   const root=document.documentElement;
-  if(colorStyle==='morphe')root.removeAttribute('data-9cr-color-style');else root.dataset['9crColorStyle']=colorStyle;
+  root.removeAttribute('data-9cr-color-style');
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
  }
@@ -319,11 +319,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
  @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-segmented button{padding-inline:4px}.appearance-segmented button span{font-size:12px}}
  @media(prefers-reduced-motion:reduce){.appearance-segmented button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
- /* The color-style selector updates the shared 9cr design tokens, not just this screen. */
- :global(html[data-9cr-color-style="material-you"]){color-scheme:light;--bg-color:#f5f9fa;--text-primary:#172427;--text-secondary:#43575b;--accent:#006678;--accent-opacity:#0066782a;--primary:#006678;--secondary:#3c8796;--tertiary:#60b4c8;--elevation-one:#e3eff1;--elevation-two:#e3eff1e8;--elevation-three:#d8e7ea;--elevation-four:#cbdde1;--elevation-five:#f5f9faed;--elevation-six:#17242718}
- :global(html[data-theme="dark"][data-9cr-color-style="material-you"]){color-scheme:dark;--bg-color:#172427;--text-primary:#e8f3f5;--text-secondary:#b2c7cc;--accent:#8dd9e8;--accent-opacity:#8dd9e82a;--primary:#8dd9e8;--secondary:#60b4c8;--tertiary:#c6eff8;--elevation-one:#22383d;--elevation-two:#22383de8;--elevation-three:#2c464c;--elevation-four:#38545b;--elevation-five:#172427ed;--elevation-six:#00000038}
- :global(html[data-9cr-color-style="monochrome"]){color-scheme:light;--bg-color:#f5f5f5;--text-primary:#202020;--text-secondary:#5c5c5c;--accent:#303030;--accent-opacity:#30303024;--primary:#303030;--secondary:#606060;--tertiary:#888;--elevation-one:#e8e8e8;--elevation-two:#e8e8e8e8;--elevation-three:#dedede;--elevation-four:#d0d0d0;--elevation-five:#f5f5f5ed;--elevation-six:#20202018}
- :global(html[data-theme="dark"][data-9cr-color-style="monochrome"]){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
+ /* Color-style selection is intentionally local to Appearance. Preserve 9cr's existing site-wide palette. */
  :global(html[data-9cr-outlines="true"] .settings-topbar),:global(html[data-9cr-outlines="true"] .appearance-theme-card),:global(html[data-9cr-outlines="true"] .appearance-effect-row),:global(html[data-9cr-outlines="true"] .setting-row),:global(html[data-9cr-outlines="true"] .account-entry),:global(html[data-9cr-outlines="true"] .close),:global(html[data-9cr-outlines="true"] .search-trigger),:global(html[data-9cr-outlines="true"] .m-toggle),:global(html[data-9cr-outlines="true"] .m-tile){border:1px solid #8ca1a6}
  :global(html[data-9cr-outlines="true"] .appearance-segmented button.active){border:2px solid #60b4c8}
  :global(html[data-9cr-blur="false"] .settings-topbar){backdrop-filter:none;-webkit-backdrop-filter:none}
