@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://9cr.pages.dev/schemas/book.schema.json",
-  "title": "9CR Book",
-  "description": "Platform-neutral representation of a book in the existing 9CR catalogue.",
+  "title": "9cr Book",
+  "description": "Platform-neutral representation of a book in the existing 9cr catalogue.",
   "type": "object",
   "additionalProperties": true,
   "required": ["id", "title", "author", "file"],

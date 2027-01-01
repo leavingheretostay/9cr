@@ -1,7 +1,7 @@
-# 9CR repository working rules
+# 9cr repository working rules
 
 ## Product and architecture
-- 9CR is one product with separate web and native Android experiences.
+- 9cr is one product with separate web and native Android experiences.
 - Preserve the existing SvelteKit website at the repository root. Do not rewrite it in Kotlin or move it into `web/` during unrelated work.
 - Build Android natively with Kotlin and Jetpack Compose. Do not use a remote website URL as the native app's primary UI.
 - Keep cross-platform contracts and design tokens in `shared/`; platform-specific UI and persistence stay in their applications.
@@ -10,7 +10,7 @@
 
 ## Visual direction
 - Aim for the calm, polished, minimal dark interface and smooth transitions the owner associates with Morphe.
-- Use original 9CR layouts, colours and assets. Do not copy Morphe source code, branding or proprietary artwork.
+- Use original 9cr layouts, colours and assets. Do not copy Morphe source code, branding or proprietary artwork.
 - Respect reduced motion, system bars, accessibility contrast, dynamic text sizes and RTL reading.
 
 ## Safe implementation

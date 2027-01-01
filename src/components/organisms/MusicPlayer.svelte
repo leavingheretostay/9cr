@@ -15,7 +15,7 @@
         <h2>music</h2>
         <div class="music-player" style="background-image: url('https://i.postimg.cc/tJ3DDYyt/3fbc804b902583553c7626f1926a23a9.jpg');">
                 <div class="music-overlay">
-                        <div class="player-header"><span class="player-label">9CR Player</span></div>
+                        <div class="player-header"><span class="player-label">9cr Player</span></div>
                         <div class="player-info"><h3 class="song-title">Deedaar</h3><p class="song-artist">Third Hour</p></div>
                         <div class="player-buttons">
                                 <button class="ctrl-btn small" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="white"><polygon points="19,4 8,12 19,20"/><rect x="4" y="4" width="3" height="16" rx="1"/></svg></button>

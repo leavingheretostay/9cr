@@ -1,4 +1,4 @@
-# Shared 9CR contracts
+# Shared 9cr contracts
 
 This is the platform-neutral contract layer for the web and native Android apps.
 

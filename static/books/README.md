@@ -1,4 +1,4 @@
-# 9CR Reading Room
+# 9cr Reading Room
 
 Only publish books you own or have permission to distribute, or that are public-domain/openly licensed for this use.
 
