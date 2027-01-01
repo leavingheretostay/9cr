@@ -127,7 +127,7 @@
     </div>
     <h3 class="appearance-group-label appearance-spaced">Color style</h3>
     <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
-     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">Morphe</span></button>
+     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">9cr</span></button>
      <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
      <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
     </div>
@@ -301,7 +301,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-pill-grid button.active{background:color-mix(in srgb,var(--accent) 22%,var(--bg-color));border-color:var(--accent);border-radius:9999px;color:var(--text-primary)}
  .appearance-pill-grid button svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width 200ms cubic-bezier(.2,.85,.25,1),height 200ms cubic-bezier(.2,.85,.25,1)}
  .appearance-pill-grid button svg [fill="currentColor"]{fill:currentColor;stroke:none}
- .appearance-pill-grid .tile-label{display:block;min-width:0;max-width:100%;font-size:12.5px;line-height:1.15;font-weight:500;color:var(--text-primary);text-align:center;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;word-break:normal}
+ .appearance-pill-grid .tile-label{display:block;min-width:0;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;line-height:1.15;font-weight:500;color:var(--text-primary);text-align:center}
  .appearance-pill-grid button.active .tile-label{color:var(--text-primary);font-weight:600}
  .appearance-pill-grid button:active{transform:scale(.985)}
  @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
@@ -348,7 +348,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .reader-choice-copy strong{font-size:14px;font-weight:600;color:var(--text-primary)}
  .reader-choice-copy small{margin-top:4px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
  .reader-pill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;align-items:stretch}
- .reader-pill-grid button{appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:8px 5px;border:1.5px solid color-mix(in srgb,var(--text-primary) 9%,transparent);border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:500 12.5px/1.15 Inter,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background-color 180ms,border-color 180ms,color 180ms,transform 140ms}
+ .reader-pill-grid button{appearance:none;display:block;min-width:0;min-height:48px;padding:8px 5px;border:1.5px solid color-mix(in srgb,var(--text-primary) 9%,transparent);border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:500 12.5px/1.15 Inter,system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background-color 180ms,border-color 180ms,color 180ms,transform 140ms}
  .reader-pill-grid button:first-child{border-radius:9999px 4px 4px 9999px}
  .reader-pill-grid button:last-child{border-radius:4px 9999px 9999px 4px}
  .reader-pill-grid button.active{border-color:var(--accent);border-radius:9999px;background:color-mix(in srgb,var(--accent) 22%,var(--bg-color));color:var(--text-primary);font-weight:650}
