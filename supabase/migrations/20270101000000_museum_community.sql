@@ -74,6 +74,29 @@ create trigger museum_collections_touch_updated_at
 before update on public.museum_collections
 for each row execute function public.museum_touch_updated_at();
 
+-- Clients may submit drafts and revise their own published collection metadata,
+-- but only trusted server-side moderation can publish, reject, or remove a collection.
+create or replace function public.museum_protect_collection_fields()
+returns trigger language plpgsql as $
+begin
+  if auth.uid() is not null and (
+    new.owner_id is distinct from old.owner_id or
+    (new.status is distinct from old.status and not (
+      (old.status = 'draft' and new.status = 'pending') or
+      (old.status = 'pending' and new.status = 'draft') or
+      (old.status = 'rejected' and new.status = 'draft')
+    ))
+  ) then
+    raise exception 'Protected Museum collection fields cannot be changed by clients';
+  end if;
+  return new;
+end;
+$;
+
+create trigger museum_collections_protect_fields
+before update on public.museum_collections
+for each row execute function public.museum_protect_collection_fields();
+
 -- Keep client-side users from forging image ownership, storage paths, or moderation results.
 -- Trusted Edge Functions use the service role and may update moderation fields.
 create or replace function public.museum_protect_image_fields()
@@ -113,6 +136,9 @@ begin
     raise exception 'Collection owner mismatch';
   end if;
 
+  -- Serialize concurrent additions so two uploads cannot race past the 20-image cap.
+  perform pg_advisory_xact_lock(hashtextextended(new.collection_id::text, 0));
+
   select count(*) into current_count
   from public.museum_images
   where collection_id = new.collection_id;
@@ -151,8 +177,8 @@ with check (owner_id = (select auth.uid()) and status = 'draft');
 
 create policy "Owners edit draft or pending Museum collections"
 on public.museum_collections for update to authenticated
-using (owner_id = (select auth.uid()) and status in ('draft', 'pending'))
-with check (owner_id = (select auth.uid()) and status in ('draft', 'pending'));
+using (owner_id = (select auth.uid()))
+with check (owner_id = (select auth.uid()));
 
 create policy "Owners delete their Museum collections"
 on public.museum_collections for delete to authenticated
@@ -176,7 +202,7 @@ with check (
   exists (
     select 1 from public.museum_collections c
     where c.id = collection_id and c.owner_id = (select auth.uid())
-      and c.status in ('draft', 'pending')
+      and c.status in ('draft', 'pending', 'published')
   )
 );
 
