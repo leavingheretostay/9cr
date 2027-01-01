@@ -149,9 +149,8 @@
  .home-head .search:focus-within{border-color:color-mix(in srgb,var(--accent) 48%,transparent);background:color-mix(in srgb,var(--bg-color) 38%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.12),0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 28%,transparent)}
  .home-head .search input{font-size:15px}
  @media(prefers-reduced-motion:reduce){.home-head .search{transition:none}}
-</style>
-<style>
 /* Settings hierarchy refinement */
 .home-section-heading{display:flex;align-items:center;gap:10px;padding:2px 4px 8px;color:var(--text-primary);font-size:14px;font-weight:650;letter-spacing:-.01em}.home-section-heading svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.account-heading{margin:16px auto 0;width:calc(100% - 40px);max-width:680px}.home-group .home-section-heading{padding:0 4px 8px}.page-intro{margin:0 0 22px;max-width:52ch;font-size:14px;line-height:1.65;color:var(--text-secondary)}
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
 </style>
+
