@@ -339,8 +339,6 @@
         }
 </script>
 
-<hr />
-
 <SignatureWall
         {signatures}
         {loading}

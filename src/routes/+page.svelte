@@ -3,7 +3,6 @@
         import NavHost from '../components/molecules/NavHost.svelte';
         import Hero from '../components/organisms/Hero.svelte';
         import Art from '../components/organisms/Art.svelte';
-        import Repos from '../components/organisms/Repos.svelte';
         import Footer from '../components/organisms/Footer.svelte';
         import MusicPlayer from '../components/organisms/MusicPlayer.svelte';
         import Fragments from '../components/organisms/Fragments.svelte';
@@ -149,7 +148,6 @@
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
         <Bookshelf view="home" />
         <Art />
-        <Repos />
         <Footer />
 </main>
 
