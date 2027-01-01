@@ -157,4 +157,18 @@
             }
         }
     }
+
+    /* Appearance effect controls: blur and outlines apply to the floating app bar. */
+    :global(html[data-9cr-blur="false"]) .nav-container {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    :global(html[data-9cr-blur="true"]) .nav-container {
+        backdrop-filter: blur(20px) saturate(140%);
+        -webkit-backdrop-filter: blur(20px) saturate(140%);
+    }
+    :global(html[data-9cr-outlines="true"]) .nav-container {
+        border: 1px solid #8ca1a6;
+    }
+
 </style>

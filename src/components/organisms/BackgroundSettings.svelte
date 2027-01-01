@@ -12,11 +12,38 @@
  const intervals=[['launch','On launch','<circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>'],['daily','Daily','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'],['threeDays','Every 3 days','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/>']] as const;
  function unlock(){const now=Date.now();if(now-lastTap>1500)taps=0;lastTap=now;if(++taps>=7){taps=0;matrixUnlocked=true;preferences.update(p=>({...p,background:'matrix'}));}}
 
- onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
+ onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
  async function open(){if(!dialog.open){dialog.showModal();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));await tick();dialog.querySelector<HTMLElement>('[data-close]')?.focus();}}
  function close(){if(picker){picker=false;return;}if(tab!=='home'){tab='home';return;}dialog.close();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));trigger?.focus();}
 
  function changeTheme(event:Event){const value=(event.currentTarget as HTMLSelectElement).value;if(value==='system'||value==='light'||value==='dark')preferences.update(p=>({...p,theme:value as Theme}));}
+
+ type ColorStyle='morphe'|'material-you'|'monochrome';
+ let colorStyle:ColorStyle='material-you';
+ let outlinesEnabled=false;
+ let blurEnabled=true;
+ function loadAppearancePreferences(){
+  try{
+   const saved=localStorage.getItem('9cr.appearance.preferences');
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;}
+  }catch{}
+  applyAppearancePreferences();
+ }
+ function applyAppearancePreferences(){
+  if(typeof document==='undefined')return;
+  const root=document.documentElement;
+  root.removeAttribute('data-9cr-color-style');
+  root.dataset['9crOutlines']=String(outlinesEnabled);
+  root.dataset['9crBlur']=String(blurEnabled);
+ }
+ function saveAppearancePreferences(){
+  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled}));}catch{}
+  applyAppearancePreferences();
+ }
+ function setColorStyle(value:ColorStyle){colorStyle=value;saveAppearancePreferences();}
+ function setOutlines(value:boolean){outlinesEnabled=value;saveAppearancePreferences();}
+ function setBlur(value:boolean){blurEnabled=value;saveAppearancePreferences();}
+
  function changeTab(value:string){tab=value;picker=false;searchOpen=false;search='';}
  async function toggleSearch(){searchOpen=!searchOpen;if(searchOpen){await tick();searchInput?.focus();}else{search='';}}
  async function signInToAccount(){if(!supabase||typeof window==='undefined'){accountError='Account sign-in is not available right now.';return;}const redirectTo=buildAuthRedirectUrl();if(!redirectTo){accountError='Account sign-in is not available right now.';return;}setSignIntent(false);accountBusy=true;accountError='';const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});if(error){accountError=error.message;accountBusy=false;}}
@@ -27,6 +54,7 @@
  const readerDefaults:ReaderPreferences={theme:'auto',font:20,line:1.6,margin:18,fontName:'Original',align:'justify',bright:100,curlEffect:true};
  let readerPrefs:ReaderPreferences={...readerDefaults};
  const readerFonts:ReaderPreferences['fontName'][]=['Original','Sans','Literata','Merriweather'];
+ const readerThemes:{value:ReaderPreferences['theme'];label:string}[]=[{value:'auto',label:'System'},{value:'light',label:'Light'},{value:'sepia',label:'Sepia'},{value:'dark',label:'Dark'}];
  function loadReaderPreferences(){try{const p=JSON.parse(localStorage.getItem('9cr-reader-preferences')||'{}');readerPrefs={theme:['auto','light','sepia','dark'].includes(p.theme)?p.theme:'auto',font:Number.isFinite(p.font)?Math.max(14,Math.min(40,p.font)):20,line:Number.isFinite(p.line)?Math.max(.7,Math.min(3.2,p.line)):1.6,margin:Number.isFinite(p.margin)?Math.max(6,Math.min(64,p.margin)):18,fontName:readerFonts.includes(p.fontName)?p.fontName:'Original',align:['','left','justify'].includes(p.align)?p.align:'justify',bright:Number.isFinite(p.bright)?Math.max(30,Math.min(100,p.bright)):100,curlEffect:typeof p.curlEffect==='boolean'?p.curlEffect:true};}catch{readerPrefs={...readerDefaults};}}
  function updateReaderPreference<K extends keyof ReaderPreferences>(key:K,value:ReaderPreferences[K]){readerPrefs={...readerPrefs,[key]:value};try{localStorage.setItem('9cr-reader-preferences',JSON.stringify(readerPrefs));}catch{}if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('9cr:reader-preferences-changed'));}
  function changeReaderTheme(event:Event){updateReaderPreference('theme',(event.currentTarget as HTMLSelectElement).value as ReaderPreferences['theme']);}
@@ -85,19 +113,56 @@
  {:else if tab==='about'}
  <p class="page-intro">The people, code and links behind 9cr.</p>
  <div class="group"><div class="group-title">PROJECT</div><a class="setting-row source-link" href="https://github.com/leavingheretostay/9cr" target="_blank" rel="noopener noreferrer"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.info}</svg></span><span class="row-copy"><strong>9cr on GitHub</strong><small>Source code, releases and project updates.</small></span><span class="value">Open ↗</span></a><a class="setting-row source-link" href="https://9cr.pages.dev" target="_blank" rel="noopener noreferrer"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.library}</svg></span><span class="row-copy"><strong>9cr website</strong><small>Visit the project website.</small></span><span class="value">Open ↗</span></a></div>
+
  {:else if tab==='appearance'}
- <p class="page-intro">Set the overall look of 9cr and the atmosphere around your books.</p>
- <div class="group"><div class="group-title">THEME</div><div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.palette}</svg></span><span class="row-copy"><strong>Color theme</strong><small>Follow your device or choose manually.</small></span><select aria-label="Color theme" value={$preferences.theme} on:change={changeTheme}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
- <div class="group extra"><div class="group-title">BACKGROUND &amp; ATMOSPHERE</div><button class="setting-row" on:click={()=>picker=true}><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.sun}</svg></span><span class="row-copy"><strong>Background animation</strong><small>Choose the ambient effect behind the interface.</small></span><span class="value">{backgrounds.find(b=>b[0]===$preferences.background)?.[1] ?? 'Matrix'}</span><span class="arrow">›</span></button><label class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.motion}</svg></span><span class="row-copy"><strong>Seasonal themes</strong><small>Use event backgrounds during configured dates.</small></span><input type="checkbox" checked={$preferences.seasonal} role="switch" on:change={e=>preferences.update(p=>({...p,seasonal:e.currentTarget.checked}))}/></label></div>
+ <div class="appearance-page">
+  <section class="appearance-section" aria-labelledby="appearance-theme-heading">
+   <div class="appearance-section-heading" id="appearance-theme-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/></svg><span>Theme</span></div>
+   <div class="appearance-theme-card">
+    <h3 class="appearance-group-label">Theme mode</h3>
+    <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
+     <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
+     <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
+     <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
+    </div>
+    <h3 class="appearance-group-label appearance-spaced">Color style</h3>
+    <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
+     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">Morphe</span></button>
+     <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
+     <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
+    </div>
+   </div>
+  </section>
+  <section class="appearance-section" aria-labelledby="appearance-effects-heading">
+   <div class="appearance-section-heading" id="appearance-effects-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span>Effects</span></div>
+   <div class="appearance-effects">
+    <label class="appearance-effect-row">
+     <span class="appearance-effect-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4v14h1"/><path d="M20 9v2M20 14v2M19 19h-2M13 19h-2M9 19H8" stroke-dasharray="1 2"/></svg></span>
+     <span class="appearance-effect-copy"><strong>Outlines</strong><small>Draws a thin edge around cards, panels and buttons</small></span>
+     <span class="appearance-switch"><input type="checkbox" role="switch" aria-label="Outlines" checked={outlinesEnabled} on:change={e=>setOutlines(e.currentTarget.checked)}/><span class="appearance-switch-track"><span class="appearance-switch-thumb">{outlinesEnabled?'✓':'✕'}</span></span></span>
+    </label>
+    <label class="appearance-effect-row">
+     <span class="appearance-effect-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><circle cx="15" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span>
+     <span class="appearance-effect-copy"><strong>Blur</strong><small>Blurs what scrolls under headers, bars and panels</small></span>
+     <span class="appearance-switch"><input type="checkbox" role="switch" aria-label="Blur" checked={blurEnabled} on:change={e=>setBlur(e.currentTarget.checked)}/><span class="appearance-switch-track"><span class="appearance-switch-thumb">{blurEnabled?'✓':'✕'}</span></span></span>
+    </label>
+    <button class="appearance-effect-row appearance-background-row" type="button" on:click={()=>picker=true}>
+     <span class="appearance-effect-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></span>
+     <span class="appearance-effect-copy"><strong>Background animation</strong><small>{$preferences.background==='random'?'Random':backgrounds.find(b=>b[0]===$preferences.background)?.[1]??'Matrix'} · {intervals.find(i=>i[0]===$preferences.randomInterval)?.[1]??'On launch'}</small></span>
+     <span class="appearance-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
+    </button>
+   </div>
+  </section>
+ </div>
  {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
  <div class="group"><div class="group-title">READING APPEARANCE</div>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.palette}</svg></span><span class="row-copy"><strong>Page theme</strong><small>Choose the paper and text colours.</small></span><select aria-label="Reader page theme" value={readerPrefs.theme} on:change={changeReaderTheme}><option value="auto">System</option><option value="light">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></div>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.type}</svg></span><span class="row-copy"><strong>Font family</strong><small>Choose the typeface used in the reader.</small></span><select aria-label="Reader font family" value={readerPrefs.fontName} on:change={changeReaderFont}>{#each readerFonts as fontName}<option value={fontName}>{fontName}</option>{/each}</select></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Page theme</strong><small>Choose the paper and text colours.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader page theme">{#each readerThemes as choice}<button type="button" class:active={readerPrefs.theme===choice.value} aria-pressed={readerPrefs.theme===choice.value} on:click={()=>updateReaderPreference('theme',choice.value)}>{choice.label}</button>{/each}</div></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Font family</strong><small>Choose the typeface used in the reader.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader font family">{#each readerFonts as fontName}<button type="button" class:active={readerPrefs.fontName===fontName} aria-pressed={readerPrefs.fontName===fontName} on:click={()=>updateReaderPreference('fontName',fontName)}>{fontName}</button>{/each}</div></div>
   <label class="range-setting"><span><strong>Font size</strong><output>{readerPrefs.font}px</output></span><input type="range" min="14" max="40" step="1" value={readerPrefs.font} on:input={e=>updateReaderPreference('font',Number(e.currentTarget.value))}/></label>
   <label class="range-setting"><span><strong>Line spacing</strong><output>{readerPrefs.line.toFixed(1)}×</output></span><input type="range" min=".7" max="3.2" step=".1" value={readerPrefs.line} on:input={e=>updateReaderPreference('line',Number(e.currentTarget.value))}/></label>
   <label class="range-setting"><span><strong>Page margins</strong><output>{readerPrefs.margin}px</output></span><input type="range" min="6" max="64" step="1" value={readerPrefs.margin} on:input={e=>updateReaderPreference('margin',Number(e.currentTarget.value))}/></label>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.align}</svg></span><span class="row-copy"><strong>Text alignment</strong><small>Choose how paragraphs line up.</small></span><select aria-label="Text alignment" value={readerPrefs.align} on:change={changeReaderAlignment}><option value="">Default</option><option value="left">Left</option><option value="justify">Justified</option></select></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Text alignment</strong><small>Choose how paragraphs line up.</small></div><div class="reader-pill-grid reader-alignment-pills" role="group" aria-label="Text alignment"><button type="button" class:active={readerPrefs.align===''} aria-pressed={readerPrefs.align===''} on:click={()=>updateReaderPreference('align','')}>Default</button><button type="button" class:active={readerPrefs.align==='left'} aria-pressed={readerPrefs.align==='left'} on:click={()=>updateReaderPreference('align','left')}>Left</button><button type="button" class:active={readerPrefs.align==='justify'} aria-pressed={readerPrefs.align==='justify'} on:click={()=>updateReaderPreference('align','justify')}>Justified</button></div></div>
  </div>
  <div class="group extra"><div class="group-title">LIGHTING &amp; PAGE TURN</div>
   <label class="range-setting"><span><strong>Brightness</strong><output>{readerPrefs.bright}%</output></span><input type="range" min="30" max="100" step="1" value={readerPrefs.bright} on:input={e=>updateReaderPreference('bright',Number(e.currentTarget.value))}/></label>
@@ -218,5 +283,80 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 /* Settings hierarchy refinement */
 .home-section-heading{display:flex;align-items:center;gap:10px;padding:2px 4px 8px;color:var(--text-primary);font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:18px;min-height:18px}.home-section-heading svg{display:block;flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.home-section-heading span{display:block;line-height:18px}.account-heading{margin:16px auto 0;width:calc(100% - 40px);max-width:680px}.home-group .home-section-heading{padding:0 4px 8px}.page-intro{margin:0 0 22px;max-width:52ch;font-size:14px;line-height:1.65;color:var(--text-secondary)}
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
+
+ /* Appearance: faithful ice-blue Theme and Effects surface. */
+ .appearance-page{width:100%;max-width:480px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
+ .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
+ .appearance-section-heading svg{width:20px;height:20px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-theme-card{padding:22px 18px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:flex;flex-direction:column;gap:22px;transition:border-color .2s ease,background-color .2s ease}.appearance-theme-card .appearance-group-label{padding-left:2px;margin:0 0 14px;color:var(--text-primary);font-size:16px;font-weight:500;line-height:1.35}.appearance-theme-card .appearance-group-label.appearance-spaced{margin-top:0}
+ .appearance-group-label{padding-left:2px;margin:0 0 12px;color:var(--text-primary);font-size:15px;font-weight:600;line-height:1.25}
+ .appearance-group-label.appearance-spaced{margin-top:20px}
+ .appearance-pill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:stretch;width:100%}
+ .appearance-pill-grid button{appearance:none;display:flex;min-width:0;min-height:54px;padding:6px 8px;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;border:1.5px solid rgba(255,255,255,.06);border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--accent);font:inherit;text-align:center;cursor:pointer;transition:border-radius 260ms cubic-bezier(.2,.85,.25,1),background-color 180ms ease,border-color 180ms ease,min-height 220ms cubic-bezier(.2,.85,.25,1),padding 220ms cubic-bezier(.2,.85,.25,1)}
+ .appearance-pill-grid button[data-pos="leading"]{border-radius:9999px 4px 4px 9999px}
+ .appearance-pill-grid button[data-pos="middle"]{border-radius:4px}
+ .appearance-pill-grid button[data-pos="trailing"]{border-radius:4px 9999px 9999px 4px}
+ .appearance-pill-grid button[data-pos="single"]{border-radius:9999px}
+ .appearance-pill-grid button.active{background:color-mix(in srgb,var(--accent) 22%,var(--bg-color));border-color:var(--accent);border-radius:9999px;color:var(--text-primary)}
+ .appearance-pill-grid button svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width 200ms cubic-bezier(.2,.85,.25,1),height 200ms cubic-bezier(.2,.85,.25,1)}
+ .appearance-pill-grid button svg [fill="currentColor"]{fill:currentColor;stroke:none}
+ .appearance-pill-grid .tile-label{display:block;min-width:0;max-width:100%;font-size:12.5px;line-height:1.15;font-weight:500;color:var(--text-primary);text-align:center;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;word-break:normal}
+ .appearance-pill-grid button.active .tile-label{color:var(--text-primary);font-weight:600}
+ .appearance-pill-grid button:active{transform:scale(.985)}
+ @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
+ @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
+ .appearance-effects{display:flex;flex-direction:column;gap:3px}
+ .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-primary);text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
+ .appearance-effect-row:first-child{border-radius:22px 22px 6px 6px}.appearance-effect-row:last-child{border-radius:6px 6px 22px 22px}
+ .appearance-effect-row:active{background:color-mix(in srgb,var(--surface) 88%,var(--accent))}
+ .appearance-effect-icon{display:grid;place-items:center;width:24px;height:24px;flex:none;color:var(--accent)}
+ .appearance-effect-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-effect-copy{flex:1 1 auto;min-width:0}
+ .appearance-effect-copy strong,.appearance-effect-copy small{display:block}
+ .appearance-effect-copy strong{font-size:16px;font-weight:600;line-height:1.25;color:var(--text-primary)}
+ .appearance-effect-copy small{margin-top:3px;font-size:13.5px;font-weight:400;line-height:1.35;color:var(--text-secondary);overflow-wrap:break-word}
+ .appearance-switch{position:relative;display:block;width:52px;height:32px;flex:none;cursor:pointer}
+ .appearance-switch input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+ .appearance-switch-track{position:absolute;inset:0;border:2px solid var(--text-secondary);border-radius:999px;background:color-mix(in srgb,var(--bg-color) 82%,var(--text-secondary));transition:background .2s,border-color .2s}
+ .appearance-switch-thumb{position:absolute;top:50%;left:4px;display:grid;place-items:center;width:20px;height:20px;transform:translateY(-50%);border-radius:50%;background:var(--text-secondary);color:var(--bg-color);font-size:11px;font-weight:700;line-height:1;transition:left .2s,width .2s,height .2s,background .2s,color .2s}
+ .appearance-switch input:checked+.appearance-switch-track{border-color:var(--accent);background:var(--accent)}
+ .appearance-switch input:checked+.appearance-switch-track .appearance-switch-thumb{left:24px;width:22px;height:22px;background:var(--bg-color);color:var(--accent)}
+ .appearance-switch input:focus-visible+.appearance-switch-track{outline:2px solid var(--accent);outline-offset:3px}
+ .appearance-chevron{display:grid;place-items:center;flex:none;color:var(--accent)}
+ .appearance-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+ @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
+ @media(prefers-reduced-motion:reduce){.appearance-option-grid button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
+ /* Color-style selection is intentionally local to Appearance. Preserve 9cr's existing site-wide palette. */
+ :global(html[data-9cr-outlines="true"] .settings-topbar),:global(html[data-9cr-outlines="true"] .appearance-theme-card),:global(html[data-9cr-outlines="true"] .appearance-effect-row),:global(html[data-9cr-outlines="true"] .setting-row),:global(html[data-9cr-outlines="true"] .account-entry),:global(html[data-9cr-outlines="true"] .close),:global(html[data-9cr-outlines="true"] .search-trigger),:global(html[data-9cr-outlines="true"] .m-toggle),:global(html[data-9cr-outlines="true"] .m-tile){border:1px solid #8ca1a6}
+ :global(html[data-9cr-outlines="true"] .appearance-option-grid button.active){border:2px solid #60b4c8}
+ :global(html[data-9cr-blur="false"] .settings-topbar){backdrop-filter:none;-webkit-backdrop-filter:none}
+ :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-theme-card),:global(html[data-9cr-blur="true"] .appearance-effect-row),:global(html[data-9cr-blur="true"] .m-toggle){backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+
+ /* System appearance follows the device while preserving the selected color style. */
+ @media(prefers-color-scheme:dark){
+  :global(html:not([data-theme])[data-9cr-color-style="material-you"]){color-scheme:dark;--bg-color:#172427;--text-primary:#e8f3f5;--text-secondary:#b2c7cc;--accent:#8dd9e8;--accent-opacity:#8dd9e82a;--primary:#8dd9e8;--secondary:#60b4c8;--tertiary:#c6eff8;--elevation-one:#22383d;--elevation-two:#22383de8;--elevation-three:#2c464c;--elevation-four:#38545b;--elevation-five:#172427ed;--elevation-six:#00000038}
+  :global(html:not([data-theme])[data-9cr-color-style="monochrome"]){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
+ }
+ :global(html[data-9cr-outlines="true"] button),:global(html[data-9cr-outlines="true"] a),:global(html[data-9cr-outlines="true"] article),:global(html[data-9cr-outlines="true"] [role="button"]){border:1px solid #8ca1a6}
+
+
+ /* Reader controls use the same connected, morphing pill language as Appearance. */
+ .reader-choice-block{display:flex;flex-direction:column;gap:11px;padding:16px 16px 18px;border-bottom:1px solid var(--line)}
+ .reader-choice-copy strong,.reader-choice-copy small{display:block}
+ .reader-choice-copy strong{font-size:14px;font-weight:600;color:var(--text-primary)}
+ .reader-choice-copy small{margin-top:4px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
+ .reader-pill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;align-items:stretch}
+ .reader-pill-grid button{appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:8px 5px;border:1.5px solid color-mix(in srgb,var(--text-primary) 9%,transparent);border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:500 12.5px/1.15 Inter,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background-color 180ms,border-color 180ms,color 180ms,transform 140ms}
+ .reader-pill-grid button:first-child{border-radius:9999px 4px 4px 9999px}
+ .reader-pill-grid button:last-child{border-radius:4px 9999px 9999px 4px}
+ .reader-pill-grid button.active{border-color:var(--accent);border-radius:9999px;background:color-mix(in srgb,var(--accent) 22%,var(--bg-color));color:var(--text-primary);font-weight:650}
+ .reader-pill-grid button:active{transform:scale(.975)}
+ .reader-pill-grid button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;z-index:1}
+ .reader-alignment-pills{grid-template-columns:repeat(3,minmax(0,1fr))}
+ @media(max-width:380px){.reader-choice-block{padding-inline:12px}.reader-pill-grid button{min-height:46px;padding-inline:3px;font-size:11.5px}}
+ @media(prefers-reduced-motion:reduce){.reader-pill-grid button{transition:none}}
+
 </style>
 
