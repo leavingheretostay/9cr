@@ -27,7 +27,7 @@ This feature adds visitor-created, multi-image Museum collections while preservi
 4. Insert the matching `museum_images` metadata row with status `pending`.
 5. Set the collection status to `pending`, then invoke `moderate-museum-image` for each image.
 6. Only render public images by calling `museum-image-url` for approved image IDs.
-7. If any image is held for review or rejected, keep the collection unpublished.
+7. Keep a new collection unpublished until all of its images are approved. For additions to an already-published collection, only approved images become visible; a rejected or review-held addition does not take existing approved images offline.
 
 ## Moderation limits and child safety
 
