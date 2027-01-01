@@ -1,0 +1,7 @@
+project_id = "9cr"
+
+[functions.moderate-museum-image]
+verify_jwt = true
+
+[functions.museum-image-url]
+verify_jwt = false
