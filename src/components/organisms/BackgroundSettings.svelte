@@ -156,12 +156,12 @@
  {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
  <div class="group"><div class="group-title">READING APPEARANCE</div>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.palette}</svg></span><span class="row-copy"><strong>Page theme</strong><small>Choose the paper and text colours.</small></span><select aria-label="Reader page theme" value={readerPrefs.theme} on:change={changeReaderTheme}><option value="auto">System</option><option value="light">Light</option><option value="sepia">Sepia</option><option value="dark">Dark</option></select></div>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.type}</svg></span><span class="row-copy"><strong>Font family</strong><small>Choose the typeface used in the reader.</small></span><select aria-label="Reader font family" value={readerPrefs.fontName} on:change={changeReaderFont}>{#each readerFonts as fontName}<option value={fontName}>{fontName}</option>{/each}</select></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Page theme</strong><small>Choose the paper and text colours.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader page theme">{#each [{value:'auto',label:'System'},{value:'light',label:'Light'},{value:'sepia',label:'Sepia'},{value:'dark',label:'Dark'}] as choice,i}<button type="button" class:active={readerPrefs.theme===choice.value} aria-pressed={readerPrefs.theme===choice.value} on:click={()=>updateReaderPreference('theme',choice.value as ReaderPreferences['theme'])}>{choice.label}</button>{/each}</div></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Font family</strong><small>Choose the typeface used in the reader.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader font family">{#each readerFonts as fontName}<button type="button" class:active={readerPrefs.fontName===fontName} aria-pressed={readerPrefs.fontName===fontName} on:click={()=>updateReaderPreference('fontName',fontName)}>{fontName}</button>{/each}</div></div>
   <label class="range-setting"><span><strong>Font size</strong><output>{readerPrefs.font}px</output></span><input type="range" min="14" max="40" step="1" value={readerPrefs.font} on:input={e=>updateReaderPreference('font',Number(e.currentTarget.value))}/></label>
   <label class="range-setting"><span><strong>Line spacing</strong><output>{readerPrefs.line.toFixed(1)}×</output></span><input type="range" min=".7" max="3.2" step=".1" value={readerPrefs.line} on:input={e=>updateReaderPreference('line',Number(e.currentTarget.value))}/></label>
   <label class="range-setting"><span><strong>Page margins</strong><output>{readerPrefs.margin}px</output></span><input type="range" min="6" max="64" step="1" value={readerPrefs.margin} on:input={e=>updateReaderPreference('margin',Number(e.currentTarget.value))}/></label>
-  <div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.align}</svg></span><span class="row-copy"><strong>Text alignment</strong><small>Choose how paragraphs line up.</small></span><select aria-label="Text alignment" value={readerPrefs.align} on:change={changeReaderAlignment}><option value="">Default</option><option value="left">Left</option><option value="justify">Justified</option></select></div>
+  <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Text alignment</strong><small>Choose how paragraphs line up.</small></div><div class="reader-pill-grid reader-alignment-pills" role="group" aria-label="Text alignment"><button type="button" class:active={readerPrefs.align===''} aria-pressed={readerPrefs.align===''} on:click={()=>updateReaderPreference('align','')}>Default</button><button type="button" class:active={readerPrefs.align==='left'} aria-pressed={readerPrefs.align==='left'} on:click={()=>updateReaderPreference('align','left')}>Left</button><button type="button" class:active={readerPrefs.align==='justify'} aria-pressed={readerPrefs.align==='justify'} on:click={()=>updateReaderPreference('align','justify')}>Justified</button></div></div>
  </div>
  <div class="group extra"><div class="group-title">LIGHTING &amp; PAGE TURN</div>
   <label class="range-setting"><span><strong>Brightness</strong><output>{readerPrefs.bright}%</output></span><input type="range" min="30" max="100" step="1" value={readerPrefs.bright} on:input={e=>updateReaderPreference('bright',Number(e.currentTarget.value))}/></label>
@@ -339,6 +339,23 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
   :global(html:not([data-theme])[data-9cr-color-style="monochrome"]){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
  }
  :global(html[data-9cr-outlines="true"] button),:global(html[data-9cr-outlines="true"] a),:global(html[data-9cr-outlines="true"] article),:global(html[data-9cr-outlines="true"] [role="button"]){border:1px solid #8ca1a6}
+
+
+ /* Reader controls use the same connected, morphing pill language as Appearance. */
+ .reader-choice-block{display:flex;flex-direction:column;gap:11px;padding:16px 16px 18px;border-bottom:1px solid var(--line)}
+ .reader-choice-copy strong,.reader-choice-copy small{display:block}
+ .reader-choice-copy strong{font-size:14px;font-weight:600;color:var(--text-primary)}
+ .reader-choice-copy small{margin-top:4px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
+ .reader-pill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:100%;align-items:stretch}
+ .reader-pill-grid button{appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:8px 5px;border:1.5px solid color-mix(in srgb,var(--text-primary) 9%,transparent);border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:500 12.5px/1.15 Inter,system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background-color 180ms,border-color 180ms,color 180ms,transform 140ms}
+ .reader-pill-grid button:first-child{border-radius:9999px 4px 4px 9999px}
+ .reader-pill-grid button:last-child{border-radius:4px 9999px 9999px 4px}
+ .reader-pill-grid button.active{border-color:var(--accent);border-radius:9999px;background:color-mix(in srgb,var(--accent) 22%,var(--bg-color));color:var(--text-primary);font-weight:650}
+ .reader-pill-grid button:active{transform:scale(.975)}
+ .reader-pill-grid button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;z-index:1}
+ .reader-alignment-pills{grid-template-columns:repeat(3,minmax(0,1fr))}
+ @media(max-width:380px){.reader-choice-block{padding-inline:12px}.reader-pill-grid button{min-height:46px;padding-inline:3px;font-size:11.5px}}
+ @media(prefers-reduced-motion:reduce){.reader-pill-grid button{transition:none}}
 
 </style>
 
