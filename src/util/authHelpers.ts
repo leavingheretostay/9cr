@@ -30,10 +30,10 @@ export function hasSignIntent() {
 	return window.localStorage.getItem(SIGN_INTENT_KEY) === '1';
 }
 
-export function buildAuthRedirectUrl() {
+export function buildAuthRedirectUrl(forSignature = false) {
 	if (typeof window === 'undefined') return null;
 	const redirectUrl = new URL(resolveAuthRedirectOrigin());
-	redirectUrl.searchParams.set('sign', '1');
+	if (forSignature) redirectUrl.searchParams.set('sign', '1');
 	return redirectUrl.toString();
 }
 
