@@ -17,12 +17,12 @@
     <article class="drop-card drop-code">
       <div class="code-art" aria-label="Illustrative code snippet">
         <div class="code-topline"><span></span><span></span><span></span><small>little-interaction.js</small></div>
-        <pre><code><span class="code-purple">const</span> <span class="code-blue">makeItMove</span> = () =&gt; {
-  <span class="code-purple">return</span> {
+        <pre><code><span class="code-purple">const</span> <span class="code-blue">makeItMove</span> = () =&gt; &#123;
+  <span class="code-purple">return</span> &#123;
     <span class="code-green">feel</span>: <span class="code-yellow">'alive'</span>,
     <span class="code-green">motion</span>: <span class="code-yellow">'gentle'</span>
-  };
-};</code></pre><span class="code-watermark">&lt;/&gt;</span>
+  &#125;;
+&#125;;</code></pre><span class="code-watermark">&lt;/&gt;</span>
       </div>
       <div class="drop-card-meta"><span class="drop-type"><span class="type-dot code-dot"></span>Code drop</span><span class="drop-index">02</span></div>
       <h3>Things that work</h3><p>Small snippets, experiments and useful ideas.</p>
