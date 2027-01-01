@@ -216,7 +216,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 @media(max-width:420px){.group select{max-width:42%;min-width:96px}.range-setting{padding:15px 14px}}
 
 /* Settings hierarchy refinement */
-.home-section-heading{display:flex;align-items:center;gap:10px;padding:2px 4px 8px;color:var(--text-primary);font-size:14px;font-weight:650;letter-spacing:-.01em}.home-section-heading svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.account-heading{margin:16px auto 0;width:calc(100% - 40px);max-width:680px}.home-group .home-section-heading{padding:0 4px 8px}.page-intro{margin:0 0 22px;max-width:52ch;font-size:14px;line-height:1.65;color:var(--text-secondary)}
+.home-section-heading{display:flex;align-items:center;gap:10px;padding:2px 4px 8px;color:var(--text-primary);font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:18px;min-height:18px}.home-section-heading svg{display:block;flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.home-section-heading span{display:block;line-height:18px}.account-heading{margin:16px auto 0;width:calc(100% - 40px);max-width:680px}.home-group .home-section-heading{padding:0 4px 8px}.page-intro{margin:0 0 22px;max-width:52ch;font-size:14px;line-height:1.65;color:var(--text-secondary)}
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
 </style>
 
