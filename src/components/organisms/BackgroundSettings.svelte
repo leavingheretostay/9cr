@@ -59,8 +59,8 @@
   <p class="account-footnote">Account sign-in is available independently of your local appearance and reading settings. Activity syncing will be introduced after the data and security layer is ready.</p>
  </div>
  {:else if tab==='about'}
- <h3>About</h3><p>Learn more about 9cr and its source code.</p>
- <div class="group"><div class="group-title">OPEN-SOURCE INFORMATION</div><a class="setting-row source-link" href="https://github.com/leavingheretostay/9cr" target="_blank" rel="noopener noreferrer"><span class="row-copy"><strong>9cr on GitHub</strong><small>Browse the source code, releases and project updates.</small></span><span class="value">Open ↗</span></a></div>
+ <p>Explore the project and its source code.</p>
+ <div class="group"><div class="group-title">PROJECT</div><a class="setting-row source-link" href="https://github.com/leavingheretostay/9cr" target="_blank" rel="noopener noreferrer"><span class="row-copy"><strong>9cr on GitHub</strong><small>Browse the source code, releases and project updates.</small></span><span class="value">Open ↗</span></a></div>
  {:else if tab==='appearance'}
  <h3>Appearance</h3><p>Make the space around your books feel like yours.</p>
  <div class="group"><div class="group-title">THEME</div><div class="setting-row"><span class="row-copy"><strong>Color theme</strong><small>Follow the device or choose manually</small></span><select aria-label="Color theme" value={$preferences.theme} on:change={changeTheme}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div><div class="group extra"><div class="group-title">ATMOSPHERE</div><button class="setting-row" on:click={()=>picker=true}><span class="row-icon">◌</span><span class="row-copy"><strong>Background animation</strong><small>Choose your ambient animation</small></span><span class="value">{backgrounds.find(b=>b[0]===$preferences.background)?.[1] ?? 'Matrix'}</span><span class="arrow">›</span></button></div>
@@ -69,7 +69,7 @@
  <div class="group"><div class="group-title">ANIMATION</div><label class="setting-row"><span class="row-icon">⌖</span><span class="row-copy"><strong>Parallax</strong><small>Let the grid follow your movement</small></span><input type="checkbox" checked={$preferences.parallax} role="switch" on:change={(e)=>preferences.update(p=>({...p,parallax:e.currentTarget.checked}))}/></label><label class="setting-row"><span class="row-icon">◒</span><span class="row-copy"><strong>Reduce motion</strong><small>Keep supported animations still</small></span><input type="checkbox" checked={$preferences.reducedMotion} role="switch" on:change={(e)=>preferences.update(p=>({...p,reducedMotion:e.currentTarget.checked}))}/></label><label class="speed"><span><strong>Animation speed</strong><output>{$preferences.speed.toFixed(1)}×</output></span><input type="range" min="0" max="2" step=".1" value={$preferences.speed} on:input={(e)=>preferences.update(p=>({...p,speed:Number(e.currentTarget.value)}))}/></label></div><p class="motion-note">Motion controls currently apply to the grid engine.</p>
  {/if}
  {#if planned[tab]}<h3>{categories.find(c=>c[0]===tab)?.[1]}</h3><p>Planned controls for this section. These options are not active yet.</p><div class="group">{#each planned[tab] as item}<div class="setting-row"><span class="row-copy"><strong>{item}</strong></span><span class="value">Planned</span></div>{/each}</div>{/if}
- </section>{/if}</div>{#if !picker}<footer>Available appearance and motion preferences are saved on this device.</footer>{/if}
+ </section>{/if}</div>
  </div>
 </dialog>
 <style>
@@ -137,4 +137,15 @@
 
  .nav-icon{color:var(--accent);flex:none}nav button>span:nth-child(2){flex:1}.extra{margin-top:24px}select{color:var(--text-primary);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;font:inherit}option{background:var(--bg-color);color:var(--text-primary)}
 .home-head{position:sticky;top:0;z-index:2;background:var(--bg-color);padding:12px 20px;display:flex;align-items:center;gap:8px;max-width:720px;margin:auto}.home-head .search{flex:1;margin:0;max-width:none;border:1px solid var(--line);border-radius:16px;height:46px}.clear-search{border:0;background:none;color:var(--text-secondary);font-size:22px}nav{gap:20px;padding-top:8px}.home-group{display:flex;flex-direction:column;gap:3px}.home-label{font-size:12px;font-weight:600;color:var(--accent);padding:0 4px 7px}nav .home-group button{min-height:64px;border-radius:6px}nav .home-group button:nth-child(2){border-radius:18px 18px 6px 6px}nav .home-group button:last-child{border-radius:6px 6px 18px 18px}nav .home-group button:nth-child(2):last-child{border-radius:18px}.home-group button:active{transform:scale(.99)}
+
+ /* Settings refinements: a slim scroll indicator and a floating glass search field. */
+ .layout{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text-secondary) 42%,transparent) transparent}
+ .layout::-webkit-scrollbar{width:4px;height:4px}
+ .layout::-webkit-scrollbar-track{background:transparent}
+ .layout::-webkit-scrollbar-thumb{border:1px solid transparent;border-radius:999px;background:color-mix(in srgb,var(--text-secondary) 42%,transparent);background-clip:content-box}
+ .home-head{background:transparent;padding:12px 20px 10px;isolation:isolate}
+ .home-head .search{height:48px;border:1px solid color-mix(in srgb,var(--text-primary) 17%,transparent);border-radius:999px;background:color-mix(in srgb,var(--bg-color) 48%,transparent);backdrop-filter:blur(20px) saturate(155%);-webkit-backdrop-filter:blur(20px) saturate(155%);box-shadow:0 8px 26px rgba(0,0,0,.09),inset 0 1px 0 color-mix(in srgb,#fff 22%,transparent);transition:border-color 180ms,box-shadow 180ms,background 180ms}
+ .home-head .search:focus-within{border-color:color-mix(in srgb,var(--accent) 48%,transparent);background:color-mix(in srgb,var(--bg-color) 38%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.12),0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 28%,transparent)}
+ .home-head .search input{font-size:15px}
+ @media(prefers-reduced-motion:reduce){.home-head .search{transition:none}}
 </style>
