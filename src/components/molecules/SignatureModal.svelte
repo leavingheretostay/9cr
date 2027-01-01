@@ -272,7 +272,7 @@
 			<div class="field-grid">
 				<label>
 					<div class="label-row">
-						<h6><span class="required-star" aria-hidden="true">*</span>Name</h6>
+						<h6>Name<span class="required-star" aria-hidden="true">*</span></h6>
 						<span class="char-count" aria-live="polite">{nameCount}/{NAME_MAX}</span>
 					</div>
 					<input
@@ -513,6 +513,11 @@
 		.required-star {
 			color: #ef4444;
 			margin-right: 0;
+		}
+
+		.required-star {
+			color: #ef4444;
+			margin-left: 0;
 		}
 
 		.char-count {

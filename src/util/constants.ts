@@ -1,7 +1,7 @@
 export const SIGNATURE_TABLE = 'footer_signatures';
 export const SIGNATURE_FETCH_LIMIT = 120;
 
-export const SIGNATURE_NAME_MAX = 36;
+export const SIGNATURE_NAME_MAX = 10;
 export const SIGNATURE_MESSAGE_MAX = 40;
 export const SIGNATURE_DATA_PREFIX = 'data:image/png;base64,';
 export const SIGNATURE_MIN_DATA_LENGTH = 120;
