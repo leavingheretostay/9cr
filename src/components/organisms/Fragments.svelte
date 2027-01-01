@@ -62,7 +62,7 @@
 <style lang="scss">
         .poems { margin-top: 3rem; max-width: 620px; }
         .poems h2 { margin-bottom: 1.5rem; }
-        .deck { position: relative; display: grid; min-height: 20rem; padding: 1rem 1.4rem 2rem; isolation: isolate; touch-action: pan-y; outline-offset: 4px; }
+        .deck { position: relative; display: grid; min-height: 20rem; padding: 1rem 1.4rem 2rem; isolation: isolate; perspective: 1200px; touch-action: pan-y; outline-offset: 4px; }
         .quote {
                 grid-area: 1 / 1;
                 padding: 1.8rem;
@@ -85,11 +85,11 @@
                 -webkit-backdrop-filter: blur(24px) saturate(150%);
                 backdrop-filter: blur(24px) saturate(150%);
                 box-shadow:
-                        0 14px 36px rgba(0,0,0,.12),
-                        0 3px 10px rgba(0,0,0,.06),
-                        inset 0 1px 0 rgba(255,255,255,.38),
-                        inset 0 -1px 0 rgba(255,255,255,.06);
-                transform: translate(calc(var(--x) + var(--depth)*5px), calc(var(--depth)*5px)) rotate(var(--turn));
+                        0 22px 42px rgba(0,0,0,.14),
+                        0 5px 13px rgba(0,0,0,.07),
+                        inset 0 1px 0 rgba(255,255,255,.42),
+                        inset 0 -1px 0 rgba(255,255,255,.08);
+                transform: translate3d(calc(var(--x) + var(--depth)*5px), calc(var(--depth)*5px), calc(var(--depth)*-8px)) rotate(var(--turn)) rotateX(2deg);
                 transition: transform .26s ease, opacity .26s ease, box-shadow .3s ease;
         }
         .quote::before {
@@ -101,6 +101,7 @@
                 background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0));
                 opacity: .8;
         }
+        .quote::after { content:""; position:absolute; left:1.2rem; right:1.2rem; bottom:0; height:5px; border-radius:50%; background:rgba(255,255,255,.18); filter:blur(3px); pointer-events:none; }
         .quote > * { position: relative; z-index: 1; }
         .quote p { line-height: 2rem; font-size: 1rem; white-space: pre-line; margin-bottom: .5rem; }
         .quote-author { display: block; opacity: .85; font-size: .9rem; font-style: italic; margin-bottom: .75rem; color: var(--text-secondary); }
