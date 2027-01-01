@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the intended 9CR multi-platform repository boundaries."""
+"""Guard the intended 9cr multi-platform repository boundaries."""
 from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
