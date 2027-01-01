@@ -86,9 +86,42 @@
  <p class="page-intro">The people, code and links behind 9cr.</p>
  <div class="group"><div class="group-title">PROJECT</div><a class="setting-row source-link" href="https://github.com/leavingheretostay/9cr" target="_blank" rel="noopener noreferrer"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.info}</svg></span><span class="row-copy"><strong>9cr on GitHub</strong><small>Source code, releases and project updates.</small></span><span class="value">Open ↗</span></a><a class="setting-row source-link" href="https://9cr.pages.dev" target="_blank" rel="noopener noreferrer"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.library}</svg></span><span class="row-copy"><strong>9cr website</strong><small>Visit the project website.</small></span><span class="value">Open ↗</span></a></div>
  {:else if tab==='appearance'}
- <p class="page-intro">Set the overall look of 9cr and the atmosphere around your books.</p>
- <div class="group"><div class="group-title">THEME</div><div class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.palette}</svg></span><span class="row-copy"><strong>Color theme</strong><small>Follow your device or choose manually.</small></span><select aria-label="Color theme" value={$preferences.theme} on:change={changeTheme}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
- <div class="group extra"><div class="group-title">BACKGROUND &amp; ATMOSPHERE</div><button class="setting-row" on:click={()=>picker=true}><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.sun}</svg></span><span class="row-copy"><strong>Background animation</strong><small>Choose the ambient effect behind the interface.</small></span><span class="value">{backgrounds.find(b=>b[0]===$preferences.background)?.[1] ?? 'Matrix'}</span><span class="arrow">›</span></button><label class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.motion}</svg></span><span class="row-copy"><strong>Seasonal themes</strong><small>Use event backgrounds during configured dates.</small></span><input type="checkbox" checked={$preferences.seasonal} role="switch" on:change={e=>preferences.update(p=>({...p,seasonal:e.currentTarget.checked}))}/></label></div>
+ <p class="page-intro">Shape the look of 9cr, from the overall theme to the atmosphere behind your library.</p>
+
+ <div class="appearance-section">
+  <div class="appearance-section-heading"><span><strong>Theme mode</strong><small>Choose how 9cr looks across the app.</small></span></div>
+  <div class="appearance-mode-group" role="group" aria-label="Theme mode">
+   <button class="appearance-mode" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}>
+    <span class="appearance-mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span><strong>System</strong><small>Automatic</small>{#if $preferences.theme==='system'}<span class="appearance-mode-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>{/if}
+   </button>
+   <button class="appearance-mode" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}>
+    <span class="appearance-mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span><strong>Light</strong><small>Bright</small>{#if $preferences.theme==='light'}<span class="appearance-mode-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>{/if}
+   </button>
+   <button class="appearance-mode" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}>
+    <span class="appearance-mode-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.8 8.8 0 1 0 20.5 14.2Z"/></svg></span><strong>Dark</strong><small>Low light</small>{#if $preferences.theme==='dark'}<span class="appearance-mode-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>{/if}
+   </button>
+  </div>
+  <div class="appearance-live-preview">
+   <div class="appearance-preview-copy"><span class="appearance-preview-kicker">LIVE PREVIEW</span><strong>Your reading space</strong><small>The theme updates throughout 9cr.</small></div>
+   <div class="appearance-preview-book" aria-hidden="true"><span></span><i></i><b></b></div>
+  </div>
+ </div>
+
+ <div class="appearance-section">
+  <div class="appearance-section-heading"><span><strong>Background &amp; atmosphere</strong><small>Add a little character to your 9cr experience.</small></span></div>
+  <div class="appearance-control-stack">
+   <button class="appearance-control-row" on:click={()=>picker=true}>
+    <span class="appearance-control-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.sun}</svg></span>
+    <span class="appearance-control-copy"><strong>Background animation</strong><small>Choose the ambient effect behind the interface.</small></span>
+    <span class="appearance-control-value">{backgrounds.find(b=>b[0]===$preferences.background)?.[1] ?? 'Matrix'}</span><span class="arrow">›</span>
+   </button>
+   <label class="appearance-control-row">
+    <span class="appearance-control-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.motion}</svg></span>
+    <span class="appearance-control-copy"><strong>Seasonal themes</strong><small>Use special backgrounds during configured events.</small></span>
+    <input type="checkbox" checked={$preferences.seasonal} role="switch" aria-label="Seasonal themes" on:change={e=>preferences.update(p=>({...p,seasonal:e.currentTarget.checked}))}/>
+   </label>
+  </div>
+ </div>
  {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
  <div class="group"><div class="group-title">READING APPEARANCE</div>
@@ -218,5 +251,49 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 /* Settings hierarchy refinement */
 .home-section-heading{display:flex;align-items:center;gap:10px;padding:2px 4px 8px;color:var(--text-primary);font-size:14px;font-weight:650;letter-spacing:-.01em;line-height:18px;min-height:18px}.home-section-heading svg{display:block;flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.home-section-heading span{display:block;line-height:18px}.account-heading{margin:16px auto 0;width:calc(100% - 40px);max-width:680px}.home-group .home-section-heading{padding:0 4px 8px}.page-intro{margin:0 0 22px;max-width:52ch;font-size:14px;line-height:1.65;color:var(--text-secondary)}
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
+
+/* Appearance subsection — adapted from the repository's Appearance Reference. */
+.appearance-section{margin:0 0 28px}
+.appearance-section-heading{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px}
+.appearance-section-heading strong,.appearance-section-heading small{display:block}
+.appearance-section-heading strong{font-size:15px;font-weight:650;letter-spacing:-.015em}
+.appearance-section-heading small{margin-top:4px;color:var(--text-secondary);font-size:12px;line-height:1.45}
+.appearance-mode-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:4px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--text-secondary) 7%,var(--bg-color))}
+.appearance-mode{position:relative;display:flex;min-width:0;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 6px;border:1px solid transparent;border-radius:17px;background:transparent;color:var(--text-primary);transition:background 160ms,border-color 160ms,transform 130ms}
+.appearance-mode:active{transform:scale(.975)}
+.appearance-mode.active{border-color:color-mix(in srgb,var(--accent) 42%,var(--line));background:color-mix(in srgb,var(--accent) 11%,var(--bg-color))}
+.appearance-mode-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:2px;border-radius:12px;background:color-mix(in srgb,var(--accent) 11%,var(--bg-color));color:var(--accent)}
+.appearance-mode-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.appearance-mode strong{font-size:13px;font-weight:650}
+.appearance-mode small{font-size:10px;color:var(--text-secondary)}
+.appearance-mode-check{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--accent);color:var(--bg-color)}
+.appearance-mode-check svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.appearance-live-preview{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:104px;margin-top:12px;padding:17px 19px;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--bg-color) 86%,var(--accent))}
+.appearance-preview-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.appearance-preview-kicker{font-size:9px;font-weight:700;letter-spacing:.13em;color:var(--accent)}
+.appearance-preview-copy strong{font-size:15px;letter-spacing:-.02em}
+.appearance-preview-copy small{font-size:11px;color:var(--text-secondary)}
+.appearance-preview-book{position:relative;flex:none;width:48px;height:65px;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 38%,transparent);border-radius:7px 11px 11px 7px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 42%,var(--bg-color)),color-mix(in srgb,var(--accent) 15%,var(--bg-color)));box-shadow:5px 5px 0 color-mix(in srgb,var(--accent) 12%,transparent),0 8px 18px rgba(0,0,0,.10)}
+.appearance-preview-book:before{content:"";position:absolute;inset:0 auto 0 5px;width:1px;background:color-mix(in srgb,var(--text-primary) 18%,transparent)}
+.appearance-preview-book span,.appearance-preview-book i,.appearance-preview-book b{position:absolute;left:12px;right:8px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--text-primary) 55%,transparent)}
+.appearance-preview-book span{top:23px}.appearance-preview-book i{top:29px;right:14px}.appearance-preview-book b{top:35px;right:18px}
+.appearance-control-stack{display:flex;flex-direction:column;gap:3px}
+.appearance-control-row{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:13px 15px;border:1px solid var(--line);border-radius:7px;background:color-mix(in srgb,var(--panel) 94%,var(--accent));color:var(--text-primary);text-align:left;transition:background 160ms,transform 130ms,border-radius 160ms}
+.appearance-control-row:first-child{border-radius:20px 20px 7px 7px}
+.appearance-control-row:last-child{border-radius:7px 7px 20px 20px}
+.appearance-control-row:active{transform:scale(.99);border-radius:14px}
+.appearance-control-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--accent) 8%,var(--bg-color));color:var(--accent)}
+.appearance-control-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.appearance-control-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.appearance-control-copy strong{font-size:13.5px;font-weight:650}
+.appearance-control-copy small{font-size:11px;line-height:1.4;color:var(--text-secondary)}
+.appearance-control-value{max-width:82px;overflow:hidden;color:var(--text-secondary);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.appearance-control-row input[type=checkbox]{appearance:none;position:relative;flex:none;width:46px;height:28px;border:1.5px solid var(--line);border-radius:30px;background:color-mix(in srgb,var(--panel) 75%,var(--text-secondary));cursor:pointer;transition:background 180ms,border-color 180ms}
+.appearance-control-row input[type=checkbox]:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--text-secondary);transition:transform 180ms cubic-bezier(.2,0,0,1),background 180ms}
+.appearance-control-row input[type=checkbox]:checked{border-color:var(--accent);background:var(--accent)}
+.appearance-control-row input[type=checkbox]:checked:after{transform:translateX(18px);background:var(--bg-color)}
+@media(max-width:420px){.appearance-section{margin-bottom:25px}.appearance-mode{min-height:104px}.appearance-control-row{gap:9px;padding:12px}.appearance-control-value{max-width:64px}}
+@media(prefers-reduced-motion:reduce){.appearance-mode,.appearance-control-row,.appearance-control-row input[type=checkbox],.appearance-control-row input[type=checkbox]:after{transition:none}}
+
 </style>
 
