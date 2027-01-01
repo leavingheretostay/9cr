@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://9cr.pages.dev/schemas/reading-progress.schema.json",
-  "title": "9CR Reading Progress",
+  "title": "9cr Reading Progress",
   "description": "Portable reading progress. Locator coordinates remain reader-engine-specific.",
   "type": "object",
   "additionalProperties": false,
