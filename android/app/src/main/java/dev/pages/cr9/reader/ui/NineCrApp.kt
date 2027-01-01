@@ -116,7 +116,7 @@ private fun HomeScreen(onOpenLibrary: () -> Unit) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("9CR", color = NineCrColors.TextPrimary, fontSize = 25.sp,
+                Text("9cr", color = NineCrColors.TextPrimary, fontSize = 25.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
                 Text("A little space to slow down.", color = NineCrColors.TextSecondary,
                     style = MaterialTheme.typography.bodySmall)
