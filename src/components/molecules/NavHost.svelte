@@ -1,5 +1,7 @@
 <script lang="ts">
     import Nav from '../atoms/Nav.svelte';
+    import { goto } from '$app/navigation';
+    import { page } from '$app/stores';
     import { createEventDispatcher, onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
     import { activeEffect } from '../../lib/background/preferences';
@@ -7,6 +9,7 @@
     let y = 0;
     let bar: HTMLDivElement;
     let activeSection = 'home';
+    $: isLibrary = $page.url.pathname === '/library';
 
     const dispatch = createEventDispatcher();
 
@@ -31,7 +34,6 @@
             { id: 'home', el: document.getElementById('home') },
             { id: 'music', el: document.getElementById('music') },
             { id: 'fragments', el: document.getElementById('fragments') },
-            { id: 'books', el: document.getElementById('books') },
             { id: 'museum', el: document.getElementById('aw') },
             { id: 'code', el: document.getElementById('code') }
         ];
@@ -82,10 +84,11 @@
                 </svg>
             </Nav>
 
-            <Nav href="#books" section="Books" isSelected={activeSection === 'books'}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="var(--accent)" viewBox="0 0 24 24">
-                    <path fill="none" d="M0 0h24v24H0z"/>
-                    <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zM10 9h8v2h-8V9zm0 3h4v2h-4v-2zm0-6h8v2h-8V6z"/>
+            <Nav section="Library" isSelected={isLibrary} action={() => goto('/library')}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="var(--accent)" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/>
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" fill="none" stroke="var(--bg-color)" stroke-width="1.2"/>
+                    <path d="M8 7h8M8 10h8M8 13h5" fill="none" stroke="var(--bg-color)" stroke-width="1.2" stroke-linecap="round"/>
                 </svg>
             </Nav>
 
