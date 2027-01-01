@@ -7,6 +7,20 @@
                 <meta name="viewport" content="width=device-width" />
                 <meta name="description" content="Just a boy on the yellow brick road, searching for the viz!" />
                 <meta name="theme-color" content="#ffffff" />
+                <script>
+                  (function () {
+                    try {
+                      var saved = JSON.parse(localStorage.getItem('9cr.background.v2') || '{}');
+                      var theme = saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : 'system';
+                      var dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                      var color = dark ? '#1f1e1d' : '#ffffff';
+                      var root = document.documentElement;
+                      if (theme !== 'system') root.setAttribute('data-theme', theme);
+                      root.style.colorScheme = dark ? 'dark' : 'light';
+                      document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
+                    } catch (_) {}
+                  })();
+                </script>
 
                 <!-- Open Graph / Social sharing -->
                 <meta property="og:title" content="9cr" />
