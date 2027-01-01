@@ -1,8 +1,13 @@
 :root {
+    color-scheme: light;
     --text-primary: #1a1a1a;
     --text-secondary: #555555;
     --accent: #4c6ef5;
     --accent-opacity: #4c6ef52a;
+    --primary: #315bd8;
+    --secondary: #7954c7;
+    --tertiary: #1785a8;
+    --matrix-ink: #15803d;
     --bg-color: #ffffff;
     --elevation-one: #efefef;
     --elevation-two: #efefefd9;
@@ -12,4 +17,10 @@
     --elevation-six: #0a0a0a15;
     --art-modal-light-font-primary: #e8e6e3;
     --art-modal-light-font-secondary: #a0a0a0;
+}
+
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+        color-scheme: light;
+    }
 }
