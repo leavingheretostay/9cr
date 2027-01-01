@@ -1,0 +1,16 @@
+{
+  "name": "9CR",
+  "appearance": "dark-first",
+  "colors": {
+    "background": "#0C1013",
+    "surface": "#151B20",
+    "surfaceRaised": "#1B242A",
+    "accent": "#A6D9CF",
+    "accentDeep": "#6CAFA5",
+    "textPrimary": "#EAF1EF",
+    "textSecondary": "#9BAAA8",
+    "outline": "#29363B"
+  },
+  "spacing": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32 },
+  "shape": { "cardRadius": 20, "heroRadius": 28, "pillRadius": 999 }
+}

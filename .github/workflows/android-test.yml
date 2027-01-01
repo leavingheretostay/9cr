@@ -1,84 +1,39 @@
-name: Android test APK
+name: Native Android test APK
 on:
   push:
     branches: [main]
   pull_request:
     paths:
       - '.github/workflows/android-test.yml'
-      - 'capacitor.config.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'src/**'
-      - 'static/**'
-      - 'mobile/**'
-      - 'vite.mobile.config.ts'
+      - 'android/**'
+      - 'shared/**'
+      - 'scripts/**'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm ci
-      - name: Install Capacitor for test build
-        run: npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
-      - name: Generate SvelteKit TypeScript configuration
-        run: npx svelte-kit sync
-      - name: Build bundled fallback
-        run: npx vite build --config vite.mobile.config.ts
-      - name: Generate Android project
-        run: npx cap add android
-      - name: Set unique Android test version
-        shell: bash
-        run: |
-          set -euo pipefail
-          export TEST_VERSION_CODE="$((GITHUB_RUN_NUMBER + 1))"
-          export TEST_VERSION_NAME="0.1.0-test.${GITHUB_RUN_NUMBER}"
-          python - <<'PY'
-          import os, pathlib, re
-          p = pathlib.Path("android/app/build.gradle")
-          s = p.read_text()
-          s, c = re.subn(r'versionCode\s+\d+', 'versionCode ' + os.environ['TEST_VERSION_CODE'], s)
-          s, n = re.subn(r'versionName\s+"[^"]+"', 'versionName "' + os.environ['TEST_VERSION_NAME'] + '"', s)
-          assert c == n == 1, "Could not safely update Android version"
-          p.write_text(s)
-          PY
-      - name: Build installable debug APK
-        working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-      - name: Prepare APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk "9cr-v0.1.0-test.${GITHUB_RUN_NUMBER}.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: 9cr-v0.1.0-test.${{ github.run_number }}
-          path: 9cr-v0.1.0-test.${{ github.run_number }}.apk
-          if-no-files-found: error
-      - name: Publish GitHub testing pre-release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
+          gradle-version: '8.9'
+          add-job-summary: always
+          add-job-summary-as-pr-comment: on-failure
+      - name: Check repository boundaries and web catalogue
         run: |
-          set -euo pipefail
-          tag="v0.1.0-test.${GITHUB_RUN_NUMBER}"
-          apk="9cr-${tag}.apk"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists."
-            exit 0
-          fi
-          cat > release-notes.md <<EOF
-          Automated Android testing pre-release for commit ${GITHUB_SHA}.
-          Debug-signed APK for testing only. The app loads the live 9cr website and requires internet; this release does not provide offline support or a Play Store-ready signed build.
-          EOF
-          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "9cr ${tag} – Android test" --notes-file release-notes.md --generate-notes --prerelease
+          python scripts/check_architecture.py
+          python scripts/validate_catalog.py
+      - name: Run native Android unit tests and build APK
+        run: gradle -p android testDebugUnitTest assembleDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 9cr-native-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
