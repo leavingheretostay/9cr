@@ -21,7 +21,7 @@ This audit is based on the public `MorpheApp/morphe-manager` repository at commi
 | Settings state/view model | [SettingsViewModel.kt](https://github.com/MorpheApp/morphe-manager/blob/f0426d58b56198504f46bda59714235fb1237d7d/app/src/main/java/app/morphe/manager/ui/viewmodel/SettingsViewModel.kt) | 542 | `e75a9725c9319ff27d92e30a863a6894dc4d19f5` |
 | Theme state/view model | [ThemeSettingsViewModel.kt](https://github.com/MorpheApp/morphe-manager/blob/f0426d58b56198504f46bda59714235fb1237d7d/app/src/main/java/app/morphe/manager/ui/viewmodel/ThemeSettingsViewModel.kt) | 171 | `807a8f3ea697a3b4caf503dff91c87c6717374ef` |
 
-**Total inspected Kotlin source:** 4,866 lines across 14 files. Counts are line counts from the retrieved file contents; they are not estimates.
+**Total inspected Kotlin source:** 4,847 lines across 14 files. Counts are line counts from the retrieved file contents; they are not estimates.
 
 ## Behaviour and architecture map
 
@@ -46,57 +46,175 @@ This audit is based on the public `MorpheApp/morphe-manager` repository at commi
 
 ## Verified resource-key dictionary
 
-The keys below were found in the inspected Kotlin files. English display values are from `app/src/main/res/values/strings.xml` at the audited commit. Some keys are resolved by plural resources rather than `R.string`.
+The following is the complete set of app `R.string` and `R.plurals` identifiers referenced directly by the 13 audited files that contain resource references. `SettingsNavigation.kt`, `SettingsSubpageScreen.kt`, `SettingsSearch.kt`, `ColorPickerCanvas.kt`, `SettingsViewModel.kt` and `ThemeSettingsViewModel.kt` contain no direct string/plural resource references. The Android platform resource `android.R.string.cancel` is not an app-owned key and is excluded.
 
-### Settings and appearance
-| Resource key | English value |
-|---|---|
-| `settings_search` | Search settings |
-| `settings` | Settings |
-| `search_no_results` | No results found |
-| `settings_section_general` | General |
-| `settings_appearance_theme` | Theme |
-| `settings_appearance_accent_color` | Accent color |
-| `settings_appearance_color_accents` | App and source colors |
-| `settings_appearance_app_card_colors` | Card colors |
-| `settings_appearance_effects` | Effects |
-| `settings_appearance_screens` | Screens |
-| `settings_appearance_app_language` | Present in resources; value not expanded in this audit |
-| `settings_appearance_translation_language` | Present in resources; value not expanded in this audit |
-| `settings_appearance_pure_black` | Present in resources; value not expanded in this audit |
-| `settings_appearance_outlines` | Present in resources; value not expanded in this audit |
-| `settings_appearance_blur` | Present in resources; value not expanded in this audit |
+**Unique app resource identifiers found: 142.** Plural resources are identified separately and their quantity forms live in `plurals.xml`, not `strings.xml`.
 
-### Color picker
-| Resource key | English value |
-|---|---|
-| `save` | Save |
-| `color_picker_shade` | Saturation and brightness |
-| `color_picker_hue` | Hue |
-| `custom_color` | Custom color |
-| `state_selected` | Present in resources; value not expanded in this audit |
-| `state_not_selected` | Present in resources; value not expanded in this audit |
+### `SettingsPage.kt`
+- `string / enable`
+- `string / search_no_results`
+- `string / settings`
+- `string / settings_advanced_expert_mode`
+- `string / settings_advanced_expert_mode_description`
+- `string / settings_advanced_expert_mode_dialog_message`
+- `string / settings_advanced_expert_mode_dialog_title`
+- `string / settings_advanced_patch_options_expert_mode_notice`
+- `string / settings_search`
+- `string / settings_section_general`
+- `string / settings_section_patching`
+- `string / settings_section_updates`
 
-### Sources
-| Resource key | English value |
-|---|---|
-| `sources_search` | Search sources and patches |
-| `sources_management_source_blocked_badge` | Blocked |
-| `sources_dialog_add_source` | Add patch source |
-| `sources_dialog_remote_url` | Source URL |
-| `sources_dialog_local_files` | Select patch source files |
-| `sources_management_open_in_browser` | Open in browser |
-| `sources_management_report_issue` | Report an issue |
-| `sources_management_prerelease_toggle` | Pre-release patches |
-| `sources_management_experimental_versions_toggle` | Experimental app versions |
-| `sources_apps` | Apps |
-| `patches` | Patches |
-| `version` | Version |
-| `share` | Share |
-| `sources_management_subtitle` | Plural resource |
-| `source_count` | Plural resource |
-| `sources_apps_count_with_new` | Plural resource |
-| `patch_count` | Plural resource |
+### `SettingsSubpage.kt`
+- `string / appearance`
+- `string / onboarding_system_installer_desc`
+- `string / settings_advanced_patch_options`
+- `string / settings_installation`
+- `string / settings_section_about_summary`
+- `string / settings_section_appearance_summary`
+- `string / settings_section_help_info`
+- `string / settings_section_patch_options_summary`
+- `string / settings_section_patcher`
+- `string / settings_section_patcher_summary`
+- `string / settings_system_apk_download_helper`
+- `string / settings_system_apk_download_helper_dialog_description`
+- `string / settings_system_import_manager_settings_description`
+- `string / settings_system_morphe_settings`
+- `string / settings_system_notifications`
+- `string / settings_system_notifications_description`
+- `string / settings_system_storage_management_description`
+- `string / settings_system_storage_management_title`
+
+### `AppearanceSettings.kt`
+- `string / settings_appearance_accent_color`
+- `string / settings_appearance_app_card_colors`
+- `string / settings_appearance_app_language`
+- `string / settings_appearance_app_language_current`
+- `string / settings_appearance_blur`
+- `string / settings_appearance_blur_description`
+- `string / settings_appearance_color_accents`
+- `string / settings_appearance_color_accents_description`
+- `string / settings_appearance_display`
+- `string / settings_appearance_effects`
+- `string / settings_appearance_games_button`
+- `string / settings_appearance_games_button_description`
+- `string / settings_appearance_greeting_phrases`
+- `string / settings_appearance_greeting_phrases_subtitle`
+- `string / settings_appearance_more_apps_card`
+- `string / settings_appearance_more_apps_card_description`
+- `string / settings_appearance_outlines`
+- `string / settings_appearance_outlines_description`
+- `string / settings_appearance_pure_black`
+- `string / settings_appearance_pure_black_description`
+- `string / settings_appearance_repatch_notice`
+- `string / settings_appearance_repatch_notice_description`
+- `string / settings_appearance_screens`
+- `string / settings_appearance_theme`
+- `string / settings_appearance_translation_language`
+
+### `ColorPickerDialog.kt`
+- `string / color_picker_hue`
+- `string / color_picker_shade`
+- `string / custom_color`
+- `string / save`
+
+### `ColorPresets.kt`
+- `string / custom_color`
+- `string / state_not_selected`
+- `string / state_selected`
+
+### `SourcesPage.kt`
+- `plurals / source_count`
+- `plurals / sources_management_subtitle`
+- `string / add`
+- `string / delete`
+- `string / enable`
+- `string / filter`
+- `string / group`
+- `string / home_category_actions_unavailable`
+- `string / home_category_uncategorized`
+- `string / search_no_results`
+- `string / sort`
+- `string / sources`
+- `string / sources_category_delete_moves_sources`
+- `string / sources_category_name_description`
+- `string / sources_dialog_delete_confirm_body`
+- `string / sources_group_categories_hint`
+- `string / sources_management_export_patches_failed`
+- `string / sources_management_export_patches_success`
+- `string / sources_prerelease_warning_message`
+- `string / sources_prerelease_warning_title`
+- `string / sources_search`
+- `string / sources_sort_manual_hint`
+
+### `SourceCard.kt`
+- `plurals / home_category_app_count`
+- `plurals / patch_count`
+- `plurals / sources_apps_count_with_new`
+- `string / accessibility_move_down`
+- `string / accessibility_move_up`
+- `string / accessibility_select_source`
+- `string / collapsed`
+- `string / copy`
+- `string / delete`
+- `string / disable`
+- `string / disabled`
+- `string / enable`
+- `string / enabled`
+- `string / expanded`
+- `string / patches`
+- `string / rename`
+- `string / share`
+- `string / sources_apps`
+- `string / sources_management_bundle_missing_badge`
+- `string / sources_management_experimental_versions_toggle`
+- `string / sources_management_experimental_versions_toggle_description`
+- `string / sources_management_export_patches`
+- `string / sources_management_held_back_badge`
+- `string / sources_management_held_back_hint`
+- `string / sources_management_metadata_unavailable`
+- `string / sources_management_metadata_unavailable_hint`
+- `string / sources_management_metadata_unavailable_hint_missing`
+- `string / sources_management_metadata_unavailable_hint_missing_editable`
+- `string / sources_management_open_in_browser`
+- `string / sources_management_outdated_manager_badge`
+- `string / sources_management_outdated_manager_hint`
+- `string / sources_management_prerelease_toggle`
+- `string / sources_management_prerelease_toggle_description`
+- `string / sources_management_release_incomplete_badge`
+- `string / sources_management_release_incomplete_hint`
+- `string / sources_management_report_issue`
+- `string / sources_management_signed_by`
+- `string / sources_management_signing_key_changed_badge`
+- `string / sources_management_signing_key_changed_hint`
+- `string / sources_management_source_blocked_badge`
+- `string / sources_management_source_disabled`
+- `string / sources_management_source_enabled`
+- `string / sources_management_source_updating`
+- `string / update`
+- `string / version`
+
+### `AddSourcePanel.kt`
+- `plurals / sources_dialog_add_count`
+- `string / add`
+- `string / clear`
+- `string / close`
+- `string / paste`
+- `string / remove`
+- `string / sources_dialog_add_source`
+- `string / sources_dialog_choose_apps`
+- `string / sources_dialog_choose_apps_description`
+- `string / sources_dialog_community`
+- `string / sources_dialog_local_files`
+- `string / sources_dialog_local_invalid_extension`
+- `string / sources_dialog_local_updates`
+- `string / sources_dialog_paste_no_links`
+- `string / sources_dialog_remote_url`
+- `string / sources_dialog_remote_url_hint`
+- `string / sources_dialog_url_invalid`
+- `string / sources_dialog_url_valid`
+- `string / sources_management_already_exists`
+- `string / sources_management_prerelease_toggle`
+- `string / sources_management_prerelease_toggle_description`
 
 ## Dependency ledger
 
