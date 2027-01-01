@@ -34,6 +34,7 @@
     let uploadError = '';
     let uploadMessage = '';
     let uploading = false;
+    let ageConfirmed = false;
     let reportingCollection = '';
 
     onMount(() => {
@@ -167,6 +168,7 @@
         uploadTitle = '';
         uploadDescription = '';
         uploadFiles = [];
+        ageConfirmed = false;
         uploadOpen = true;
     }
 
@@ -210,6 +212,10 @@
         }
         if (!uploadFiles.length) {
             uploadError = 'Choose at least one image for your collection.';
+            return;
+        }
+        if (!ageConfirmed) {
+            uploadError = 'Please confirm that you are 18 or older and have permission to share these images.';
             return;
         }
         uploading = true;
@@ -503,9 +509,10 @@
             <label class="field-label">A note <span>(optional)</span><textarea bind:value={uploadDescription} maxlength="500" rows="3" placeholder="What should people know about it?"></textarea></label>
             <label class="file-picker"><span class="file-icon">＋</span><strong>{uploadFiles.length ? uploadFiles.length + ' images selected' : 'Choose images'}</strong><small>JPEG, PNG or WebP · up to 20 images · 8 MB each</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple on:change={selectFiles} /></label>
             {#if uploadFiles.length}<p class="selected-files">{uploadFiles.map((file) => file.name).join(' · ')}</p>{/if}
-            <p class="moderation-note">Your collection stays private while automated screening runs. Images flagged for review will not be published automatically.</p>
+            <label class="age-confirmation"><input type="checkbox" bind:checked={ageConfirmed} /><span>I confirm that I am 18 or older and have permission to share these images.</span></label>
+            <p class="moderation-note">Explicit sexual content is not allowed. Your collection stays private while automated screening runs; flagged images are held for review. Automated checks cannot guarantee that every harmful image will be caught.</p>
             {#if uploadError}<p class="modal-error" role="alert">{uploadError}</p>{/if}
-            <button class="google-button" disabled={uploading || !uploadFiles.length || !uploadTitle.trim()} on:click={publishCollection}>{uploading ? 'Preparing your collection…' : 'Submit collection'}</button>
+            <button class="google-button" disabled={uploading || !uploadFiles.length || !uploadTitle.trim() || !ageConfirmed} on:click={publishCollection}>{uploading ? 'Preparing your collection…' : 'Submit collection'}</button>
             <button class="later-button" disabled={uploading} on:click={() => uploadOpen = false}>Cancel</button>
         </section>
     </div>
@@ -579,6 +586,7 @@
     .file-picker{position:relative;display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:1.4rem;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,transparent);text-align:center;cursor:pointer}
     .file-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file-icon{font-size:1.5rem;color:var(--accent)}.file-picker strong{font-size:.86rem}.file-picker small{color:var(--text-secondary);font-size:.7rem}
     .selected-files{max-height:3rem;overflow:auto;color:var(--text-secondary);font-size:.68rem;line-height:1.5}
+    .age-confirmation{display:flex;align-items:flex-start;gap:.65rem;margin:1rem 0 .7rem;color:var(--text-primary);font-size:.75rem;line-height:1.5}.age-confirmation input{margin-top:.15rem;accent-color:var(--accent)}
     .moderation-note{margin:.9rem 0;color:var(--text-secondary);font-size:.72rem;line-height:1.55}
     .modal-error{margin:.7rem 0 0!important;color:#d47b7b!important;font-size:.76rem!important}
     @keyframes orbit{to{transform:rotate(360deg)}}
