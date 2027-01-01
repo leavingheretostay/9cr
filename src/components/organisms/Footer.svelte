@@ -73,7 +73,6 @@
                                 return;
                         }
 
-                        await finalizeAuthFromUrl();
                         await refreshSession();
                         await syncUserSignatureStatus();
 
