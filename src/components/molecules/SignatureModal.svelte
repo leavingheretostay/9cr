@@ -219,13 +219,13 @@
 		role="button"
 		tabindex="0"
 		aria-label="Close signature modal"
-		in:fly={{ y: 50, easing: quintOut, duration: 750 }}
-		out:fly={{ y: 50, easing: cubicOut, duration: 300 }}
+		in:fly={{ y: 50, easing: quintOut, duration: 180 }}
+		out:fly={{ y: 50, easing: cubicOut, duration: 140 }}
 	>
 		<section
 			class="modal"
-			in:fly={{ y: 50, easing: quintOut, duration: 750 }}
-			out:fly={{ y: 50, easing: cubicOut, duration: 300 }}
+			in:fly={{ y: 50, easing: quintOut, duration: 180 }}
+			out:fly={{ y: 50, easing: cubicOut, duration: 140 }}
 		>
 			<header class="modal-head">
 				<h3>Add your signature</h3>
@@ -248,7 +248,7 @@
 					<input
 						type="text"
 						maxlength={NAME_MAX}
-                        placeholder="Name 9CR"
+                        placeholder="9cr"
 						bind:value={signatureName}
 						required
 					/>
@@ -262,7 +262,7 @@
 					<textarea
 						rows="2"
 						maxlength={MESSAGE_MAX}
-                        placeholder="You are so cool and hot, 9CR."
+                        placeholder="You're so cool and hot, nasir. ❤️"
 						bind:value={signatureMessage}
 					/>
 				</label>
