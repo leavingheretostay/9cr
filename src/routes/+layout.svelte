@@ -75,6 +75,14 @@
                                 const activeTheme=get(preferences).theme;
                                 root.style.colorScheme=activeTheme==='system'?(systemTheme.matches?'dark':'light'):activeTheme;
                                 if(themeMeta)themeMeta.content=color;
+                                // Keep the native Android status bar in sync when running inside Capacitor.
+                                const capacitor = (window as Window & { Capacitor?: { Plugins?: { StatusBar?: { setBackgroundColor?: (options:{color:string})=>Promise<void>; setStyle?: (options:{style:'DARK'|'LIGHT'})=>Promise<void> } } } }).Capacitor;
+                                const statusBar = capacitor?.Plugins?.StatusBar;
+                                if(statusBar){
+                                        const normalized = color.startsWith('#') ? color : '#1f1e1d';
+                                        void statusBar.setBackgroundColor?.({color:normalized});
+                                        void statusBar.setStyle?.({style:root.style.colorScheme==='dark'?'LIGHT':'DARK'});
+                                }
                         });
                 };
                 const applyTheme=(p:Preferences)=>{
