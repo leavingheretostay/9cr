@@ -248,7 +248,7 @@
 					<input
 						type="text"
 						maxlength={NAME_MAX}
-                        placeholder="Name 9CR"
+                        placeholder="Name 9cr"
 						bind:value={signatureName}
 						required
 					/>
@@ -262,7 +262,7 @@
 					<textarea
 						rows="2"
 						maxlength={MESSAGE_MAX}
-                        placeholder="You are so cool and hot, 9CR."
+                        placeholder="You are so cool and hot, 9cr."
 						bind:value={signatureMessage}
 					/>
 				</label>
