@@ -147,7 +147,7 @@
         <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
         <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
-        <Bookshelf />
+        <Bookshelf view="home" />
         <Art />
         <Repos />
         <Footer />
