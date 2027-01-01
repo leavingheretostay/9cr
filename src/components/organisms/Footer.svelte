@@ -350,7 +350,7 @@
 <button type="button" class="signature-auth-close" on:click={closeModal} aria-label="Close">×</button>
 <span class="signature-auth-mark" aria-hidden="true">✦</span>
 <h3 id="signature-auth-title">One little thing first</h3>
-<p>Sign in to your 9CR account to leave your signature on this little corner of the internet.</p>
+<p>Sign in to your 9cr account to leave your signature on this little corner of the internet.</p>
 <button type="button" class="signature-auth-continue" on:click={continueToSignIn}>Continue with Google ↗</button>
 <button type="button" class="signature-auth-later" on:click={closeModal}>Maybe later</button>
 </section></div>
