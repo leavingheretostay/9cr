@@ -64,7 +64,22 @@
                 if(!ended)refreshRandom(now,true);
                 const calendarTimer=setInterval(()=>{const now=new Date();if(!checkSeason(now))refreshRandom(now);},60000);
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
-                const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
+                const syncBrowserTheme=()=>{
+                        requestAnimationFrame(()=>{
+                                const color=getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim();
+                                if(!color)return;
+                                document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta=>{meta.content=color;});
+                        });
+                };
+                const applyTheme=(p:ReturnType<typeof get<typeof preferences>>)=>{
+                        if(p.theme==='system')document.documentElement.removeAttribute('data-theme');
+                        else document.documentElement.dataset.theme=p.theme;
+                        syncBrowserTheme();
+                };
+                const stopPrefs=preferences.subscribe(applyTheme);
+                const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+                const handleSystemThemeChange=()=>{if(get(preferences).theme==='system')syncBrowserTheme();};
+                systemTheme.addEventListener('change',handleSystemThemeChange);
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
                 };
@@ -106,7 +121,7 @@
                 window.addEventListener('scroll', handleScroll, { passive: true });
 
                 return () => {
-                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopSeasonal?.();stopPrefs();window.removeEventListener('9cr:settings-surface',surface);
+                        mounted=false;clearInterval(calendarTimer);stopEngine?.();stopSeasonal?.();stopPrefs();systemTheme.removeEventListener('change',handleSystemThemeChange);window.removeEventListener('9cr:settings-surface',surface);
                         window.removeEventListener('resize', handleResize);
                         window.removeEventListener('scroll', handleScroll);
                         if (resizeTimer) clearTimeout(resizeTimer);
