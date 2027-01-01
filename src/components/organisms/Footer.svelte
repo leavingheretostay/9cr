@@ -8,9 +8,7 @@
         import type { FooterSignature, SignaturePayload } from '../../util/types';
         import {
                 buildAuthRedirectUrl,
-                clearLocationHash,
                 consumeSignQueryFlag,
-                extractSessionTokensFromHash,
                 hasSignIntent,
                 readAuthCallbackError,
                 setSignIntent
