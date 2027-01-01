@@ -72,7 +72,8 @@
                                 const styles=getComputedStyle(root);
                                 const color=styles.getPropertyValue('--bg-color').trim() || styles.backgroundColor;
                                 if(!color)return;
-                                root.style.colorScheme=systemTheme.matches?'dark':'light';
+                                const activeTheme=get(preferences).theme;
+                                root.style.colorScheme=activeTheme==='system'?(systemTheme.matches?'dark':'light'):activeTheme;
                                 if(themeMeta)themeMeta.content=color;
                         });
                 };
