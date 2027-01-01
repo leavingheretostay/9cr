@@ -107,11 +107,13 @@
                 for (const item of myLikes ?? []) nextLiked[item.collection_id] = true;
             }
 
+            const client = supabase;
+            if (!client) throw new Error('The Museum service is not connected.');
             const nextCollections: MuseumCollection[] = await Promise.all((rows ?? []).map(async (row: any) => {
                 const imageRows = imagesByCollection[row.id] ?? [];
                 let urls: Record<string, string> = {};
                 if (imageRows.length) {
-                    const { data: signedData } = await supabase.functions.invoke('museum-image-url', {
+                    const { data: signedData } = await client.functions.invoke('museum-image-url', {
                         body: { imageIds: imageRows.map((image) => image.id) }
                     });
                     urls = signedData?.urls ?? {};
