@@ -28,6 +28,7 @@
         let currentUser: User | null = null;
         let hasSignedWithCurrentUser = false;
         let authWaiting = false;
+        let authPromptOpen = false;
 
         // Visitor counter
         let visitorCount: number | null = null;
@@ -150,8 +151,7 @@
                 }
 
                 if (!currentUser) {
-                        authWaiting = true;
-                        await signInWithGoogle();
+                        authPromptOpen = true;
                         return;
                 }
 
@@ -167,7 +167,14 @@
 
         function closeModal() {
                 modalOpen = false;
+                authPromptOpen = false;
                 errorMessage = '';
+        }
+
+        async function continueToSignIn() {
+                authPromptOpen = false;
+                authWaiting = true;
+                await signInWithGoogle();
         }
 
         async function signInWithGoogle() {
@@ -337,6 +344,17 @@
         </h6>
 </footer>
 
+{#if authPromptOpen}
+<div class="signature-auth-backdrop" role="presentation" on:click|self={closeModal}>
+<section class="signature-auth-prompt" role="dialog" aria-modal="true" aria-labelledby="signature-auth-title">
+<button type="button" class="signature-auth-close" on:click={closeModal} aria-label="Close">×</button>
+<span class="signature-auth-mark" aria-hidden="true">✦</span>
+<h3 id="signature-auth-title">One little thing first</h3>
+<p>Sign in to your 9CR account to leave your signature on this little corner of the internet.</p>
+<button type="button" class="signature-auth-continue" on:click={continueToSignIn}>Continue with Google ↗</button>
+<button type="button" class="signature-auth-later" on:click={closeModal}>Maybe later</button>
+</section></div>
+{/if}
 <SignatureModal
         open={modalOpen}
         {saving}
@@ -347,6 +365,15 @@
 />
 
 <style lang="scss">
+        .signature-auth-backdrop { position:fixed; inset:0; z-index:1001; display:grid; place-items:center; padding:1rem; background:rgba(8,10,16,.62); backdrop-filter:blur(12px); }
+        .signature-auth-prompt { position:relative; width:min(100%,390px); padding:2rem 1.5rem 1.4rem; border:1px solid var(--elevation-four); border-radius:22px; background:var(--bg-color); color:var(--text-primary); text-align:center; box-shadow:0 28px 80px rgba(0,0,0,.32); }
+        .signature-auth-prompt h3 { margin:.55rem 0; font-size:1.35rem; }
+        .signature-auth-prompt p { margin:0 0 1.35rem; color:var(--text-secondary); font-size:.9rem; line-height:1.55; }
+        .signature-auth-mark { display:inline-grid; place-items:center; width:2.6rem; height:2.6rem; border-radius:50%; background:var(--elevation-one); color:var(--accent); font-size:1.35rem; }
+        .signature-auth-close { position:absolute; top:.8rem; right:.8rem; border:0; background:transparent; color:var(--text-secondary); font-size:1.4rem; cursor:pointer; }
+        .signature-auth-continue,.signature-auth-later { width:100%; min-height:2.8rem; border-radius:11px; font:inherit; cursor:pointer; }
+        .signature-auth-continue { border:1px solid var(--accent); background:var(--accent); color:var(--bg-color); font-weight:600; }
+        .signature-auth-later { margin-top:.45rem; border:1px solid transparent; background:transparent; color:var(--text-secondary); }
         hr {
                 background-color: var(--elevation-one);
                 height: 1px;
