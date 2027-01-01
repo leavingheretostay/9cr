@@ -21,7 +21,7 @@
 	const CANVAS_WIDTH = 520;
 	const CANVAS_HEIGHT = 280;
 	const SIGNATURE_WIDTH = 5;
-	const NAME_MAX = SIGNATURE_NAME_MAX;
+	const NAME_MAX = Math.min(SIGNATURE_NAME_MAX, 10);
 	const MESSAGE_MAX = SIGNATURE_MESSAGE_MAX;
 
 	let signatureName = '';
@@ -501,6 +501,10 @@
 		}
 
 		h6 {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			direction: ltr;
 			font-size: 0.78rem;
 			font-family: var(--font-two);
 			text-transform: uppercase;
@@ -512,7 +516,9 @@
 
 		.required-star {
 			color: #ef4444;
-			margin-right: 0;
+			margin: 0;
+			padding: 0;
+			line-height: 1;
 		}
 
 		.char-count {
