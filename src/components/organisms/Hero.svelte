@@ -11,7 +11,7 @@
 
 <section id="home" class="wrapper">
         <div class="hero-copy">
-                <div class="edition"><span>01 / 9CR</span><span>PERSONAL INDEX · 2026</span></div>
+                <div class="edition"><span>01 / 9cr</span><span>PERSONAL INDEX · 2026</span></div>
                 <p class="hero-kicker"><span class="kicker-dot"></span> PHYSICS · POETRY · THE WEB</p>
                 <h1 aria-label="Nasir">
                         <span class="char">N</span><span class="char long">a</span><span class="char">s</span><span
