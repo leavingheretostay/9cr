@@ -201,13 +201,13 @@ function makeDoc(html:string){return '<html><head><meta name="viewport" content=
 {#if view==='home'}
 <div class="shelf" bind:this={shelf} on:scroll={trackShelf} role="region" aria-label="Recently read books" tabindex="0" aria-busy={shelfLoading}>
 {#if shelfLoading}{#each Array(3) as _}<div class="book shelf-skeleton" aria-hidden="true"><span class="skeleton-cover shimmer"></span><span class="skeleton-title shimmer"></span><span class="skeleton-meta shimmer"></span></div>{/each}{/if}
-{#each homeBooks as b,i}<button class="book" class:current={shelfIndex===i} on:click={e=>selectBook(b,i,e)}>{#if covers[b.id]}<img src={covers[b.id]} alt=""/>{:else}<span class="book-cover-fallback" aria-hidden="true"><small>{b.category ?? '9CR LIBRARY'}</small><strong>{b.title}</strong><span>{b.author}</span></span>{/if}<span class="book-meta"><strong title={b.title}>{b.title}</strong><small>0% complete</small></span></button>{/each}
+{#each homeBooks as b,i}<button class="book" class:current={shelfIndex===i} on:click={e=>selectBook(b,i,e)}>{#if covers[b.id]}<img src={covers[b.id]} alt=""/>{:else}<span class="book-cover-fallback" aria-hidden="true"><small>{b.category ?? '9cr LIBRARY'}</small><strong>{b.title}</strong><span>{b.author}</span></span>{/if}<span class="book-meta"><strong title={b.title}>{b.title}</strong><small>0% complete</small></span></button>{/each}
 <button class="library-more" on:click={()=>window.location.assign('/library')} aria-label="Explore the full library"><span class="more-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
 </div>
 {:else}
 <div class="library-grid" role="list" aria-label="All books" aria-busy={shelfLoading}>
 {#if shelfLoading}{#each Array(8) as _}<div class="book shelf-skeleton" aria-hidden="true"><span class="skeleton-cover shimmer"></span><span class="skeleton-title shimmer"></span><span class="skeleton-meta shimmer"></span></div>{/each}{/if}
-{#each books as b,i}<button class="book" role="listitem" on:click={e=>open(b,e)}>{#if covers[b.id]}<img src={covers[b.id]} alt=""/>{:else}<span class="book-cover-fallback" aria-hidden="true"><small>{b.category ?? '9CR LIBRARY'}</small><strong>{b.title}</strong><span>{b.author}</span></span>{/if}<span class="book-meta"><strong title={b.title}>{b.title}</strong><small>0% complete</small></span></button>{/each}
+{#each books as b,i}<button class="book" role="listitem" on:click={e=>open(b,e)}>{#if covers[b.id]}<img src={covers[b.id]} alt=""/>{:else}<span class="book-cover-fallback" aria-hidden="true"><small>{b.category ?? '9cr LIBRARY'}</small><strong>{b.title}</strong><span>{b.author}</span></span>{/if}<span class="book-meta"><strong title={b.title}>{b.title}</strong><small>0% complete</small></span></button>{/each}
 </div>
 {/if}
 {#if error&&!active}<p>{error}</p>{/if}</section>
