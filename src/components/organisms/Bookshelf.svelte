@@ -229,7 +229,7 @@ function makeDoc(html:string){return '<html><head><meta name="viewport" content=
 .library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:34px 22px;align-items:start;padding:8px 0 40px}
 .library-grid .book{width:100%;max-width:156px;flex:none;transform:none!important;opacity:1!important;z-index:1!important;justify-self:center}
 .library-grid .book img,.library-grid .book .placeholder{width:100%}
-.library-more{box-sizing:border-box;flex:0 0 132px;width:132px;height:198px;min-height:198px;align-self:flex-start;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;scroll-snap-align:center;text-align:center;cursor:pointer}
+.library-more{box-sizing:border-box;flex:0 0 42px;width:42px;height:198px;min-height:198px;align-self:flex-start;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;scroll-snap-align:center;text-align:center;cursor:pointer}
 .library-more .more-icon{box-sizing:border-box;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:var(--accent-opacity);color:var(--accent);transition:transform .2s,background .2s}
 .library-more .more-icon svg{display:block;width:20px;height:20px;overflow:visible}
 .library-more:hover .more-icon{transform:translateY(-2px);background:color-mix(in srgb,var(--accent-opacity) 75%,var(--accent))}
