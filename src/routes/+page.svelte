@@ -7,6 +7,7 @@
         import MusicPlayer from '../components/organisms/MusicPlayer.svelte';
         import Fragments from '../components/organisms/Fragments.svelte';
         import Bookshelf from '../components/organisms/Bookshelf.svelte';
+        import CommunityPreview from '../components/organisms/CommunityPreview.svelte';
         import CommentsSheet from '../components/organisms/CommentsSheet.svelte';
         import { supabase } from '../util/supabase';
 
@@ -144,10 +145,11 @@
 <NavHost on:museum={() => { showMuseum = true; museumScene = 0; }} />
 <main>
         <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
-        <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
+        <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
         <Bookshelf view="home" />
         <Art />
+        <CommunityPreview />
         <Footer />
 </main>
 
