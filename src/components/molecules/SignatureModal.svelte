@@ -286,7 +286,7 @@
 
 				<label>
 					<div class="label-row">
-						<h6 class="message-label">MESSAGE (Optional)</h6>
+						<h6>Message (Optional)</h6>
 						<span class="char-count" aria-live="polite">{messageCount}/{MESSAGE_MAX}</span>
 					</div>
 					<textarea
@@ -503,8 +503,9 @@
 		h6 {
 			font-size: 0.78rem;
 			font-family: var(--font-two);
-			text-transform: uppercase;
-			letter-spacing: 0.02em;
+			text-transform: none;
+			letter-spacing: normal;
+			word-spacing: normal;
 			margin: 0;
 			padding: 0;
 			background: transparent;
@@ -520,11 +521,7 @@
 			margin-left: 0;
 		}
 
-		.message-label {
-			text-transform: none;
-		}
-
-		.char-count {
+.char-count {
 			font-family: var(--font-two);
 			font-size: 0.68rem;
 			letter-spacing: 0.01em;
