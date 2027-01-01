@@ -64,21 +64,27 @@
                 if(!ended)refreshRandom(now,true);
                 const calendarTimer=setInterval(()=>{const now=new Date();if(!checkSeason(now))refreshRandom(now);},60000);
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
+                const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
+                const themeMeta=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
                 const syncBrowserTheme=()=>{
                         requestAnimationFrame(()=>{
-                                const color=getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim();
+                                const root=document.documentElement;
+                                const styles=getComputedStyle(root);
+                                const color=styles.getPropertyValue('--bg-color').trim() || styles.backgroundColor;
                                 if(!color)return;
-                                document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta=>{meta.content=color;});
+                                root.style.colorScheme=systemTheme.matches?'dark':'light';
+                                if(themeMeta)themeMeta.content=color;
                         });
                 };
                 const applyTheme=(p:Preferences)=>{
-                        if(p.theme==='system')document.documentElement.removeAttribute('data-theme');
-                        else document.documentElement.dataset.theme=p.theme;
+                        const root=document.documentElement;
+                        if(p.theme==='system')root.removeAttribute('data-theme');
+                        else root.dataset.theme=p.theme;
+                        root.style.colorScheme=p.theme==='system'?(systemTheme.matches?'dark':'light'):p.theme;
                         syncBrowserTheme();
                 };
                 const stopPrefs=preferences.subscribe(applyTheme);
-                const systemTheme=window.matchMedia('(prefers-color-scheme: dark)');
-                const handleSystemThemeChange=()=>{if(get(preferences).theme==='system')syncBrowserTheme();};
+                const handleSystemThemeChange=()=>{if(get(preferences).theme==='system')applyTheme(get(preferences));};
                 systemTheme.addEventListener('change',handleSystemThemeChange);
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
