@@ -1,7 +1,7 @@
 <script lang="ts">
     import Nav from '../atoms/Nav.svelte';
     import { page } from '$app/stores';
-    import { createEventDispatcher, onMount } from 'svelte';
+    import { onMount } from 'svelte';
     import { startSnow } from '../../util/snow';
     import { activeEffect } from '../../lib/background/preferences';
 
@@ -9,8 +9,7 @@
     let bar: HTMLDivElement;
     let activeSection = 'home';
     $: isLibrary = $page.url.pathname === '/library';
-
-    const dispatch = createEventDispatcher();
+    $: isMuseum = $page.url.pathname === '/museum';
 
     onMount(() => {
         updateActiveSection();
@@ -24,15 +23,10 @@
         return () => { unsubscribe(); stop?.(); window.removeEventListener('9cr:settings-surface', surface); };
     });
 
-    function openMuseum() {
-        dispatch('museum');
-    }
-
     function updateActiveSection() {
         const sections = [
             { id: 'home', el: document.getElementById('home') },
             { id: 'music', el: document.getElementById('music') },
-            { id: 'museum', el: document.getElementById('aw') },
         ];
 
         let current = 'home';
@@ -83,10 +77,9 @@
             </Nav>
 
             <Nav
-                href="#aw"
                 section="Museum"
-                isSelected={activeSection === 'museum'}
-                on:click={openMuseum}
+                isSelected={isMuseum}
+                action={() => window.location.assign('/museum')}
             >
                 <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" width="22px" fill="var(--accent)">
                     <path d="M160-80q-33 0-56.5-23.5T80-160v-480q0-33 23.5-56.5T160-720h160l160-160 160 160h160q33 0 56.5 23.5T880-640v480q0 33-23.5 56.5T800-80H160Zm80-160h480L570-440 450-280l-90-120-120 160Zm502.5-217.5Q760-475 760-500t-17.5-42.5Q725-560 700-560t-42.5 17.5Q640-525 640-500t17.5 42.5Q675-440 700-440t42.5-17.5ZM404-720h152l-76-76-76 76Z"/>
