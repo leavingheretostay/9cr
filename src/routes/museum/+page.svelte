@@ -481,7 +481,7 @@
     </section>
 </main>
 
-<Footer />
+<div class="museum-footer"><Footer /></div>
 
 {#if authPromptOpen}
     <div class="modal-backdrop" role="presentation" on:click|self={() => authPromptOpen = false}>
@@ -519,7 +519,8 @@
 {/if}
 
 <style lang="scss">
-    .museum-page{width:min(100% - 2rem,1080px);margin:0 auto;padding:7.5rem 0 4rem;color:var(--text-primary)}
+    .museum-page{position:relative;z-index:2;width:min(100% - 2rem,1080px);margin:0 auto;padding:7.5rem 0 4rem;color:var(--text-primary)}
+    .museum-footer{position:relative;z-index:2}
     .museum-heading{position:relative;max-width:760px;margin:0 auto 5rem;text-align:center;padding:2.5rem 1rem 2rem}
     .heading-orbit{position:absolute;top:-.4rem;right:13%;font-size:2.5rem;color:var(--accent);opacity:.5;animation:orbit 18s linear infinite}
     .eyebrow{margin:0 0 .8rem;color:var(--accent);font-size:.68rem;letter-spacing:.19em;text-transform:uppercase;font-weight:650}
