@@ -141,7 +141,7 @@
         function startDeleteComment(p: number, i: number) { showDeleteComment = true; deleteCommentTarget = { poem: p, index: i }; }
 </script>
 
-<NavHost on:museum={() => { showMuseum = true; museumScene = 0; }} />
+<NavHost />
 <main>
         <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
         <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
