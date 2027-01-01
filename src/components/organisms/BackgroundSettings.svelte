@@ -1,6 +1,5 @@
 <script lang="ts">
  import {preferences,initializePreferences} from '../../lib/background/preferences';
- import type {Theme} from '../../lib/background/preferences';
  import type {User} from '@supabase/supabase-js';
  import {supabase} from '../../util/supabase';
  import {buildAuthRedirectUrl,readAuthCallbackError,setSignIntent} from '../../util/authHelpers';
@@ -16,7 +15,6 @@
  async function open(){if(!dialog.open){dialog.showModal();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));await tick();dialog.querySelector<HTMLElement>('[data-close]')?.focus();}}
  function close(){if(picker){picker=false;return;}if(tab!=='home'){tab='home';return;}dialog.close();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));trigger?.focus();}
 
- function changeTheme(event:Event){const value=(event.currentTarget as HTMLSelectElement).value;if(value==='system'||value==='light'||value==='dark')preferences.update(p=>({...p,theme:value as Theme}));}
  function changeTab(value:string){tab=value;picker=false;searchOpen=false;search='';}
  async function toggleSearch(){searchOpen=!searchOpen;if(searchOpen){await tick();searchInput?.focus();}else{search='';}}
  async function signInToAccount(){if(!supabase||typeof window==='undefined'){accountError='Account sign-in is not available right now.';return;}const redirectTo=buildAuthRedirectUrl();if(!redirectTo){accountError='Account sign-in is not available right now.';return;}setSignIntent(false);accountBusy=true;accountError='';const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});if(error){accountError=error.message;accountBusy=false;}}
