@@ -521,7 +521,7 @@
 			margin-left: 0;
 		}
 
-.char-count {
+		.char-count {
 			font-family: var(--font-two);
 			font-size: 0.68rem;
 			letter-spacing: 0.01em;
