@@ -286,7 +286,7 @@
 
 				<label>
 					<div class="label-row">
-						<h6>Message</h6>
+						<h6>Message (Optional)</h6>
 						<span class="char-count" aria-live="polite">{messageCount}/{MESSAGE_MAX}</span>
 					</div>
 					<textarea
