@@ -8,9 +8,7 @@
         import type { FooterSignature, SignaturePayload } from '../../util/types';
         import {
                 buildAuthRedirectUrl,
-                clearLocationHash,
                 consumeSignQueryFlag,
-                extractSessionTokensFromHash,
                 hasSignIntent,
                 readAuthCallbackError,
                 setSignIntent
@@ -75,7 +73,6 @@
                                 return;
                         }
 
-                        await finalizeAuthFromUrl();
                         await refreshSession();
                         await syncUserSignatureStatus();
 
@@ -176,7 +173,7 @@
         async function signInWithGoogle() {
                 if (!supabase || typeof window === 'undefined') return;
 
-                const redirectTo = buildAuthRedirectUrl();
+                const redirectTo = buildAuthRedirectUrl(true);
                 if (!redirectTo) return;
                 setSignIntent(true);
 
@@ -197,35 +194,6 @@
                         }
 
                         errorMessage = error.message;
-                }
-        }
-
-        async function finalizeAuthFromUrl() {
-                if (!supabase || typeof window === 'undefined') return;
-                const url = new URL(window.location.href);
-                const code = url.searchParams.get('code');
-
-                if (code) {
-                        const { error } = await supabase.auth.exchangeCodeForSession(code);
-                        if (error) {
-                                errorMessage = error.message;
-                        }
-                        return;
-                }
-
-                const tokens = extractSessionTokensFromHash();
-                if (tokens) {
-                        const { error } = await supabase.auth.setSession({
-                                access_token: tokens.accessToken,
-                                refresh_token: tokens.refreshToken
-                        });
-
-                        if (error) {
-                                errorMessage = error.message;
-                                return;
-                        }
-
-                        clearLocationHash();
                 }
         }
 

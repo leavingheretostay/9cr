@@ -3,7 +3,7 @@
  import type {Theme} from '../../lib/background/preferences';
  import type {User} from '@supabase/supabase-js';
  import {supabase} from '../../util/supabase';
- import {readAuthCallbackError} from '../../util/authHelpers';
+ import {buildAuthRedirectUrl,readAuthCallbackError,setSignIntent} from '../../util/authHelpers';
  import {onMount,tick} from 'svelte';
  let dialog:HTMLDialogElement;let trigger:HTMLElement|null=null;let tab:string='home';let picker=false;let search='';let taps=0;let lastTap=0;let matrixUnlocked=false;
  let accountUser:User|null=null;let accountLoading=true;let accountBusy=false;let accountError='';let accountDisplayName='Reader';let accountAvatar='';
@@ -18,7 +18,7 @@
 
  function changeTheme(event:Event){const value=(event.currentTarget as HTMLSelectElement).value;if(value==='system'||value==='light'||value==='dark')preferences.update(p=>({...p,theme:value as Theme}));}
  function changeTab(value:string){tab=value;picker=false;}
- async function signInToAccount(){if(!supabase||typeof window==='undefined'){accountError='Account sign-in is not available right now.';return;}accountBusy=true;accountError='';const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/',window.location.origin).toString(),queryParams:{prompt:'select_account'}}});if(error){accountError=error.message;accountBusy=false;}}
+ async function signInToAccount(){if(!supabase||typeof window==='undefined'){accountError='Account sign-in is not available right now.';return;}const redirectTo=buildAuthRedirectUrl();if(!redirectTo){accountError='Account sign-in is not available right now.';return;}setSignIntent(false);accountBusy=true;accountError='';const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo,queryParams:{prompt:'select_account'}}});if(error){accountError=error.message;accountBusy=false;}}
  async function signOutOfAccount(){if(!supabase)return;accountBusy=true;accountError='';const {error}=await supabase.auth.signOut();if(error){accountError=error.message;}else{accountUser=null;}accountBusy=false;}
  $: accountDisplayName=String(accountUser?.user_metadata?.full_name??accountUser?.user_metadata?.name??accountUser?.email?.split('@')[0]??'Reader');
  $: accountAvatar=String(accountUser?.user_metadata?.avatar_url??accountUser?.user_metadata?.picture??'');
