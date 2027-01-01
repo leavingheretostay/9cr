@@ -42,5 +42,5 @@ jobs:
               owner,
               repo,
               issue_number: context.issue.number,
-              body: `The 9CR web/shared validation workflow failed. Please inspect the failing step and logs here: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
+              body: `The 9cr web/shared validation workflow failed. Please inspect the failing step and logs here: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`
             });
