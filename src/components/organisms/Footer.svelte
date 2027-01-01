@@ -26,6 +26,7 @@
         let errorMessage = '';
         let signatures: FooterSignature[] = [];
         let currentUser: User | null = null;
+        let authInitialized = false;
         let hasSignedWithCurrentUser = false;
         let authWaiting = false;
         let authPromptOpen = false;
@@ -40,6 +41,10 @@
                 let unsubscribeAuth: (() => void) | null = null;
 
                 const setup = async () => {
+                        // Resolve the persisted session before any slower page data requests.
+                        await refreshSession();
+                        authInitialized = true;
+                        await syncUserSignatureStatus();
                         await loadSignatures();
 
                         // Count visitor (skip owner)
@@ -73,9 +78,6 @@
                         if (!supabase) {
                                 return;
                         }
-
-                        await refreshSession();
-                        await syncUserSignatureStatus();
 
                         if (typeof window !== 'undefined') {
                                 const callbackError = readAuthCallbackError();
@@ -113,6 +115,7 @@
                         const auth = supabase.auth.onAuthStateChange((_event, sessionChange) => {
                                 const justSignedIn = Boolean(sessionChange?.user);
                                 currentUser = sessionChange?.user ?? null;
+                                authInitialized = true;
                                 if (currentUser) {
                                         authWaiting = false;
                                 }
@@ -145,7 +148,14 @@
                         return;
                 }
 
-                // Never wait for a network round-trip before showing the next step.
+                // If initial session hydration is still in progress, resolve it before
+                // deciding whether this visitor needs the sign-in prompt.
+                if (!authInitialized) {
+                        authWaiting = true;
+                        void resolveSignatureAccess();
+                        return;
+                }
+
                 if (currentUser) {
                         if (hasSignedWithCurrentUser) {
                                 errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
@@ -159,20 +169,22 @@
                         return;
                 }
 
-                // Show the prompt immediately while checking for a hydrated session.
+                // Session hydration is complete: show the prompt only for signed-out users.
                 authPromptOpen = true;
-                void resolveSignatureAccess();
         }
 
         async function resolveSignatureAccess() {
                 await refreshSession();
+                authInitialized = true;
 
-                if (!currentUser || !authPromptOpen) return;
-
-                authPromptOpen = false;
-                if (authWaiting) authWaiting = false;
+                if (!currentUser) {
+                        authWaiting = false;
+                        authPromptOpen = true;
+                        return;
+                }
 
                 await syncUserSignatureStatus();
+                authWaiting = false;
                 if (hasSignedWithCurrentUser) {
                         errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
                         return;
