@@ -3,7 +3,7 @@
  import type {Theme} from '../../lib/background/preferences';
  import type {User} from '@supabase/supabase-js';
  import {supabase} from '../../util/supabase';
- import {readAuthCallbackError} from '../../util/authHelpers';
+ import {buildAuthRedirectUrl,readAuthCallbackError,setSignIntent} from '../../util/authHelpers';
  import {onMount,tick} from 'svelte';
  let dialog:HTMLDialogElement;let trigger:HTMLElement|null=null;let tab:string='home';let picker=false;let search='';let taps=0;let lastTap=0;let matrixUnlocked=false;
  let accountUser:User|null=null;let accountLoading=true;let accountBusy=false;let accountError='';let accountDisplayName='Reader';let accountAvatar='';
