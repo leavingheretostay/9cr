@@ -34,7 +34,7 @@
  function changeReaderAlignment(event:Event){updateReaderPreference('align',(event.currentTarget as HTMLSelectElement).value as ReaderPreferences['align']);}
  const iconPaths:Record<string,string>={
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-  settings:'<path d="M10 2h4l.7 2.4 1.8.8 2.3-.9 2 3.5-1.7 1.8v2l1.7 1.8-2 3.5-2.3-.9-1.8.8L14 22h-4l-.7-2.4-1.8-.8-2.3.9-2-3.5 1.7-1.8v-2L3.2 8.6l2-3.5 2.3.9 1.8-.8Z"/><circle cx="12" cy="12" r="3.1"/>',
+  settings:'<path d="M12 2.75 14.1 2.8l.55 2.05c.65.2 1.25.55 1.78 1.02l2.02-.62 1.08 1.82-1.45 1.55c.18.66.18 1.35 0 2.02l1.45 1.55-1.08 1.82-2.02-.62c-.53.47-1.13.82-1.78 1.02l-.55 2.05h-2.2l-.55-2.05a5.8 5.8 0 0 1-1.78-1.02l-2.02.62-1.08-1.82 1.45-1.55a4.1 4.1 0 0 1 0-2.02L6.42 7.07 7.5 5.25l2.02.62c.53-.47 1.13-.82 1.78-1.02z" transform="translate(0 1) scale(1 1)"/><circle cx="12" cy="12" r="3.15"/>',
   files:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2h6.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z"/><path d="M3.5 10h17"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1A4 4 0 0 0 21 10.5C21 6.4 17 3 12 3Z"/><path d="M7.5 10h.01M10 7.5h.01M14 7.5h.01M16.5 10h.01"/>',
