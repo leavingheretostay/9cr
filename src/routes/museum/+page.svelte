@@ -51,7 +51,7 @@
             const { data } = supabase.auth.onAuthStateChange((_event, session) => {
                 currentUser = session?.user ?? null;
                 if (currentUser) authPromptOpen = false;
-                void loadFeed();
+                window.setTimeout(() => { void loadFeed(); }, 0);
             });
             unsubscribe = () => data.subscription.unsubscribe();
             await loadFeed();
