@@ -40,9 +40,9 @@
 </section>
 
 <style lang="scss">
-        .music { margin-top: 5rem; width: 100%; max-width: 700px; } .music h2 { font-size: 2rem; margin-bottom: 2rem; }
-        .music-player { border-radius: 16px; overflow: hidden; background-size: cover; background-position: center; height: 200px; position: relative; }
-        .music-overlay { background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); padding: 1.25rem 1.25rem 1rem 1.25rem; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
+        .music { margin-top: clamp(2.5rem,5vw,4rem); width: 100%; max-width: 760px; } .music h2 { font-size: clamp(1.8rem,4vw,2.7rem); margin-bottom: 1.15rem; }
+        .music-player { border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; height: 174px; position: relative; border:1px solid rgba(255,255,255,.18); box-shadow:0 18px 38px rgba(0,0,0,.16),0 4px 10px rgba(0,0,0,.08),inset 0 1px rgba(255,255,255,.22); }
+        .music-overlay { background: linear-gradient(105deg,rgba(8,12,18,.84) 0%,rgba(8,12,18,.52) 55%,rgba(8,12,18,.14) 100%); padding: 1rem 1.25rem; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 0.42rem; }
         .player-label { font-size: 0.6rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 2px; font-family: var(--font-two); }
         .player-info { display: flex; flex-direction: column; gap: 0.15rem; } 
         .song-title { font-size: 1.1rem; color: white; font-weight: 600; margin: 0; } 
