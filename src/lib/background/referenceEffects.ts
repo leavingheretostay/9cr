@@ -17,17 +17,25 @@ export function referenceEffects(mode:string):Renderer {
  const particles=Array.from({length:46},()=>({x:rand(),y:rand(),vx:(rand()-.5)*.0005,vy:(rand()-.5)*.0005,r:2+rand()*2.5}));
  const blobs=Array.from({length:7},(_,i)=>({x:.15+(i%4)*.22,y:.2+(i%3)*.28,r:52+(i%3)*26,vy:(i%2===0?-1:1)*(.00035+rand()*.0003),phase:i*1.1}));
  let cols:{x:number;y:number;speed:number}[]=[];let matrixWidth=0;
+ let cachedThemeKey='',dark=false,ink='#315bd8',ink2='#7954c7',ink3='#1785a8',matrixInk='#15803d';
  return (ctx,f)=>{
  const {width:w,height:h,time,dt,tiltX,tiltY}=f;
  const step=Math.min(4,dt/(1000/60));const root=document.documentElement;
- const dark=root.dataset.theme==='dark'||(!root.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);
- const ink=dark?'#7c9cff':'#1b65c4',ink2=dark?'#38bdf8':'#4b7bec',ink3=dark?'#c084fc':'#6c5ce7';
+ const themeKey=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'system-dark':'system-light');
+ if(themeKey!==cachedThemeKey){
+  cachedThemeKey=themeKey;dark=themeKey==='dark'||themeKey==='system-dark';
+  const styles=getComputedStyle(root);
+  ink=styles.getPropertyValue('--primary').trim()||'#315bd8';
+  ink2=styles.getPropertyValue('--secondary').trim()||'#7954c7';
+  ink3=styles.getPropertyValue('--tertiary').trim()||'#1785a8';
+  matrixInk=styles.getPropertyValue('--matrix-ink').trim()||(dark?'#22c55e':'#15803d');
+ }
  const circle=(x:number,y:number,r:number)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);};
  const move=(p:{x:number;y:number;vx:number;vy:number})=>{p.x=wrap(p.x+p.vx*step);p.y=wrap(p.y+p.vy*step);};
  ctx.save();if(mode!=='space'&&mode!=='circles'&&mode!=='rings')ctx.translate(tiltX*26,tiltY*26);
  if(mode==='circles'||mode==='rings'){
  const t=time*.75;
- const colors=dark?['#a5b4fc','#c4b5fd','#93c5fd']:['#6366f1','#8b5cf6','#3b82f6'];
+ const colors=[ink,ink2,ink3];
  if(mode==='circles'){
  for(const [x,sx,px,y,sy,py,r,c,a,depth] of circles){
  const cx=w*(x+sx*Math.sin(t*TAU/px))+tiltX*depth*17;
@@ -61,7 +69,7 @@ export function referenceEffects(mode:string):Renderer {
  const palette=[ink,ink2,ink3];for(let i=0;i<blobs.length;i++){const b=blobs[i];b.y+=b.vy*step;if(b.y<-.15)b.y=1.15;if(b.y>1.15)b.y=-.15;b.phase+=.012*step;const x=b.x*w+Math.sin(b.phase)*28,y=b.y*h,r=b.r*1.45;const grad=ctx.createRadialGradient(x,y,b.r*.1,x,y,r);grad.addColorStop(0,palette[i%3]);grad.addColorStop(1,'transparent');ctx.globalAlpha=dark?.42:.22;ctx.fillStyle=grad;circle(x,y,r);ctx.fill();}
  }else if(mode==='matrix'){
  if(matrixWidth!==w){matrixWidth=w;cols=Array.from({length:Math.ceil(w/16)+2},(_,i)=>({x:i*16,y:rand()*h,speed:2.5+rand()*5}));}
- ctx.font='600 14px monospace';ctx.fillStyle=dark?'#22c55e':'#15803d';ctx.globalAlpha=dark?.65:.35;for(const c of cols){ctx.fillText(String.fromCharCode(0x30A0+Math.floor(rand()*96)),c.x,c.y);c.y+=c.speed*step;if(c.y>h+20)c.y=-20;}
+ ctx.font='600 14px monospace';ctx.fillStyle=matrixInk;ctx.globalAlpha=dark?.65:.35;for(const c of cols){ctx.fillText(String.fromCharCode(0x30A0+Math.floor(rand()*96)),c.x,c.y);c.y+=c.speed*step;if(c.y>h+20)c.y=-20;}
  }
  ctx.restore();
  };

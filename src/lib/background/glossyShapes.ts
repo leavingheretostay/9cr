@@ -53,11 +53,14 @@ const SOLID_CONFIGS=[
  {cx:.88,cy:.80,fx1:.70,fx2:1.45,fy1:1,fy2:1.35,ampX:.090,ampY:.060,rx:.80,ry:.45,rz:.75,type:SolidType.PRISM,depth:.65,scale:49,colorIdx:1,motion:MotionType.WANDER,motionPeriod:0,spinPeriod:16000,depthPeriod:37000,phase:3.1}
 ];
 function hexToRgba(hex:string,alpha:number){const clean=hex.replace('#','');const r=parseInt(clean.slice(0,2),16),g=parseInt(clean.slice(2,4),16),b=parseInt(clean.slice(4,6),16);return `rgba(${r}, ${g}, ${b}, ${clamp(alpha,0,1)})`;}
-function getPalette(){const cs=getComputedStyle(document.documentElement);return [cs.getPropertyValue('--primary').trim()||'#A4C9FF',cs.getPropertyValue('--secondary').trim()||'#BCC7DB',cs.getPropertyValue('--tertiary').trim()||'#D9BDE3'];}
+function getPalette(){const cs=getComputedStyle(document.documentElement);return [cs.getPropertyValue('--primary').trim()||'#315bd8',cs.getPropertyValue('--secondary').trim()||'#7954c7',cs.getPropertyValue('--tertiary').trim()||'#1785a8'];}
 export function glossyShapes():Renderer{
+ let paletteKey='',cachedPalette=['#315bd8','#7954c7','#1785a8'];
  const state={speedMultiplier:1,shapeSizeScale:DEFAULT_SHAPE_SIZE_SCALE,enableParallax:true,renderMode:'both',smoothedX:SOLID_CONFIGS.map(c=>c.cx),smoothedY:SOLID_CONFIGS.map(c=>c.cy),scatterPhase:'idle',scatterElapsed:0,scatterProgress:0};
  return (ctx,{width,height,density,time,tiltX,tiltY})=>{
- const palette=getPalette(),t=time%BACKGROUND_LOOP_MS,sp=state.scatterProgress;
+ const themeKey=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'system-dark':'system-light');
+ if(themeKey!==paletteKey){paletteKey=themeKey;cachedPalette=getPalette();}
+ const palette=cachedPalette,t=time%BACKGROUND_LOOP_MS,sp=state.scatterProgress;
  const easedScatter=1-(1-sp)*(1-sp),screenCx=width*.5,screenCy=height*.5,strokeWidth=EDGE_STROKE_WIDTH_DP*density;
  const tx=state.enableParallax?tiltX*.9:0,ty=state.enableParallax?-tiltY*.9:0;
  for(let i=0;i<SOLID_CONFIGS.length;i++){
@@ -126,3 +129,4 @@ export function glossyShapes():Renderer{
  }
  };
 }
+

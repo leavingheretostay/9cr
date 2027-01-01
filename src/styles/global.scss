@@ -1,5 +1,5 @@
-@media (prefers-color-scheme: light) { @import "theme.light"; }
-@media (prefers-color-scheme: dark) { @import "theme.dark"; }
+@import "theme.light";
+@import "theme.dark";
 
 * {
     box-sizing: inherit;
