@@ -118,17 +118,17 @@
   <section class="appearance-section" aria-labelledby="appearance-theme-heading">
    <div class="appearance-section-heading" id="appearance-theme-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/></svg><span>Theme</span></div>
    <div class="appearance-theme-card">
-    <div class="appearance-group-label">Theme mode</div>
-    <div class="appearance-option-grid" role="group" aria-label="Theme mode">
-     <button type="button" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span>System</span></button>
-     <button type="button" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light</span></button>
-     <button type="button" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>Dark</span></button>
+    <h3 class="appearance-group-label">Theme mode</h3>
+    <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
+     <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
+     <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
+     <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
     </div>
-    <div class="appearance-group-label appearance-spaced">Color style</div>
-    <div class="appearance-option-grid" role="group" aria-label="Color style">
-     <button type="button" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span>Morphe</span></button>
-     <button type="button" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span>Material You</span></button>
-     <button type="button" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tight">Monochrome</span></button>
+    <h3 class="appearance-group-label appearance-spaced">Color style</h3>
+    <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
+     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">Morphe</span></button>
+     <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
+     <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
     </div>
    </div>
   </section>
@@ -286,19 +286,25 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  /* Appearance: faithful ice-blue Theme and Effects surface. */
  .appearance-page{width:100%;max-width:480px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:28px}
  .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
- .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:16px;font-weight:600;color:#43575b;line-height:20px}
+ .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
  .appearance-section-heading svg{width:20px;height:20px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- .appearance-theme-card{padding:18px 16px 20px;border:1px solid transparent;border-radius:24px;background:#e3eff1;transition:border-color .2s ease}
+ .appearance-theme-card{padding:22px 18px 24px;border:1px solid rgba(255,255,255,.06);border-radius:20px;background:#161f22;display:flex;flex-direction:column;gap:22px;transition:border-color .2s ease}.appearance-theme-card .appearance-group-label{padding-left:2px;margin:0 0 14px;color:#eef4f6;font-size:16px;font-weight:500;line-height:1.35}.appearance-theme-card .appearance-group-label.appearance-spaced{margin-top:0}
  .appearance-group-label{padding-left:2px;margin:0 0 12px;color:#172427;font-size:15px;font-weight:600;line-height:1.25}
  .appearance-group-label.appearance-spaced{margin-top:20px}
- .appearance-option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
- .appearance-option-grid button{appearance:none;display:flex;min-width:0;min-height:80px;padding:12px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text-primary);font:500 13px/1.2 Inter,system-ui,sans-serif;cursor:pointer;transition:border-radius 240ms cubic-bezier(.2,.85,.25,1),background 160ms ease,border-color 160ms ease}
- .appearance-option-grid button.active{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--text-primary);border-color:var(--accent);border-radius:20px;font-weight:600}
- .appearance-option-grid button svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- .appearance-option-grid button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- .appearance-option-grid button span.tight{font-size:12px;letter-spacing:-.2px}
- .appearance-option-grid button:active{transform:scale(.98)}
- @media(max-width:380px){.appearance-option-grid{gap:6px}.appearance-option-grid button{padding:10px 4px;font-size:12px}.appearance-option-grid button span.tight{font-size:11px}}
+ .appearance-pill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:stretch;width:100%}
+ .appearance-pill-grid button{appearance:none;display:flex;min-width:0;min-height:54px;padding:6px 8px;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;border:1.5px solid rgba(255,255,255,.06);border-radius:4px;background:#212a2d;color:#7bc7d4;font:inherit;text-align:center;cursor:pointer;transition:border-radius 260ms cubic-bezier(.2,.85,.25,1),background-color 180ms ease,border-color 180ms ease,min-height 220ms cubic-bezier(.2,.85,.25,1),padding 220ms cubic-bezier(.2,.85,.25,1)}
+ .appearance-pill-grid button[data-pos="leading"]{border-radius:9999px 4px 4px 9999px}
+ .appearance-pill-grid button[data-pos="middle"]{border-radius:4px}
+ .appearance-pill-grid button[data-pos="trailing"]{border-radius:4px 9999px 9999px 4px}
+ .appearance-pill-grid button[data-pos="single"]{border-radius:9999px}
+ .appearance-pill-grid button.active{background:#13444d;border-color:#579fa9;border-radius:9999px;color:#eef4f6}
+ .appearance-pill-grid button svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:width 200ms cubic-bezier(.2,.85,.25,1),height 200ms cubic-bezier(.2,.85,.25,1)}
+ .appearance-pill-grid button svg [fill="currentColor"]{fill:currentColor;stroke:none}
+ .appearance-pill-grid .tile-label{display:block;min-width:0;max-width:100%;font-size:12.5px;line-height:1.15;font-weight:500;color:#eef4f6;text-align:center;text-wrap:balance;overflow-wrap:break-word;hyphens:auto;word-break:normal}
+ .appearance-pill-grid button.active .tile-label{color:#eef4f6;font-weight:600}
+ .appearance-pill-grid button:active{transform:scale(.985)}
+ @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
+ @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
  .appearance-effects{display:flex;flex-direction:column;gap:3px}
  .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid transparent;border-radius:6px;background:#e3eff1;color:#172427;text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
  .appearance-effect-row:first-child{border-radius:22px 22px 6px 6px}.appearance-effect-row:last-child{border-radius:6px 6px 22px 22px}
