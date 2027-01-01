@@ -63,8 +63,12 @@
                 const savedLiked = localStorage.getItem('poem-liked'); if (savedLiked) try { liked = JSON.parse(savedLiked); } catch(e) {}
                 if (localStorage.getItem('song-liked') === 'true') songLiked = true;
                 if (supabase) {
-                        const { data: ld } = await supabase.from('poem_likes').select('*').order('poem_index'); if (ld) ld.forEach((r: any) => { if (r.poem_index < 6) likes[r.poem_index] = r.like_count; if (r.poem_index === 99) songLikes = r.like_count; });
-                        const { data: cd } = await supabase.from('poem_comments').select('*').order('created_at', { ascending: true }); if (cd) { const nc: { name: string; text: string; created_at?: string }[][] = [[], [], [], [], [], []]; cd.forEach((r: any) => { if (!nc[r.poem_index]) nc[r.poem_index] = []; nc[r.poem_index].push({ name: r.comment_name || 'Anonymous', text: r.comment_text, created_at: r.created_at }); }); comments = nc; }
+                        const [likesResult, commentsResult] = await Promise.all([
+                                supabase.from('poem_likes').select('*').order('poem_index'),
+                                supabase.from('poem_comments').select('*').order('created_at', { ascending: true })
+                        ]);
+                        if (likesResult.data) likesResult.data.forEach((r: any) => { if (r.poem_index < 6) likes[r.poem_index] = r.like_count; if (r.poem_index === 99) songLikes = r.like_count; });
+                        if (commentsResult.data) { const nc: { name: string; text: string; created_at?: string }[][] = [[], [], [], [], [], []]; commentsResult.data.forEach((r: any) => { if (!nc[r.poem_index]) nc[r.poem_index] = []; nc[r.poem_index].push({ name: r.comment_name || 'Anonymous', text: r.comment_text, created_at: r.created_at }); }); comments = nc; }
                 }
         });
 
