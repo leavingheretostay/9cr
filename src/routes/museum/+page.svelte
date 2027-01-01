@@ -430,7 +430,7 @@
                         <div class="collection-card-head"><span class="collection-index">COLLECTION / {formatDate(collection.created_at)}</span><button class="more-button" aria-label="Report collection" title="Report collection" on:click={() => reportCollection(collection)}>···</button></div>
                         <div class="art-stack" role="group" aria-label={'Image stack for ' + collection.title} on:pointerdown={(event) => startSwipe(event, collection.id)} on:pointerup={(event) => endSwipe(event, collection)} on:pointercancel={() => { const next = { ...swipeStarts }; delete next[collection.id]; swipeStarts = next; }}>
                             {#each collection.images as image, index (image.id)}
-                                <div class="stack-image" class:front={index === (activeImages[collection.id] ?? 0)} class:peek={index !== (activeImages[collection.id] ?? 0) && Math.abs(index - (activeImages[collection.id] ?? 0)) <= 2} style={'--distance:' + Math.abs(index - (activeImages[collection.id] ?? 0))}>
+                                <div class="stack-image" class:front={index === (activeImages[collection.id] ?? 0)} class:peek={index !== (activeImages[collection.id] ?? 0) && Math.abs(index - (activeImages[collection.id] ?? 0)) <= 2} style={'--distance:' + Math.abs(index - (activeImages[collection.id] ?? 0)) + ';--shift:' + (Math.abs(index - (activeImages[collection.id] ?? 0)) * 9) + 'px;--turn:' + (Math.abs(index - (activeImages[collection.id] ?? 0)) * 3) + 'deg;'}>
                                     {#if image.url}<img src={image.url} alt={image.alt_text || collection.title} draggable="false" />{:else}<div class="image-unavailable">Image unavailable</div>{/if}
                                 </div>
                             {/each}
@@ -538,7 +538,7 @@
     .more-button{border:0;background:transparent;color:var(--text-secondary);font-size:1.3rem;letter-spacing:.1em;cursor:pointer}
     .art-stack{position:relative;height:300px;margin:.2rem 1rem .9rem;overflow:hidden;touch-action:pan-y;isolation:isolate;cursor:grab}
     .stack-image{position:absolute;top:8%;left:18%;width:64%;height:84%;overflow:hidden;border:1px solid #ffffff50;border-radius:13px;background:var(--elevation-two);box-shadow:0 13px 30px #0004;opacity:0;transform:translateX(28px) rotate(5deg) scale(.97);transition:transform .28s ease,opacity .28s ease}
-    .stack-image.peek{opacity:.65;transform:translateX(calc(var(--distance) * 9px)) translateY(calc(var(--distance) * 5px)) rotate(calc(var(--distance) * 3deg)) scale(.97);z-index:1}
+    .stack-image.peek{opacity:.65;transform:translateX(var(--shift)) translateY(calc(var(--distance) * 5px)) rotate(var(--turn)) scale(.97);z-index:1}
     .stack-image.front{opacity:1;transform:translateX(0) translateY(0) rotate(0) scale(1);z-index:3}
     .stack-image img{width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
     .image-unavailable{display:grid;place-items:center;width:100%;height:100%;color:var(--text-secondary);font-size:.8rem}
