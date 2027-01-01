@@ -286,7 +286,7 @@
 
 				<label>
 					<div class="label-row">
-						<h6>Message (Optional)</h6>
+						<h6 class="message-label">MESSAGE (Optional)</h6>
 						<span class="char-count" aria-live="polite">{messageCount}/{MESSAGE_MAX}</span>
 					</div>
 					<textarea
@@ -518,6 +518,10 @@
 		.required-star {
 			color: #ef4444;
 			margin-left: 0;
+		}
+
+		.message-label {
+			text-transform: none;
 		}
 
 		.char-count {
