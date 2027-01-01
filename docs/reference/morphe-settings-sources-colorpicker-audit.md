@@ -250,6 +250,8 @@ These are marked as **transitive follow-up work**, not falsely reported as zero 
 
 The 9cr repository is a SvelteKit website plus a separate native Android app. Its current web settings implementation is `src/components/organisms/BackgroundSettings.svelte`, backed by `src/lib/background/preferences.ts` and Supabase Google OAuth. Its active preference contract is local-first and includes theme, background, seasonal events, speed, parallax, reduced motion and random interval. The Settings redesign in this branch preserves that existing contract and authentication flow; it does not import Morphe/Kotlin dependencies or alter database/RLS policies.
 
+The revised Settings implementation now has dedicated Appearance, Reader, Motion & accessibility, Library & files, Reading data and About pages. The Reader page edits the existing `9cr-reader-preferences` record (theme, font, font size, line spacing, margins, alignment, brightness and page-turn effect); `Bookshelf.svelte` listens for the settings event and applies changes to an already-open reader. The Files & data area is informational and describes only local data that the current app actually stores. Unsupported download-management and collection controls are not presented as working settings.
+
 The accompanying HTML lab is an original, standalone interaction prototype. It is intentionally not a verbatim source-code copy and does not connect to Morphe or a live source repository. Source cards and add-source actions in the lab are local demonstration state only.
 
 ## Licensing and copying boundary
