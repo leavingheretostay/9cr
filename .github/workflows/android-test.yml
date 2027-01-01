@@ -39,6 +39,10 @@ jobs:
         run: npx vite build --config vite.mobile.config.ts
       - name: Generate Android project
         run: npx cap add android
+      - name: Add native status bar support
+        run: |
+          npm install --no-save @capacitor/status-bar@7
+          npx cap sync android
       - name: Set unique Android test version
         shell: bash
         run: |
