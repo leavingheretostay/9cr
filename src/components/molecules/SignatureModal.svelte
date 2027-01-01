@@ -26,6 +26,8 @@
 
 	let signatureName = '';
 	let signatureMessage = '';
+	let namePlaceholder = '';
+	let messagePlaceholder = '';
 	let accentColor = '#000000';
 
 	let canvasEl: HTMLCanvasElement | null = null;
@@ -44,6 +46,8 @@
 
 	onMount(() => {
 		refreshAccentColor();
+		const stopNameTyping = animatePlaceholder('9cr', (value) => (namePlaceholder = value), 190, 650, 65);
+		const stopMessageTyping = animatePlaceholder("You're so cool and hot, Nasir. 🥵", (value) => (messagePlaceholder = value), 85, 1900, 35);
 		const media = window.matchMedia('(prefers-color-scheme: dark)');
 		const onThemeChange = () => {
 			refreshAccentColor();
@@ -53,8 +57,34 @@
 
 		return () => {
 			media.removeEventListener('change', onThemeChange);
+			stopNameTyping();
+			stopMessageTyping();
 		};
 	});
+
+	function animatePlaceholder(text: string, update: (value: string) => void, typeSpeed: number, holdDuration: number, eraseSpeed: number) {
+		let position = 0;
+		let deleting = false;
+		let timeout: ReturnType<typeof setTimeout>;
+		const step = () => {
+			if (!deleting) {
+				position = Math.min(position + 1, text.length);
+				update(text.slice(0, position));
+				if (position === text.length) {
+					deleting = true;
+					timeout = setTimeout(step, holdDuration);
+					return;
+				}
+			} else {
+				position = Math.max(position - 1, 0);
+				update(text.slice(0, position));
+				if (position === 0) deleting = false;
+			}
+			timeout = setTimeout(step, deleting ? eraseSpeed : typeSpeed);
+		};
+		timeout = setTimeout(step, typeSpeed);
+		return () => clearTimeout(timeout);
+	}
 
 	async function setupModal() {
 		refreshAccentColor();
@@ -219,13 +249,13 @@
 		role="button"
 		tabindex="0"
 		aria-label="Close signature modal"
-		in:fly={{ y: 50, easing: quintOut, duration: 750 }}
-		out:fly={{ y: 50, easing: cubicOut, duration: 300 }}
+		in:fly={{ y: 50, easing: quintOut, duration: 180 }}
+		out:fly={{ y: 50, easing: cubicOut, duration: 140 }}
 	>
 		<section
 			class="modal"
-			in:fly={{ y: 50, easing: quintOut, duration: 750 }}
-			out:fly={{ y: 50, easing: cubicOut, duration: 300 }}
+			in:fly={{ y: 50, easing: quintOut, duration: 180 }}
+			out:fly={{ y: 50, easing: cubicOut, duration: 140 }}
 		>
 			<header class="modal-head">
 				<h3>Add your signature</h3>
@@ -242,13 +272,13 @@
 			<div class="field-grid">
 				<label>
 					<div class="label-row">
-						<h6>Name *</h6>
+						<h6><span class="required-star" aria-hidden="true">*</span>Name</h6>
 						<span class="char-count" aria-live="polite">{nameCount}/{NAME_MAX}</span>
 					</div>
 					<input
 						type="text"
 						maxlength={NAME_MAX}
-                        placeholder="Name 9cr"
+                        placeholder={namePlaceholder}
 						bind:value={signatureName}
 						required
 					/>
@@ -262,7 +292,7 @@
 					<textarea
 						rows="2"
 						maxlength={MESSAGE_MAX}
-                        placeholder="You are so cool and hot, 9cr."
+                        placeholder={messagePlaceholder}
 						bind:value={signatureMessage}
 					/>
 				</label>
@@ -478,6 +508,11 @@
 			margin: 0;
 			padding: 0;
 			background: transparent;
+		}
+
+		.required-star {
+			color: #ef4444;
+			margin-right: 0;
 		}
 
 		.char-count {

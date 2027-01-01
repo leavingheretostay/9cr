@@ -137,7 +137,7 @@
                 };
         });
 
-        async function openModal() {
+        function openModal() {
                 errorMessage = '';
 
                 if (!supabase) {
@@ -145,19 +145,36 @@
                         return;
                 }
 
-                await refreshSession();
-                if (currentUser && authWaiting) {
-                        authWaiting = false;
-                }
+                // Never wait for a network round-trip before showing the next step.
+                if (currentUser) {
+                        if (hasSignedWithCurrentUser) {
+                                errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
+                                setSignIntent(false);
+                                return;
+                        }
 
-                if (!currentUser) {
-                        authPromptOpen = true;
+                        setSignIntent(false);
+                        modalOpen = true;
+                        void syncUserSignatureStatus();
                         return;
                 }
 
+                // Show the prompt immediately while checking for a hydrated session.
+                authPromptOpen = true;
+                void resolveSignatureAccess();
+        }
+
+        async function resolveSignatureAccess() {
+                await refreshSession();
+
+                if (!currentUser || !authPromptOpen) return;
+
+                authPromptOpen = false;
+                if (authWaiting) authWaiting = false;
+
+                await syncUserSignatureStatus();
                 if (hasSignedWithCurrentUser) {
                         errorMessage = FOOTER_ERRORS.ALREADY_SIGNED;
-                        setSignIntent(false);
                         return;
                 }
 
