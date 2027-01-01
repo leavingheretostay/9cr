@@ -450,7 +450,7 @@
                             <h3>{collection.title}</h3>
                             {#if collection.description}<p>{collection.description}</p>{/if}
                             <div class="collection-actions">
-                                <button class:liked aria-pressed={Boolean(liked[collection.id])} on:click={() => toggleLike(collection)}><span>{liked[collection.id] ? '♥' : '♡'}</span> {collection.likeCount}</button>
+                                <button class:liked={Boolean(liked[collection.id])} aria-pressed={Boolean(liked[collection.id])} on:click={() => toggleLike(collection)}><span>{liked[collection.id] ? '♥' : '♡'}</span> {collection.likeCount}</button>
                                 <button on:click={() => activeComments = activeComments === collection.id ? '' : collection.id}><span>▤</span> {collection.commentCount}</button>
                                 <button on:click={() => shareCollection(collection)}><span>↗</span> Share</button>
                                 <span class="image-total">{collection.images.length} images</span>
@@ -546,7 +546,7 @@
     .more-button{border:0;background:transparent;color:var(--text-secondary);font-size:1.3rem;letter-spacing:.1em;cursor:pointer}
     .art-stack{position:relative;height:300px;margin:.2rem 1rem .9rem;overflow:hidden;touch-action:pan-y;isolation:isolate;cursor:grab}
     .stack-image{position:absolute;top:8%;left:18%;width:64%;height:84%;overflow:hidden;border:1px solid #ffffff50;border-radius:13px;background:var(--elevation-two);box-shadow:0 13px 30px #0004;opacity:0;transform:translateX(28px) rotate(5deg) scale(.97);transition:transform .28s ease,opacity .28s ease}
-    .stack-image.peek{opacity:.65;transform:translateX(var(--shift)) translateY(calc(var(--distance) * 5px)) rotate(var(--turn)) scale(.97);z-index:1}
+    .stack-image.peek{opacity:.65;transform:translateX(var(--shift)) translateY(var(--shift-y)) rotate(var(--turn)) scale(.97);z-index:1}
     .stack-image.front{opacity:1;transform:translateX(0) translateY(0) rotate(0) scale(1);z-index:3}
     .stack-image img{width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
     .image-unavailable{display:grid;place-items:center;width:100%;height:100%;color:var(--text-secondary);font-size:.8rem}
