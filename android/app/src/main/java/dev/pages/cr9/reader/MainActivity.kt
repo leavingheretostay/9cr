@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
             setOf(NINECR_ORIGIN, NINECR_PREVIEW_ORIGIN),
             WebViewCompat.WebMessageListener { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
                 // The origin allow-list is enforced by WebView; require the top-level frame too.
-                if (isMainFrame && sourceOrigin.scheme == "https" && sourceOrigin.host == NINECR_HOST) {
+                if (isMainFrame && sourceOrigin.scheme == "https" && (sourceOrigin.host == NINECR_HOST || sourceOrigin.host == NINECR_PREVIEW_HOST)) {
                     handleBridgeMessage(message.data, replyProxy)
                 }
             }
