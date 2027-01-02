@@ -8,7 +8,7 @@ This document is a staged execution plan. It does not claim the migration is alr
 
 ## Why this must be staged
 
-The compatibility activity still loads `https://9cr.pages.dev`. The compatibility activity still loads the public website, while the complete source and assets are retained under `web-archived/`. The archive move does not itself create native feature parity.
+The compatibility activity still loads `https://9cr.pages.dev`. Moving the website code before replacing that dependency would either break the compatibility route or leave Android dependent on a supposedly archived application. The website also contains substantial behavior and assets; a native shell alone is not a replacement.
 
 ## Feature inventory to preserve or explicitly retire
 
@@ -77,16 +77,17 @@ The feature inventory must be reconciled against the full source before any feat
 
 **Exit:** parity checklist signed off, no production data loss, release/rollback procedure tested.
 
-### Phase 5 — Web archive and landing-page cutover
+### Phase 5 — Web archive cutover
 
-**Archive move completed in this PR; deployment validation remains pending.**
-- The complete SvelteKit source, static assets, EPUBs, package manifests/lockfile, build scripts, Svelte/Vite/TypeScript configuration and legacy mobile compatibility files now live under `web-archived/`.
-- Root npm scripts forward web checks/builds to the archived project. SvelteKit output remains at the repository-root `.svelte-kit/` path to preserve the existing Cloudflare Pages output location.
-- CI now installs and validates the archived web project. Verify the Cloudflare Pages preview build before merging; update the Cloudflare Pages output directory only if the existing project setting does not match `.svelte-kit/cloudflare`.
-- The separate Android-download landing page is not part of this archive move and can be created later.
+Only after Phase 4:
+- Move the entire web application, static assets and all required Node/Svelte/Vite/TypeScript configuration into `web/legacy/` using a complete file move, not a selective copy. Create the separate download landing page under `web/landing/`.
+- Include `src/`, `static/`, package manifests/lockfile, build scripts, Svelte/Vite/TypeScript configuration, mobile compatibility files where still relevant, and deployment-specific files.
+- Update Cloudflare Pages build root/output, CI workflows, architecture scripts, relative paths and documentation in the same pull request.
+- Keep the website deployable from its archive location if the owner wants the public website to remain online.
+- Verify the native Android app no longer contains or invokes the remote website URL as its primary UI.
 - Keep the archive permanently and document restoration.
 
-**Exit:** archived web build and Cloudflare preview succeed, the download landing page is separately deployed when ready, Android is standalone, and rollback is documented.
+**Exit:** legacy archive build succeeds, the download landing page is deployed, Android is standalone, and rollback is documented.
 
 ## Non-negotiable safety rules
 
