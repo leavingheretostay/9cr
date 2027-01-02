@@ -43,6 +43,13 @@
   --outline: #8d9199;
   --outline-variant: #43474e;
   --surface-tint: #a4c9ff;
+  --bg-color: var(--surface-bg);
+  --elevation-one: var(--surface-container-low);
+  --elevation-two: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+  --elevation-three: var(--surface-container);
+  --elevation-four: var(--surface-container-high);
+  --elevation-five: color-mix(in srgb, var(--surface-container-lowest) 92%, transparent);
+  --elevation-six: color-mix(in srgb, var(--on-surface) 18%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
@@ -59,6 +66,13 @@
     --outline: #8d9199;
     --outline-variant: #43474e;
     --surface-tint: #a4c9ff;
+    --bg-color: var(--surface-bg);
+    --elevation-one: var(--surface-container-low);
+    --elevation-two: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+    --elevation-three: var(--surface-container);
+    --elevation-four: var(--surface-container-high);
+    --elevation-five: color-mix(in srgb, var(--surface-container-lowest) 92%, transparent);
+    --elevation-six: color-mix(in srgb, var(--on-surface) 18%, transparent);
   }
 }
 /* Keep legacy semantic variables mapped to the same tonal surfaces. */
