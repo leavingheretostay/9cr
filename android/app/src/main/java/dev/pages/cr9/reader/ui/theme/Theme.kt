@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -91,7 +92,7 @@ fun NineCrTheme(
         )
         "9cr" -> base.copy(
             primary = customAccent,
-            onPrimary = if (darkTheme) NineCrColors.DarkBackground else Color.White,
+            onPrimary = if (customAccent.luminance() > 0.5f) Color(0xFF101418) else Color.White,
             primaryContainer = customAccent.copy(alpha = 0.22f),
             onPrimaryContainer = if (darkTheme) NineCrColors.DarkTextPrimary else NineCrColors.LightTextPrimary,
             surfaceTint = customAccent
