@@ -289,7 +289,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
  .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
  .appearance-section-heading svg{width:20px;height:20px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- .appearance-theme-card{padding:22px 18px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:flex;flex-direction:column;gap:22px;transition:border-color .2s ease,background-color .2s ease}.appearance-theme-card .appearance-group-label{padding-left:2px;margin:0 0 14px;color:var(--text-primary);font-size:16px;font-weight:500;line-height:1.35}.appearance-theme-card .appearance-group-label.appearance-spaced{margin-top:0}
+ .appearance-theme-card{padding:22px 18px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:flex;flex-direction:column;gap:0;transition:border-color .2s ease,background-color .2s ease}.appearance-theme-card .appearance-group-label{padding-left:2px;margin:0 0 10px;color:var(--text-primary);font-size:16px;font-weight:500;line-height:1.35}.appearance-theme-card .appearance-group-label.appearance-spaced{margin-top:18px}
  .appearance-group-label{padding-left:2px;margin:0 0 12px;color:var(--text-primary);font-size:15px;font-weight:600;line-height:1.25}
  .appearance-group-label.appearance-spaced{margin-top:20px}
  .appearance-pill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;align-items:stretch;width:100%}
