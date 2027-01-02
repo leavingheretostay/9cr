@@ -47,7 +47,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
   const isApiRequest = pathname === '/api' || pathname.startsWith('/api/');
   const isFrameworkAsset = pathname.startsWith('/_app/') || pathname.startsWith('/_image/');
-  const isFileRequest = /\\.[a-zA-Z0-9]+$/.test(pathname);
+  const isFileRequest = /\.[a-zA-Z0-9]+$/.test(pathname);
 
   if (isApiRequest || isFrameworkAsset || isFileRequest) {
     return resolve(event);
