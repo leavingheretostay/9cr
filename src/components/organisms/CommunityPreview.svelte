@@ -32,9 +32,9 @@
       try {
         const { data: collection, error: collectionError } = await supabase
           .from('museum_collections')
-          .select('id,title,description,created_at')
+          .select('id,title,description,created_at,updated_at')
           .eq('status', 'published')
-          .order('created_at', { ascending: false })
+          .order('updated_at', { ascending: false })
           .limit(1)
           .maybeSingle();
 
@@ -79,7 +79,7 @@
           description: collection.description || 'A new piece from the 9cr community.',
           altText: image.alt_text || collection.title,
           url,
-          createdAt: collection.created_at
+          createdAt: collection.updated_at || collection.created_at
         };
         featuredUnavailable = false;
       } catch (error) {
