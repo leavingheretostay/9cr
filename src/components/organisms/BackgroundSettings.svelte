@@ -351,7 +351,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 
 
  /* Reader controls use the same connected, morphing pill language as Appearance. */
- .reader-choice-block{display:flex;flex-direction:column;gap:11px;padding:16px 16px 18px;border-bottom:1px solid var(--line)}
+ .reader-choice-block{display:flex;flex-direction:column;gap:11px;padding:16px;border-bottom:0}
  .reader-choice-copy strong,.reader-choice-copy small{display:block}
  .reader-choice-copy strong{font-size:14px;font-weight:600;color:var(--text-primary)}
  .reader-choice-copy small{margin-top:4px;font-size:12px;line-height:1.4;color:var(--text-secondary)}
@@ -392,6 +392,18 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .slider-input:focus-visible{outline:none}
 @media(max-width:420px){.range-setting{padding:15px 14px 13px}.slider-row{gap:8px}}
 @media(prefers-reduced-motion:reduce){.range-setting,.stepper-btn,.slider-input,.slider-input::-webkit-slider-thumb,.slider-input::-moz-range-thumb{transition:none}}
+/* Reader setting canvases: clean unified surfaces without separator rules. */
+.group:has(.reader-choice-block){padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.group:has(.reader-choice-block) .group-title{padding:16px 18px 4px}
+.group:has(.reader-choice-block) .reader-choice-block{background:transparent}
+.group:has(.reader-choice-block) .range-setting{border-left:0;border-right:0;border-radius:0;background:transparent}
+.group:has(.reader-choice-block) .range-setting:first-of-type{border-top:0}
+.group.extra{padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
+.group.extra .group-title{padding:16px 18px 4px}
+.group.extra .range-setting{border:0;border-radius:0;background:transparent;padding:16px 18px 14px}
+.group.extra .setting-row{border-top:0;border-radius:0;padding:16px 18px 18px}
+.group.extra .range-setting + .setting-row{margin-top:0}
+
 
 
 /* Live mini-reader preview — geometry and hierarchy follow the supplied reference. */
