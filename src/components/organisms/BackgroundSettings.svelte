@@ -110,10 +110,10 @@
 
  type ColorStyle='morphe'|'material-you'|'monochrome';
  let colorStyle:ColorStyle='material-you';
- let outlinesEnabled=false;
+ let outlinesEnabled=true;
  let blurEnabled=true;
  let accentColor='#0b57d0';
- let appSourceColorsEnabled=false;
+ let appSourceColorsEnabled=true;
  type CardColorStyle='default'|'accent'|'gradient'|'solid';
  let cardColorStyle:CardColorStyle='default';
  let accentPickerOpen=false;
