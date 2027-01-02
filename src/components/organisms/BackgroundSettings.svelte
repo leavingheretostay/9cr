@@ -26,10 +26,18 @@
  let appSourceColorsEnabled=false;
  type CardColorStyle='default'|'accent'|'gradient'|'solid';
  let cardColorStyle:CardColorStyle='default';
- let customAccentInput:HTMLInputElement;
- const accentSwatches=[['#cf3229','Red'],['#ec6c00','Orange'],['#f9c30a','Yellow'],['#aeb829','Olive lime'],['#3e9c42','Green'],['#34623a','Dark green'],['#24d6a1','Mint aqua'],['#007d6d','Teal'],['#05b0cb','Cyan'],['#00599b','Blue'],['#5c6bc0','Indigo'],['#6c4da3','Purple'],['#8a24a8','Magenta'],['#cf2468','Rose pink'],['#7a4e3d','Brown'],['#546970','Slate grey']] as const;
+ let accentPickerOpen=false;
+ let pickerHue=210,pickerSaturation=0.92,pickerValue=0.82,pickerHex=accentColor,pickerStartHex=accentColor;
+ const accentSwatches=[['#D32F2F','Red'],['#EF6C00','Orange'],['#FFC400','Yellow'],['#AFB42B','Olive lime'],['#43A047','Green'],['#386641','Dark green'],['#1DE9B6','Mint aqua'],['#00897B','Teal'],['#00B8D4','Cyan'],['#0061A4','Blue'],['#5C6BC0','Indigo'],['#6750A4','Purple'],['#8E24AA','Magenta'],['#D81B60','Rose pink'],['#795548','Brown'],['#546E7A','Slate grey']] as const;
  function setAccentColor(value:string){if(!/^#[0-9a-f]{6}$/i.test(value))return;accentColor=value;saveAppearancePreferences();}
- function openCustomAccentPicker(){customAccentInput?.click();}
+ function hexToHsv(hex:string){const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return {h,s:max===0?0:d/max,v:max};}
+ function hsvToHex(h:number,s:number,v:number){const f=(n:number,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0);return '#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase();}
+ function syncPicker(h:number,s:number,v:number){pickerHue=((h%360)+360)%360;pickerSaturation=Math.max(0,Math.min(1,s));pickerValue=Math.max(0,Math.min(1,v));pickerHex=hsvToHex(pickerHue,pickerSaturation,pickerValue);}
+ function openCustomAccentPicker(){const hsv=hexToHsv(accentColor);pickerStartHex=accentColor;pickerHex=accentColor;pickerHue=hsv.h;pickerSaturation=hsv.s;pickerValue=hsv.v;accentPickerOpen=true;}
+ function updatePickerPanel(event:PointerEvent){const el=event.currentTarget as HTMLElement,rect=el.getBoundingClientRect();if(event.type==='pointerdown')el.setPointerCapture(event.pointerId);syncPicker(pickerHue,Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),1-Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)));}
+ function updatePickerHex(event:Event){const value=(event.currentTarget as HTMLInputElement).value.trim();pickerHex=value;if(/^#[0-9a-f]{6}$/i.test(value)){const hsv=hexToHsv(value);pickerHue=hsv.h;pickerSaturation=hsv.s;pickerValue=hsv.v;}}
+ function saveCustomAccent(){setAccentColor(pickerHex);accentPickerOpen=false;}
+ function cancelCustomAccent(){accentPickerOpen=false;}
  function setAppSourceColors(value:boolean){appSourceColorsEnabled=value;saveAppearancePreferences();}
  function setCardColorStyle(value:CardColorStyle){cardColorStyle=value;saveAppearancePreferences();}
  function cardPreviewBackground(){if(cardColorStyle==='accent')return `linear-gradient(135deg,color-mix(in srgb,${accentColor} 86%,#000),color-mix(in srgb,${accentColor} 68%,#fff))`;if(cardColorStyle==='gradient')return `linear-gradient(125deg,${accentColor} 0%,color-mix(in srgb,${accentColor} 52%,#2dd4bf) 100%)`;if(cardColorStyle==='solid')return accentColor;return 'linear-gradient(125deg,#e04474 0%,#9b8ec4 48%,#47c1bf 100%)';}
@@ -43,7 +51,7 @@
  function applyAppearancePreferences(){
   if(typeof document==='undefined')return;
   const root=document.documentElement;
-  root.removeAttribute('data-9cr-color-style');
+  root.dataset['9crColorStyle']=colorStyle;
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
   root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
@@ -159,7 +167,19 @@
      {/each}
      <button class="appearance-swatch appearance-swatch-custom" type="button" aria-label="Pick custom accent color" aria-pressed={!accentSwatches.some(swatch=>swatch[0]===accentColor)&&accentColor!=='#0b57d0'} on:click={openCustomAccentPicker}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9m3-3 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg></button>
     </div>
-    <input class="appearance-custom-color-input" bind:this={customAccentInput} type="color" value={accentColor} aria-label="Custom accent color" on:input={e=>setAccentColor(e.currentTarget.value)}/>
+    {#if accentPickerOpen}
+      <div class="appearance-color-picker-backdrop" role="presentation" on:click={cancelCustomAccent}>
+       <section class="appearance-color-picker" role="dialog" aria-modal="true" aria-labelledby="accent-picker-title" on:click|stopPropagation>
+        <div class="appearance-picker-heading"><div><h3 id="accent-picker-title">Accent color</h3><p>Choose a custom color</p></div><div class="appearance-picker-comparison"><span style={`background:${pickerStartHex}`}></span><span style={`background:${pickerHex}`}></span></div></div>
+        <div class="appearance-picker-sv" style={`--picker-hue:${pickerHue}`} role="slider" aria-label="Color shade" aria-valuetext={pickerHex} tabindex="0" on:pointerdown={updatePickerPanel} on:pointermove={e=>{if(e.buttons===1)updatePickerPanel(e)}}><span class="appearance-picker-thumb" style={`left:${pickerSaturation*100}%;top:${(1-pickerValue)*100}%`}></span></div>
+        <label class="appearance-picker-hue-label" for="accent-picker-hue">Hue</label>
+        <input id="accent-picker-hue" class="appearance-picker-hue" type="range" min="0" max="360" value={pickerHue} on:input={e=>syncPicker(Number(e.currentTarget.value),pickerSaturation,pickerValue)}/>
+        <label class="appearance-picker-hex-label" for="accent-picker-hex">Hex color</label>
+        <input id="accent-picker-hex" class="appearance-picker-hex" value={pickerHex} maxlength="7" spellcheck="false" on:input={updatePickerHex}/>
+        <div class="appearance-picker-actions"><button type="button" class="appearance-picker-cancel" on:click={cancelCustomAccent}>Cancel</button><button type="button" class="appearance-picker-save" on:click={saveCustomAccent} disabled={!/^#[0-9a-f]{6}$/i.test(pickerHex)}>Save color</button></div>
+       </section>
+      </div>
+     {/if}
    </section>
    <section class="appearance-ninecr-card" aria-label="App and source colors">
     <div class="appearance-ninecr-switch-row">
@@ -445,7 +465,27 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-theme-card),:global(html[data-9cr-blur="true"] .appearance-effect-row),:global(html[data-9cr-blur="true"] .m-toggle){backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 
 
- /* System appearance follows the device while preserving the selected color style. */
+ /* Morphe-style HSV accent picker: saturation/value field, hue rail, comparison and hex entry. */
+ .appearance-color-picker-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(8,12,18,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .appearance-color-picker{width:min(100%,420px);max-height:min(90dvh,760px);overflow:auto;padding:22px;border:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent);border-radius:28px;background:var(--bg-color);color:var(--text-primary);box-shadow:0 24px 80px #0005}
+ .appearance-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.appearance-picker-heading h3{margin:0;font-size:18px;font-weight:650}.appearance-picker-heading p{margin:4px 0 0;color:var(--text-secondary);font-size:13px}
+ .appearance-picker-comparison{display:flex;width:52px;height:52px;overflow:hidden;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:50%;flex:none}.appearance-picker-comparison span{width:50%;height:100%}
+ .appearance-picker-sv{position:relative;width:100%;height:clamp(170px,48vw,220px);overflow:hidden;border-radius:18px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--picker-hue) 100% 50%));touch-action:none;cursor:crosshair}
+ .appearance-picker-thumb{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #0009,0 0 0 1px #0006;pointer-events:none}
+ .appearance-picker-hue-label,.appearance-picker-hex-label{display:block;margin:16px 0 7px;color:var(--text-secondary);font-size:12px;font-weight:600}
+ .appearance-picker-hue{display:block;width:100%;height:18px;margin:0;appearance:none;border:0;border-radius:999px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);cursor:pointer}
+ .appearance-picker-hue::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border:3px solid white;border-radius:50%;background:hsl(var(--picker-hue) 100% 50%);box-shadow:0 1px 5px #0007}.appearance-picker-hue::-moz-range-thumb{width:17px;height:17px;border:3px solid white;border-radius:50%;background:hsl(var(--picker-hue) 100% 50%);box-shadow:0 1px 5px #0007}
+ .appearance-picker-hex{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:14px;outline:none;background:var(--elevation-one);color:var(--text-primary);font:500 14px/1.2 ui-monospace,monospace;letter-spacing:.06em}.appearance-picker-hex:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+ .appearance-picker-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.appearance-picker-actions button{min-height:44px;padding:0 18px;border:0;border-radius:999px;font:600 13px inherit;cursor:pointer}.appearance-picker-actions button:disabled{opacity:.45;cursor:not-allowed}.appearance-picker-cancel{background:var(--elevation-one);color:var(--text-primary)}.appearance-picker-save{background:var(--accent);color:white}
+ @media(max-width:420px){.appearance-color-picker{padding:18px;border-radius:24px}.appearance-picker-sv{height:190px}}
+ 
+/* System appearance follows the device while preserving the selected color style. */
+ /* Material You uses a Material 3 tonal palette. A browser cannot read Android's wallpaper palette, so this is the stable web fallback seed while honoring light/dark mode. */
+ :global(html[data-9cr-color-style="material-you"]){--accent:#6750A4;--accent-opacity:#6750A42a;--primary:#6750A4;--secondary:#625B71;--tertiary:#7D5260;--matrix-ink:#386641;--bg-color:#FFFBFE;--text-primary:#1D1B20;--text-secondary:#49454F;--elevation-one:#F3EDF7;--elevation-two:#F3EDF7D9;--elevation-three:#EAE3EF;--elevation-four:#D8D0DE;--elevation-five:#FFFBFEED;--elevation-six:#1D1B2018;color-scheme:light}
+ :global(html[data-theme="light"][data-9cr-color-style="material-you"]){--accent:#6750A4;--accent-opacity:#6750A42a;--primary:#6750A4;--secondary:#625B71;--tertiary:#7D5260;--matrix-ink:#386641;--bg-color:#FFFBFE;--text-primary:#1D1B20;--text-secondary:#49454F;--elevation-one:#F3EDF7;--elevation-two:#F3EDF7D9;--elevation-three:#EAE3EF;--elevation-four:#D8D0DE;--elevation-five:#FFFBFEED;--elevation-six:#1D1B2018;color-scheme:light}
+ :global(html[data-theme="dark"][data-9cr-color-style="material-you"]),:global(html[data-9cr-color-style="material-you"]:not([data-theme])){--accent:#D0BCFF;--accent-opacity:#D0BCFF2a;--primary:#D0BCFF;--secondary:#CCC2DC;--tertiary:#EFB8C8;--matrix-ink:#8ABF8E;--bg-color:#141218;--text-primary:#E6E0E9;--text-secondary:#CAC4D0;--elevation-one:#211F26;--elevation-two:#211F26D9;--elevation-three:#2B2930;--elevation-four:#49454F;--elevation-five:#141218ED;--elevation-six:#00000040;color-scheme:dark}
+ :global(html[data-theme="dark"][data-9cr-color-style="monochrome"]),:global(html[data-9cr-color-style="monochrome"]:not([data-theme])){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
+ :global(html[data-theme="light"][data-9cr-color-style="monochrome"]){color-scheme:light;--bg-color:#f7f7f7;--text-primary:#191919;--text-secondary:#555;--accent:#565e68;--accent-opacity:#565e6824;--primary:#565e68;--secondary:#5b6170;--tertiary:#60616a;--elevation-one:#e7e7e7;--elevation-two:#e7e7e7d9;--elevation-three:#dedede;--elevation-four:#c9c9c9;--elevation-five:#f7f7f7ed;--elevation-six:#00000018}
  @media(prefers-color-scheme:dark){
   :global(html:not([data-theme])[data-9cr-color-style="material-you"]){color-scheme:dark;--bg-color:#172427;--text-primary:#e8f3f5;--text-secondary:#b2c7cc;--accent:#8dd9e8;--accent-opacity:#8dd9e82a;--primary:#8dd9e8;--secondary:#60b4c8;--tertiary:#c6eff8;--elevation-one:#22383d;--elevation-two:#22383de8;--elevation-three:#2c464c;--elevation-four:#38545b;--elevation-five:#172427ed;--elevation-six:#00000038}
   :global(html:not([data-theme])[data-9cr-color-style="monochrome"]){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
