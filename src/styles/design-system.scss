@@ -109,7 +109,6 @@ dialog :is(button, .m-tile, .account-entry) { transition-duration: var(--motion-
 /* Material You browser fallback: follow the browser/OS system palette.
    The native Android bridge can replace these tokens with the exact wallpaper palette. */
 :root[data-9cr-color-style="material-you"] {
-  color-scheme: light dark;
   --surface-bg: Canvas;
   --surface: Canvas;
   --surface-container-lowest: Canvas;
