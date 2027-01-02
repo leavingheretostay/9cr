@@ -64,7 +64,7 @@
                 if(!ended)refreshRandom(now,true);
                 const calendarTimer=setInterval(()=>{const now=new Date();if(!checkSeason(now))refreshRandom(now);},60000);
                 const surface=(event:Event)=>{settingsHost=(event as CustomEvent<HTMLElement|null>).detail;};window.addEventListener('9cr:settings-surface',surface);
-                const stopPrefs=preferences.subscribe(p=>{if(p.theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=p.theme;});
+                const stopPrefs=preferences.subscribe(p=>{const root=document.documentElement;if(p.theme==='system')root.removeAttribute('data-theme');else root.dataset.theme=p.theme;root.dataset['9crReducedMotion']=String(p.reducedMotion);});
                 playSFX = () => {
                         void playSharedSFX('/sounds/click.ogg');
                 };
