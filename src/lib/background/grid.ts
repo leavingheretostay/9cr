@@ -1,5 +1,4 @@
 import { palette,withAlpha,type Renderer } from './engine';
-// Algorithm reference: Morphe GridBackground.kt, https://github.com/MorpheApp/morphe-manager
 // Independent web implementation of the ordinary two-source breathing-grid frame.
 const tau=Math.PI*2;
 export const grid:Renderer=(c,f)=>{

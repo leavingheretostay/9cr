@@ -57,7 +57,7 @@ Use equivalent comment syntax for other source formats. Do not overwrite, remove
 
 ## Design and architecture acknowledgement
 
-The repository organisation and selected design approaches were informed by studying the publicly available [Morphe Manager project](https://github.com/MorpheApp/morphe-manager). This acknowledges inspiration only, not affiliation or endorsement. 9cr's implementation, source code, product behaviour and branding are developed independently. No proprietary source, assets or branding are copied into this repository.
+The repository organisation and selected design approaches were informed by studying the publicly available [Morphe Manager project](https://github.com/MorpheApp/morphe-manager). This acknowledges inspiration only, not affiliation or endorsement. 9cr's native implementation, product behaviour and branding are developed independently. Existing adapted legacy effect code retains its original upstream copyright and licence notices where required; those legal notices must not be removed. No upstream branding or assets are used as 9cr product branding.
 
 ## Current status
 
