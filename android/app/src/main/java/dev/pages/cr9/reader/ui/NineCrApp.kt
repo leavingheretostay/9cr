@@ -95,11 +95,18 @@ fun NineCrApp() {
     }
     var selected by rememberSaveable { mutableStateOf(AppDestination.Home) }
     var themeMode by rememberSaveable { mutableStateOf(preferences.getString("themeMode", "system") ?: "system") }
-    var colorStyle by rememberSaveable { mutableStateOf(preferences.getString("colorStyle", "9cr") ?: "9cr") }
+    var colorStyle by rememberSaveable { mutableStateOf(preferences.getString("colorStyle", "material-you") ?: "material-you") }
     var accentHex by rememberSaveable { mutableStateOf(preferences.getString("accentHex", "#A6D9CF") ?: "#A6D9CF") }
     var outlines by rememberSaveable { mutableStateOf(preferences.getBoolean("outlines", true)) }
     var blur by rememberSaveable { mutableStateOf(preferences.getBoolean("blur", true)) }
-    var background by rememberSaveable { mutableStateOf(preferences.getString("background", "Ambient") ?: "Ambient") }
+    var background by rememberSaveable { mutableStateOf(preferences.getString("background", "Random") ?: "Random") }
+    var resolvedBackground by remember { mutableStateOf(if (background == "Random") listOf("Ambient", "Minimal").random() else background) }
+
+    LaunchedEffect(background) {
+        resolvedBackground = if (background == "Random") {
+            listOf("Ambient", "Minimal").filterNot { it == resolvedBackground }.randomOrNull() ?: "Ambient"
+        } else background
+    }
 
     LaunchedEffect(themeMode, colorStyle, accentHex, outlines, blur, background) {
         preferences.edit()
@@ -169,7 +176,7 @@ fun NineCrApp() {
         ) { innerPadding ->
             AnimatedContent(
                 targetState = selected,
-                modifier = Modifier.padding(innerPadding).background(\n                    if (background == "Ambient") Brush.radialGradient(\n                        colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)\n                    ) else scheme.background\n                ),
+                modifier = Modifier.padding(innerPadding).background(\n                    if (resolvedBackground == "Ambient") Brush.radialGradient(\n                        colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)\n                    ) else scheme.background\n                ),
                 transitionSpec = {
                     fadeIn(tween(220)).togetherWith(fadeOut(tween(140)))
                 },
@@ -391,7 +398,7 @@ private fun SettingsScreen(
                 blur, onBlur)
         }
         SettingsGroup("Background", "Choose a quiet backdrop for the app.", outlines, blur) {
-            OptionRow(listOf("Ambient", "Minimal", "Off"), background) { onBackground(it) }
+            OptionRow(listOf("Random", "Ambient", "Minimal", "Off"), background) { onBackground(it) }
         }
         SettingsGroup("Reading experience", "Controls for the native reader will live here.", outlines, blur) {
             FeatureRow("Typography", "Font family, size, line spacing and margins.", Icons.Outlined.MenuBook)
