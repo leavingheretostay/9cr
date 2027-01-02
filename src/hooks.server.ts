@@ -43,6 +43,11 @@ const maintenancePage = `<!doctype html>
 </html>`;
 
 export const handle: Handle = async ({ event, resolve }) => {
+  // SvelteKit must be able to render its prerender fallback during production builds.
+  if (event.isPrerendering) {
+    return resolve(event);
+  }
+
   const { pathname } = event.url;
 
   const isApiRequest = pathname === '/api' || pathname.startsWith('/api/');
