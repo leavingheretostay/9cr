@@ -10,7 +10,7 @@ on:
       - 'scripts/**'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -37,3 +37,22 @@ jobs:
           name: 9cr-native-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Choose next test release version
+        if: github.event_name != 'pull_request'
+        id: test-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh release list --limit 100 --json tagName --jq '[.[] | .tagName | select(test("^v0\\.1\\.0-test\\.[0-9]+$")) | capture("^v0\\.1\\.0-test\\.(?<n>[0-9]+)$").n | tonumber] | max // 0')
+          next=$((latest + 1))
+          echo "tag=v0.1.0-test.$next" >> "$GITHUB_OUTPUT"
+      - name: Publish test APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.test-version.outputs.tag }}" \
+            android/app/build/outputs/apk/debug/app-debug.apk \
+            --title "9cr ${{ steps.test-version.outputs.tag }} – Android test" \
+            --notes "Automated Android test build for the matching 9cr source commit." \
+            --prerelease

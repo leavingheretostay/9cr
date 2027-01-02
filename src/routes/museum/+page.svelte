@@ -595,4 +595,10 @@
     @keyframes orbit{to{transform:rotate(360deg)}}
     @media(max-width:700px){.museum-page{width:min(100% - 1.2rem,1080px);padding-top:6.5rem}.museum-heading{margin-bottom:3.5rem}.heading-orbit{right:8%}.section-heading{align-items:start;flex-direction:column;gap:.3rem}.community-top{align-items:start;flex-direction:column}.create-button{align-self:flex-start}.collection-grid{grid-template-columns:1fr;gap:1rem}.art-stack{height:290px}.featured-section{padding-bottom:4rem}.community-section{padding-top:4rem}}
     @media(prefers-reduced-motion:reduce){.heading-orbit,.loading-mark{animation:none}.create-button,.stack-image{transition:none}}
+
+    .museum-heading{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;padding:clamp(1.5rem,4vw,2.5rem);border:1px solid color-mix(in srgb,var(--text-primary) 13%,transparent);border-radius:26px;background:color-mix(in srgb,var(--accent) var(--9cr-canvas-color,34%),color-mix(in srgb,var(--bg-color) var(--9cr-canvas-opacity,78%),transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 12px 34px rgba(0,0,0,.065);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+    .museum-heading:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(145deg,rgba(255,255,255,var(--9cr-gloss,.58)),rgba(255,255,255,0) 58%)}
+    .museum-heading>*{position:relative}
+    @media(max-width:700px){.museum-heading{padding:1.4rem;border-radius:22px}}
+
 </style>

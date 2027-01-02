@@ -112,7 +112,10 @@
  let colorStyle:ColorStyle='material-you';
  let outlinesEnabled=false;
  let blurEnabled=true;
- let accentColor='#0b57d0';
+ let glossAmount=58;
+  let canvasOpacity=78;
+  let canvasColor=34;
+  let accentColor='#0b57d0';
  let appSourceColorsEnabled=false;
  type CardColorStyle='default'|'accent'|'gradient'|'solid';
  let cardColorStyle:CardColorStyle='default';
@@ -134,7 +137,7 @@
  function loadAppearancePreferences(){
   try{
    const saved=localStorage.getItem('9cr.appearance.preferences');
-   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(Number.isFinite(value.glossAmount))glossAmount=Math.max(0,Math.min(100,Number(value.glossAmount)));if(Number.isFinite(value.canvasOpacity))canvasOpacity=Math.max(25,Math.min(100,Number(value.canvasOpacity)));if(Number.isFinite(value.canvasColor))canvasColor=Math.max(0,Math.min(100,Number(value.canvasColor)));if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
   }catch{}
   applyAppearancePreferences();
  }
@@ -229,17 +232,21 @@
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
   root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
+   root.style.setProperty('--9cr-gloss',glossAmount+'%');
+   root.style.setProperty('--9cr-canvas-opacity',canvasOpacity+'%');
+   root.style.setProperty('--9cr-canvas-color',canvasColor+'%');
   if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
   else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
   syncNativeAppearance();
  }
  function saveAppearancePreferences(){
-  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
+  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,glossAmount,canvasOpacity,canvasColor,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
   applyAppearancePreferences();
  }
  function setColorStyle(value:ColorStyle){colorStyle=value;saveAppearancePreferences();}
  function setOutlines(value:boolean){outlinesEnabled=value;saveAppearancePreferences();}
  function setBlur(value:boolean){blurEnabled=value;saveAppearancePreferences();}
+  function setCanvasFinish(key:'glossAmount'|'canvasOpacity'|'canvasColor',value:number){if(key==='glossAmount')glossAmount=Math.max(0,Math.min(100,value));else if(key==='canvasOpacity')canvasOpacity=Math.max(25,Math.min(100,value));else canvasColor=Math.max(0,Math.min(100,value));saveAppearancePreferences();}
 
  function changeTab(value:string){tab=value;picker=false;searchOpen=false;search='';}
  async function toggleSearch(){searchOpen=!searchOpen;if(searchOpen){await tick();searchInput?.focus();}else{search='';}}
@@ -316,18 +323,22 @@
  <div class="appearance-page">
   <section class="appearance-section" aria-labelledby="appearance-theme-heading">
    <div class="appearance-section-heading" id="appearance-theme-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/></svg><span>Theme</span></div>
-   <div class="appearance-theme-card">
-    <h3 class="appearance-group-label">Theme mode</h3>
-    <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
-     <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
-     <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
-     <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
+   <div class="appearance-theme-stack">
+    <div class="appearance-theme-card">
+     <h3 class="appearance-group-label">Theme mode</h3>
+     <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
+      <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
+      <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
+      <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
+     </div>
     </div>
-    <h3 class="appearance-group-label appearance-spaced">Color style</h3>
-    <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
-     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">9cr</span></button>
-     <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
-     <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
+    <div class="appearance-theme-card">
+     <h3 class="appearance-group-label">Color style</h3>
+     <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
+      <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">9cr</span></button>
+      <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
+      <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
+     </div>
     </div>
    </div>
   </section>
@@ -400,9 +411,17 @@
      <span class="appearance-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
     </button>
    </div>
-  </section>
- </div>
- {:else if tab==='reader'}
+   </section>
+   <section class="appearance-section" aria-labelledby="appearance-canvas-heading">
+    <div class="appearance-section-heading" id="appearance-canvas-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span>Canvas finish</span></div>
+    <div class="appearance-finish-card">
+     <label class="appearance-finish-control"><span><strong>Gloss</strong><output>{glossAmount}%</output></span><small>Control the glass shine and highlight on canvas surfaces.</small><input type="range" min="0" max="100" step="1" value={glossAmount} on:input={e=>setCanvasFinish('glossAmount',Number(e.currentTarget.value))}/></label>
+     <label class="appearance-finish-control"><span><strong>Transparency</strong><output>{100-canvasOpacity}%</output></span><small>Choose how much of the background shows through.</small><input type="range" min="0" max="75" step="1" value={100-canvasOpacity} on:input={e=>setCanvasFinish('canvasOpacity',100-Number(e.currentTarget.value))}/></label>
+     <label class="appearance-finish-control"><span><strong>Colour intensity</strong><output>{canvasColor}%</output></span><small>Adjust how strongly the canvas carries the selected colour.</small><input type="range" min="0" max="100" step="1" value={canvasColor} on:input={e=>setCanvasFinish('canvasColor',Number(e.currentTarget.value))}/></label>
+    </div>
+   </section>
+   </div>
+   {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
  <div class="group reader-reading-group">
   <div class="group-title">READING APPEARANCE</div>
@@ -547,7 +566,11 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
 
  /* Appearance: faithful ice-blue Theme and Effects surface. */
- .appearance-page{width:100%;max-width:480px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-page{box-sizing:border-box;width:min(680px,calc(100vw - 40px));max-width:none;margin:0 auto;padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-theme-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+ .appearance-theme-stack,.appearance-ninecr-panel,.appearance-effects{box-sizing:border-box;width:100%;min-width:0}
+ .appearance-theme-card,.appearance-ninecr-card,.appearance-effect-row{box-sizing:border-box;width:100%}
+ .appearance-theme-stack .appearance-theme-card{width:100%;border-radius:20px}
  .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
  .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
  .appearance-section-heading svg{width:20px;height:20px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -632,7 +655,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-switch input:focus-visible+.appearance-switch-track{outline:2px solid var(--accent);outline-offset:3px}
  .appearance-chevron{display:grid;place-items:center;flex:none;color:var(--accent)}
  .appearance-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
- @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
+ @media(max-width:380px){.appearance-page{padding:24px 0 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
  @media(prefers-reduced-motion:reduce){.appearance-option-grid button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
  /* Color-style selection is intentionally local to Appearance. Preserve 9cr's existing site-wide palette. */
  :global(html[data-9cr-outlines="true"] .settings-topbar),:global(html[data-9cr-outlines="true"] .appearance-theme-card),:global(html[data-9cr-outlines="true"] .appearance-effect-row),:global(html[data-9cr-outlines="true"] .setting-row),:global(html[data-9cr-outlines="true"] .account-entry),:global(html[data-9cr-outlines="true"] .close),:global(html[data-9cr-outlines="true"] .search-trigger),:global(html[data-9cr-outlines="true"] .m-toggle),:global(html[data-9cr-outlines="true"] .m-tile){border:1px solid #8ca1a6}
@@ -762,6 +785,25 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .reader-sample-wrap.preview-dark{background:#121a1d;color:#eef4f6}
 .reader-sample-wrap.preview-dark .reader-sample-text{color:#eef4f6}
 @media(prefers-reduced-motion:reduce){.reader-preview,.reader-sample-wrap,.reader-sample-text{transition:none}}
+
+
+  /* Shared glass-canvas finish. Values are user-controlled in Appearance and applied app-wide. */
+  :global(.settings-topbar),:global(.account-entry),:global(.setting-row),:global(.appearance-theme-card),:global(.appearance-ninecr-card),:global(.appearance-effect-row),:global(.m-toggle),:global(.m-tile),:global(.nav-container),:global(.page-canvas-heading),:global(.museum-heading),:global(.collection-card),:global(.community-preview-card),:global(.music-player-card),:global(.fragment-card){--9cr-surface-alpha:var(--9cr-canvas-opacity,.86)}
+  :global(.settings-topbar){position:sticky;isolation:isolate;overflow:hidden;background:color-mix(in srgb,var(--accent) var(--9cr-canvas-color,34%),color-mix(in srgb,var(--bg-color) var(--9cr-canvas-opacity,78%),transparent));box-shadow:0 8px 28px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,58%))}
+  :global(.settings-topbar::before){content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,var(--9cr-gloss,.58)) 0%,rgba(255,255,255,18%) 34%,transparent 72%)}
+  :global(.settings-topbar h2),:global(.settings-topbar .header-actions){position:relative;z-index:1}
+  :global(.account-entry),:global(.setting-row),:global(.group),:global(.range-setting),:global(.reader-choice-block),:global(.reader-page-turn-card),:global(nav .home-group button),:global(.appearance-theme-card),:global(.appearance-ninecr-card),:global(.appearance-effect-row),:global(.m-toggle),:global(.m-tile){background:color-mix(in srgb,var(--accent) var(--9cr-canvas-color,34%),color-mix(in srgb,var(--bg-color) var(--9cr-canvas-opacity,78%),transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 5px 18px rgba(0,0,0,.04)}
+  :global(.appearance-finish-card){display:flex;flex-direction:column;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--accent) var(--9cr-canvas-color,34%),color-mix(in srgb,var(--bg-color) var(--9cr-canvas-opacity,78%),transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 8px 24px rgba(0,0,0,.045);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+  :global(.appearance-finish-control){display:flex;flex-direction:column;gap:7px;padding:17px 18px;border-bottom:1px solid var(--line)}
+  :global(.appearance-finish-control:last-child){border-bottom:0}
+  :global(.appearance-finish-control>span){display:flex;justify-content:space-between;align-items:center;gap:12px}
+  :global(.appearance-finish-control strong){font-size:14px;font-weight:650;color:var(--text-primary)}
+  :global(.appearance-finish-control output){font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+  :global(.appearance-finish-control small){font-size:12px;line-height:1.4;color:var(--text-secondary)}
+  :global(.appearance-finish-control input){width:100%;accent-color:var(--accent);cursor:pointer}
+  :global(html[data-9cr-blur="false"] .settings-topbar),:global(html[data-9cr-blur="false"] .appearance-finish-card){backdrop-filter:none;-webkit-backdrop-filter:none}
+  :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-finish-card){backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+  @media(prefers-reduced-motion:reduce){:global(.appearance-finish-card),:global(.appearance-finish-control){transition:none}}
 
 </style>
 
