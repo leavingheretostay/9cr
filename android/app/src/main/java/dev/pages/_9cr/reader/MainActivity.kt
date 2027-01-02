@@ -62,7 +62,7 @@ private fun NineCrApp() {
             }
         }
     }) { padding ->
-        AnimatedContent(Section.entries[selected], { fadeIn() togetherWith fadeOut() }, label = "9cr-navigation", modifier = Modifier.padding(padding)) { section ->
+        AnimatedContent(targetState = Section.entries[selected], modifier = Modifier.padding(padding), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "9cr-navigation") { section ->
             when (section) {
                 Section.Home -> Home()
                 Section.Music -> SimpleOriginalSection("Music", "Deedaar", "Original component: MusicPlayer.svelte")
