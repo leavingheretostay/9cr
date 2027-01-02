@@ -2,24 +2,26 @@
 
 ## Product architecture and migration status
 
-9cr is moving toward a standalone native Android application written in Kotlin with Jetpack Compose.
+9cr is transitioning to a standalone native Android application written in Kotlin with Jetpack Compose.
 
 **Current baseline (do not misrepresent):**
 - The production website is a SvelteKit application at the repository root: `src/`, `static/`, root Node configuration and package files.
-- The current Android application is a Kotlin Activity hosting the deployed website in a hardened WebView. It also exposes an origin-restricted native bridge for Android Material You colors.
-- The current Android app is therefore not yet a standalone native reader. The WebView remains a production dependency until native feature parity and cutover are verified.
-- Backend functionality currently includes Supabase integration, Edge Functions and database migrations.
+- The Android launcher now opens a native Compose foundation with Home, Library and Settings destinations.
+- `LegacyWebActivity` preserves access to the current deployed website for features that do not yet have native replacements. It is a temporary compatibility route, not the target architecture.
+- The native bookshelf, EPUB engine, local reading-state persistence, and full retained-feature parity are not complete.
+- Backend functionality includes Supabase integration, Edge Functions and database migrations.
 - `shared/` contains platform-neutral JSON contracts and design tokens. Keep platform-specific UI and persistence inside their platform modules.
 
 **Target architecture:**
 - `android/`: standalone Kotlin + Jetpack Compose application, with native navigation, UI, EPUB reading, local persistence and platform integrations.
-- `archive/web-legacy/`: complete preserved SvelteKit website source, assets and web build configuration after the native cutover has been validated. The archive must remain understandable and buildable where practical.
+- `web/legacy/`: complete preserved SvelteKit website source, assets and build configuration after native parity and deployment validation.
+- `web/landing/`: lightweight public download page for the Android application.
 - `shared/`: versioned contracts and genuinely platform-neutral definitions only.
 - `supabase/`: backend migrations and Edge Functions, with native clients using least-privilege access.
 - `docs/`: architecture, feature parity, migration, testing and release records.
 - `scripts/`: repeatable repository checks and migration safeguards.
 
-Do not move the live website source or static assets yet. The current Android release loads `https://9cr.pages.dev`; moving the website requires coordinated Cloudflare Pages, CI, asset-path and rollback validation. The eventual archive move is explicitly requested, but it must happen only after native Android no longer depends on the website.
+Do not move the live website source or static assets yet. The current compatibility activity still loads `https://9cr.pages.dev`; moving the website requires coordinated Cloudflare Pages, CI, asset-path and rollback validation. The archive move is explicitly requested, but it must happen only after native Android no longer depends on the website.
 
 ## Native Android implementation rules
 
@@ -29,14 +31,15 @@ Do not move the live website source or static assets yet. The current Android re
 - Preserve reader functionality: EPUB import/opening, navigation, reading position, typography, themes, RTL, search, bookmarks, highlights and notes. Do not mark a capability complete until implemented and tested.
 - Use platform storage for local books and reading state. Define backup/export and migration behavior before changing persisted formats.
 - Integrate Supabase only for features that need it. Keep secrets server-side; never embed service-role credentials in the APK.
-- Use original 9cr design and assets. Follow the calm, polished, Morphe-inspired direction without copying Morphe source code, branding or proprietary artwork.
+- Use original 9cr design and assets for native implementation.
 - Respect accessibility, reduced motion, dynamic text sizes, contrast, system bars, lifecycle and RTL scripts.
 
 ## Preserving the legacy website
 
 - Treat the current website as a production application until the native cutover is complete.
 - Preserve all tracked website source, assets, EPUB files, styles, background effects, configuration and deployment behavior.
-- A move into `archive/web-legacy/` must preserve the complete source and build inputs; do not selectively copy only visible pages.
+- A move into `web/legacy/` must preserve the complete source and build inputs; do not selectively copy only visible pages.
+- Keep the new download landing page separate under `web/landing/`.
 - Update Cloudflare Pages build/root settings, CI paths, scripts and documentation in the same reviewed cutover plan.
 - Do not delete the archive after cutover. Preserve Git history and provide a clear restoration procedure.
 
