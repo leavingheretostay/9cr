@@ -383,7 +383,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-swatch:active{transform:scale(.95)}
  .appearance-swatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
  .appearance-swatch-clear,.appearance-swatch-custom{background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-secondary);border-color:var(--line)}
- .appearance-swatch[aria-pressed="true"]{border-radius:9999px;box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--ninecr-accent)}
+ .appearance-swatch[aria-pressed="true"]{border-radius:15px;box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--ninecr-accent);transform:scale(.94)}
  .appearance-custom-color-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
  .appearance-ninecr-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
  .appearance-ninecr-switch-meta{display:flex;align-items:center;gap:14px;min-width:0}
