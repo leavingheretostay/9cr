@@ -25,7 +25,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 
-private const val NINECR_URL = "https://9cr.pages.dev/"
+private const val NINECR_URL = "https://9cr.pages.dev/app/"
 private const val NINECR_HOST = "9cr.pages.dev"
 private const val NINECR_ORIGIN = "https://9cr.pages.dev"
 
@@ -33,8 +33,9 @@ private const val NINECR_ORIGIN = "https://9cr.pages.dev"
  * Android entry point for the complete existing 9cr experience.
  *
  * The website source remains preserved in web-archived. This activity loads the
- * deployed build so Android users see the real Home, Library, Museum, settings,
- * visual effects and reading experience rather than an empty native placeholder.
+ * dedicated /app route, separate from the public website landing/maintenance page.
+ * Android users see the existing Home, Library, Museum, settings, visual effects
+ * and reading experience while native migration proceeds.
  * Native feature migration can replace individual web-backed screens only after
  * parity has been implemented and verified.
  */
