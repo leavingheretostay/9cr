@@ -22,10 +22,21 @@
  let colorStyle:ColorStyle='material-you';
  let outlinesEnabled=false;
  let blurEnabled=true;
+ let accentColor='#0b57d0';
+ let appSourceColorsEnabled=false;
+ type CardColorStyle='default'|'accent'|'gradient'|'solid';
+ let cardColorStyle:CardColorStyle='default';
+ let customAccentInput:HTMLInputElement;
+ const accentSwatches=[['#cf3229','Red'],['#ec6c00','Orange'],['#f9c30a','Yellow'],['#aeb829','Olive lime'],['#3e9c42','Green'],['#34623a','Dark green'],['#24d6a1','Mint aqua'],['#007d6d','Teal'],['#05b0cb','Cyan'],['#00599b','Blue'],['#5c6bc0','Indigo'],['#6c4da3','Purple'],['#8a24a8','Magenta'],['#cf2468','Rose pink'],['#7a4e3d','Brown'],['#546970','Slate grey']] as const;
+ function setAccentColor(value:string){if(!/^#[0-9a-f]{6}$/i.test(value))return;accentColor=value;saveAppearancePreferences();}
+ function openCustomAccentPicker(){customAccentInput?.click();}
+ function setAppSourceColors(value:boolean){appSourceColorsEnabled=value;saveAppearancePreferences();}
+ function setCardColorStyle(value:CardColorStyle){cardColorStyle=value;saveAppearancePreferences();}
+ function cardPreviewBackground(){if(cardColorStyle==='accent')return `linear-gradient(135deg,color-mix(in srgb,${accentColor} 86%,#000),color-mix(in srgb,${accentColor} 68%,#fff))`;if(cardColorStyle==='gradient')return `linear-gradient(125deg,${accentColor} 0%,color-mix(in srgb,${accentColor} 52%,#2dd4bf) 100%)`;if(cardColorStyle==='solid')return accentColor;return 'linear-gradient(125deg,#e04474 0%,#9b8ec4 48%,#47c1bf 100%)';}
  function loadAppearancePreferences(){
   try{
    const saved=localStorage.getItem('9cr.appearance.preferences');
-   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;}
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
   }catch{}
   applyAppearancePreferences();
  }
@@ -35,9 +46,12 @@
   root.removeAttribute('data-9cr-color-style');
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
+  root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
+  if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
+  else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
  }
  function saveAppearancePreferences(){
-  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled}));}catch{}
+  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
   applyAppearancePreferences();
  }
  function setColorStyle(value:ColorStyle){colorStyle=value;saveAppearancePreferences();}
@@ -134,6 +148,44 @@
     </div>
    </div>
   </section>
+  {#if colorStyle==='morphe'}
+  <div class="appearance-ninecr-panel" style={`--ninecr-accent:${accentColor}`}>
+   <section class="appearance-ninecr-card" aria-label="Accent color">
+    <h3 class="appearance-ninecr-heading">Accent color</h3>
+    <div class="appearance-swatch-grid">
+     <button class="appearance-swatch appearance-swatch-clear" type="button" aria-label="Default accent color" aria-pressed={accentColor==='#0b57d0'} on:click={()=>setAccentColor('#0b57d0')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+     {#each accentSwatches as swatch}
+      <button class="appearance-swatch" type="button" style={`background:${swatch[0]}`} aria-label={swatch[1]} aria-pressed={accentColor===swatch[0]} on:click={()=>setAccentColor(swatch[0])}></button>
+     {/each}
+     <button class="appearance-swatch appearance-swatch-custom" type="button" aria-label="Pick custom accent color" aria-pressed={!accentSwatches.some(swatch=>swatch[0]===accentColor)&&accentColor!=='#0b57d0'} on:click={openCustomAccentPicker}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9m3-3 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg></button>
+    </div>
+    <input class="appearance-custom-color-input" bind:this={customAccentInput} type="color" value={accentColor} aria-label="Custom accent color" on:input={e=>setAccentColor(e.currentTarget.value)}/>
+   </section>
+   <section class="appearance-ninecr-card" aria-label="App and source colors">
+    <div class="appearance-ninecr-switch-row">
+     <div class="appearance-ninecr-switch-meta">
+      <svg class="appearance-ninecr-droplet" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5M2 13h15M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+      <div><div class="appearance-ninecr-row-title">App and source colors</div><div class="appearance-ninecr-row-sub">Uses each app's and source's color instead of the accent</div></div>
+     </div>
+     <label class="appearance-switch"><input type="checkbox" role="switch" aria-label="App and source colors" checked={appSourceColorsEnabled} on:change={e=>setAppSourceColors(e.currentTarget.checked)}/><span class="appearance-switch-track"><span class="appearance-switch-thumb">{appSourceColorsEnabled?'✓':'✕'}</span></span></label>
+    </div>
+   </section>
+   <section class="appearance-ninecr-card" aria-label="Card colors">
+    <h3 class="appearance-ninecr-heading">Card colors</h3>
+    <div class="appearance-yt-preview" style={`background:${cardPreviewBackground()}`}>
+     <div class="appearance-yt-left"><div class="appearance-yt-icon"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#f00"/><path d="M11.5 6.2 18 10l-6.5 3.8z" fill="#fff"/></svg></div><div><p class="appearance-yt-title">YouTube</p><div class="appearance-yt-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 7.8c-.1.4.1.7.3.9l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.6 1.6a1 1 0 0 1-.9.3c-.5-.1-.8-.5-1-.9a2.5 2.5 0 1 0-3.2 3.2c.4.2.8.5.9 1a1 1 0 0 1-.3.9l-1.6 1.6a2.4 2.4 0 0 1-3.4 0l-1.6-1.6a1 1 0 0 0-.9-.3c-.5.1-.8.5-1 1a2.5 2.5 0 1 1-3.2-3.2c.5-.2.9-.5 1-1a1 1 0 0 0-.3-.9L4.6 14a2.4 2.4 0 0 1 0-3.4l1.6-1.6a1 1 0 0 0 .3-.9c-.1-.5-.5-.8-1-.9a2.5 2.5 0 1 1 3.2-3.2c.2.5.5.9 1 1a1 1 0 0 0 .9-.3l1.6-1.6a2.4 2.4 0 0 1 3.4 0l1.6 1.6c.2.2.6.4.9.3.5-.1.8-.5 1-.9a2.5 2.5 0 1 1 3.2 3.2c-.5.2-.9.5-1 1Z"/></svg><span>New patches</span></div></div></div>
+     <span class="appearance-yt-wand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.6 3.6-1.2-1.2a1.2 1.2 0 0 0-1.8 0L2.4 18.6a1.2 1.2 0 0 0 0 1.8l1.2 1.2a1.2 1.2 0 0 0 1.8 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8ZM14 7l3 3M5 6v4m14 4v4M10 2v2M7 8H3m18 8h-4"/></svg></span>
+    </div>
+    <div class="appearance-card-style-grid" role="group" aria-label="Card color style">
+     <button type="button" data-pos="leading" class:active={cardColorStyle==='default'} aria-pressed={cardColorStyle==='default'} on:click={()=>setCardColorStyle('default')}><svg viewBox="0 0 24 24" aria-hidden="true">{#each Array.from({length:9},(_,i)=>i) as dot}<circle cx={6+(dot%3)*6} cy={7+Math.floor(dot/3)*5} r="1.6" fill="currentColor" stroke="none"/>{/each}</svg><span>Default</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='accent'} aria-pressed={cardColorStyle==='accent'} on:click={()=>setCardColorStyle('accent')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Accent</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='gradient'} aria-pressed={cardColorStyle==='gradient'} on:click={()=>setCardColorStyle('gradient')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M8 12v8M12 12v8M16 12v8"/></svg><span>Gradient</span></button>
+     <button type="button" data-pos="trailing" class:active={cardColorStyle==='solid'} aria-pressed={cardColorStyle==='solid'} on:click={()=>setCardColorStyle('solid')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Solid</span></button>
+    </div>
+    <p class="appearance-ninecr-helper">Give each app and source a color of its own</p>
+   </section>
+  </div>
+  {/if}
   <section class="appearance-section" aria-labelledby="appearance-effects-heading">
    <div class="appearance-section-heading" id="appearance-effects-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span>Effects</span></div>
    <div class="appearance-effects">
@@ -321,6 +373,45 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-pill-grid button:active{transform:scale(.985)}
  @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
  @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
+ /* 9cr-specific customization panel, scoped to this tab so other styles remain untouched. */
+ .appearance-ninecr-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+ .appearance-ninecr-card{display:flex;flex-direction:column;gap:14px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
+ .appearance-ninecr-heading{margin:0;color:var(--text-primary);font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+ .appearance-swatch-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+ .appearance-swatch{appearance:none;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border:2px solid transparent;border-radius:10px;padding:0;cursor:pointer;transition:border-radius 220ms cubic-bezier(.2,.85,.25,1),transform 140ms ease,box-shadow 180ms ease}
+ .appearance-swatch:active{transform:scale(.95)}
+ .appearance-swatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-swatch-clear,.appearance-swatch-custom{background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-secondary);border-color:var(--line)}
+ .appearance-swatch[aria-pressed="true"]{border-radius:9999px;box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--ninecr-accent)}
+ .appearance-custom-color-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+ .appearance-ninecr-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+ .appearance-ninecr-switch-meta{display:flex;align-items:center;gap:14px;min-width:0}
+ .appearance-ninecr-droplet{width:24px;height:24px;flex:none;fill:none;stroke:var(--ninecr-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-ninecr-row-title{margin-bottom:2px;color:var(--text-primary);font-size:15px;font-weight:600}
+ .appearance-ninecr-row-sub{color:var(--text-secondary);font-size:12.5px;line-height:1.35}
+ .appearance-ninecr-panel .appearance-switch-track{background:color-mix(in srgb,var(--bg-color) 82%,var(--text-secondary))}
+ .appearance-ninecr-panel .appearance-switch input:checked+.appearance-switch-track{background:var(--ninecr-accent);border-color:var(--ninecr-accent)}
+ .appearance-ninecr-panel .appearance-switch input:checked+.appearance-switch-track .appearance-switch-thumb{color:var(--ninecr-accent)}
+ .appearance-yt-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:14px 16px;border-radius:18px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:background 280ms ease}
+ .appearance-yt-left{display:flex;align-items:center;gap:12px;min-width:0}
+ .appearance-yt-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+ .appearance-yt-icon svg{width:28px;height:20px}
+ .appearance-yt-title{margin:0;color:#fff;font-size:18px;font-weight:600;line-height:1.2}
+ .appearance-yt-sub{display:flex;align-items:center;gap:5px;margin-top:3px;color:rgba(255,255,255,.92);font-size:13px;font-weight:500}
+ .appearance-yt-sub svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-yt-wand{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:9999px;background:#fff;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+ .appearance-yt-wand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-card-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0}
+ .appearance-card-style-grid button{appearance:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;min-height:66px;padding:8px 4px;overflow:hidden;border:2px solid transparent;border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:inherit;cursor:pointer;transition:border-radius 260ms cubic-bezier(.2,.85,.25,1),background-color 180ms ease,border-color 180ms ease}
+ .appearance-card-style-grid button[data-pos="leading"]{border-radius:9999px 4px 4px 9999px}
+ .appearance-card-style-grid button[data-pos="middle"]{border-radius:4px}
+ .appearance-card-style-grid button[data-pos="trailing"]{border-radius:4px 9999px 9999px 4px}
+ .appearance-card-style-grid button.active{border-color:var(--ninecr-accent);border-radius:9999px;background:color-mix(in srgb,var(--ninecr-accent) 18%,var(--bg-color))}
+ .appearance-card-style-grid button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-card-style-grid button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600}
+ .appearance-ninecr-helper{margin:0;padding-left:2px;color:var(--text-secondary);font-size:12.5px}
+ @media(max-width:380px){.appearance-ninecr-card{padding:14px}.appearance-swatch-grid{gap:8px}.appearance-ninecr-row-sub{font-size:12px}.appearance-card-style-grid button{min-height:62px}}
+ @media(prefers-reduced-motion:reduce){.appearance-ninecr-card,.appearance-swatch,.appearance-card-style-grid button,.appearance-yt-preview{transition:none}}
  .appearance-effects{display:flex;flex-direction:column;gap:3px}
  .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-primary);text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
  .appearance-effect-row:first-child{border-radius:22px 22px 6px 6px}.appearance-effect-row:last-child{border-radius:6px 6px 22px 22px}
