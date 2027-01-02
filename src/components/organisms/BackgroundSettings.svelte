@@ -212,6 +212,9 @@
    try{bridge.postMessage(JSON.stringify({type:'getMaterialYouPalette',requestId,darkMode}));}
    catch(error){console.warn('9cr could not request Android Material You colours.',error);}
   }else{
+   // Invalidate any in-flight Android palette response before leaving Material You.
+   // This prevents a delayed reply from being applied after a rapid style switch.
+   nativePaletteRequest++;
    root.removeAttribute('data-9cr-native-material-you');
    for(const name of ['--text-primary','--text-secondary','--primary','--secondary','--tertiary','--bg-color','--surface','--surface-variant','--outline','--outline-variant','--surface-container-lowest','--surface-container-low','--surface-container','--surface-container-high','--surface-container-highest','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
    if(colorStyle!=='morphe'){root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
