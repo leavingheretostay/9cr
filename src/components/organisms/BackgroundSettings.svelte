@@ -374,8 +374,11 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
  @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
  /* 9cr-specific customization panel, scoped to this tab so other styles remain untouched. */
- .appearance-ninecr-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
- .appearance-ninecr-card{display:flex;flex-direction:column;gap:18px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
+ /* The three 9cr controls form one vertical connected group, like Morphe's SettingsGroup. */
+ .appearance-ninecr-panel{display:flex;flex-direction:column;gap:3px;min-width:0}
+ .appearance-ninecr-card{display:flex;flex-direction:column;gap:18px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:6px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
+ .appearance-ninecr-card:first-child{border-radius:22px 22px 6px 6px}
+ .appearance-ninecr-card:last-child{border-radius:6px 6px 22px 22px}
  .appearance-ninecr-card[aria-label="Accent color"]{width:100%;padding:18px 16px;gap:14px}
  .appearance-ninecr-heading{margin:0;color:var(--text-primary);font-size:15.5px;font-weight:600;letter-spacing:-.01em}
  .appearance-swatch-grid{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
