@@ -12,7 +12,73 @@
  const intervals=[['launch','On launch','<circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>'],['daily','Daily','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'],['threeDays','Every 3 days','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/>']] as const;
  function unlock(){const now=Date.now();if(now-lastTap>1500)taps=0;lastTap=now;if(++taps>=7){taps=0;matrixUnlocked=true;preferences.update(p=>({...p,background:'matrix'}));}}
 
- onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();syncNativeAppearance();const themeObserver=new MutationObserver(syncNativeAppearance);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});const bridgeReady=()=>syncNativeAppearance();const colorScheme=window.matchMedia('(prefers-color-scheme: dark)');colorScheme.addEventListener('change',syncNativeAppearance);window.addEventListener('9cr:native-bridge-ready',bridgeReady);let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;themeObserver.disconnect();colorScheme.removeEventListener('change',syncNativeAppearance);window.removeEventListener('9cr:native-bridge-ready',bridgeReady);unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
+ onMount(()=>{
+  let active=true;
+  let stop:()=>void=()=>{};
+  let unsubscribeAuth:(()=>void)|null=null;
+  let themeObserver:MutationObserver|undefined;
+  const colorScheme=window.matchMedia('(prefers-color-scheme: dark)');
+  const bridgeReady=()=>syncNativeAppearance();
+  const handler=(event:Event)=>{
+   trigger=(event as CustomEvent).detail as HTMLElement|null;
+   tab='home';picker=false;search='';searchOpen=false;
+   void open();
+  };
+
+  // Register the Settings event first so a failure in optional appearance/native setup
+  // can never leave the navigation button without a listener.
+  window.addEventListener('9cr:open-settings',handler);
+
+  try{
+   stop=initializePreferences(localStorage);
+   loadReaderPreferences();
+   loadAppearancePreferences();
+   syncNativeAppearance();
+   themeObserver=new MutationObserver(syncNativeAppearance);
+   themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});
+  }catch(error){
+   console.error('9cr Settings initialisation encountered an error.',error);
+  }
+
+  try{
+   if(typeof colorScheme.addEventListener==='function')colorScheme.addEventListener('change',syncNativeAppearance);
+   else colorScheme.addListener(syncNativeAppearance);
+  }catch(error){console.warn('9cr could not observe system theme changes.',error);}
+  window.addEventListener('9cr:native-bridge-ready',bridgeReady);
+
+  if(supabase){
+   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+    accountUser=session?.user??null;accountLoading=false;
+   });
+   unsubscribeAuth=()=>subscription.unsubscribe();
+   void supabase.auth.getSession().then(({data,error})=>{
+    if(!active)return;
+    accountUser=data.session?.user??null;
+    accountError=error?.message||readAuthCallbackError();
+    accountLoading=false;
+   }).catch(error=>{
+    if(!active)return;
+    accountError=error instanceof Error?error.message:'Could not load account status.';
+    accountLoading=false;
+   });
+  }else{
+   accountLoading=false;
+   accountError='Account sign-in is not configured on this deployment yet.';
+  }
+
+  return()=>{
+   active=false;
+   themeObserver?.disconnect();
+   try{
+    if(typeof colorScheme.removeEventListener==='function')colorScheme.removeEventListener('change',syncNativeAppearance);
+    else colorScheme.removeListener(syncNativeAppearance);
+   }catch{}
+   window.removeEventListener('9cr:native-bridge-ready',bridgeReady);
+   unsubscribeAuth?.();
+   window.removeEventListener('9cr:open-settings',handler);
+   stop();
+  };
+ });
  async function open(){
   await tick();
   if(!dialog||dialog.open)return;
