@@ -105,3 +105,29 @@ dialog :is(button, .m-tile, .account-entry) { transition-duration: var(--motion-
 /* Theme card preview and shared card-finish selector. */
 .appearance-theme-card-preview { margin-top: 12px; min-height: 76px; border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--outline-variant)); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 42%, transparent), 0 8px 24px color-mix(in srgb, var(--accent) 8%, transparent); backdrop-filter: blur(18px) saturate(1.25); -webkit-backdrop-filter: blur(18px) saturate(1.25); }
 .appearance-theme-card .appearance-card-style-grid { margin-top: 2px; }
+
+/* Material You browser fallback: follow the browser/OS system palette.
+   The native Android bridge can replace these tokens with the exact wallpaper palette. */
+:root[data-9cr-color-style="material-you"] {
+  color-scheme: light dark;
+  --surface-bg: Canvas;
+  --surface: Canvas;
+  --surface-container-lowest: Canvas;
+  --surface-container-low: color-mix(in srgb, Canvas 97%, AccentColor 3%);
+  --surface-container: color-mix(in srgb, Canvas 93%, AccentColor 7%);
+  --surface-container-high: color-mix(in srgb, Canvas 88%, AccentColor 12%);
+  --surface-container-highest: color-mix(in srgb, Canvas 82%, AccentColor 18%);
+  --on-surface: CanvasText;
+  --on-surface-variant: color-mix(in srgb, CanvasText 76%, Canvas);
+  --text-primary: CanvasText;
+  --text-secondary: color-mix(in srgb, CanvasText 72%, Canvas);
+  --accent: AccentColor;
+  --accent-opacity: color-mix(in srgb, AccentColor 18%, transparent);
+  --surface-tint: AccentColor;
+  --bg-color: Canvas;
+  --elevation-one: color-mix(in srgb, Canvas 96%, AccentColor 4%);
+  --elevation-two: color-mix(in srgb, Canvas 93%, AccentColor 7%);
+  --elevation-three: color-mix(in srgb, Canvas 90%, AccentColor 10%);
+  --elevation-four: color-mix(in srgb, Canvas 86%, AccentColor 14%);
+  --elevation-five: color-mix(in srgb, Canvas 98%, AccentColor 2%);
+}
