@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "web-archived" / "static" / "books" / "catalog.json"
+CATALOG = ROOT / "static" / "books" / "catalog.json"
 SCHEMA = ROOT / "shared" / "contracts" / "book.schema.json"
 REQUIRED = ("id", "title", "author", "file")
 FILE_PATTERN = re.compile(r"^/books/[^/]+\.epub$")
@@ -37,7 +37,7 @@ def main() -> None:
         file_path = book["file"]
         if not FILE_PATTERN.fullmatch(file_path):
             fail(f"{label} has an unsupported EPUB path: {file_path}")
-        local_file = ROOT / "web-archived" / "static" / file_path.lstrip("/")
+        local_file = ROOT / "static" / file_path.lstrip("/")
         if not local_file.is_file():
             fail(f"{label} points to a missing file: {local_file.relative_to(ROOT)}")
     print(f"Catalogue validation passed: {len(books)} book(s), unique IDs and existing EPUB files.")

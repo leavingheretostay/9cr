@@ -1,38 +1,19 @@
 # 9cr Android
 
-## Launcher behavior
+The Android app hosts the live 9cr website in a hardened WebView and exposes a small, origin-restricted native bridge for Android Material You colours.
 
-The Android launcher opens the complete existing 9cr experience at `https://9cr.pages.dev/` inside an Android WebView. This restores the real product as the first screen instead of showing the temporary placeholder Compose shell.
+## Material You integration
 
-That means the Android app currently presents the existing Home, Library, Museum, reading experience, appearance controls, visual effects and other deployed website features. It also means this build still requires an internet connection and the deployed 9cr site; it is not yet a fully offline, all-native Kotlin conversion.
+On Android 12 and newer, the native bridge reads the platform's wallpaper-derived dynamic light or dark colour scheme through AndroidX Compose Material 3. The website requests the matching scheme when its Material You appearance is selected, applies the resulting roles to its CSS design tokens, and synchronises the Android status/navigation bars to the page surface.
 
-## Source of truth and migration
+On Android versions before 12, the bridge supplies a Material 3 fallback palette. The live website remains available in the regular browser; wallpaper-derived colours are available only inside the 9cr Android app because ordinary websites cannot read Android's private dynamic colour resources.
 
-The complete SvelteKit source and static assets remain preserved under `../web-archived/`. Treat that code as the feature and visual reference for the Android port. Do not replace it with placeholder screens, delete it, or claim native parity before each feature has been migrated and tested.
+## Build
 
-The intended next stage is to port the existing experience screen by screen into native Kotlin/Jetpack Compose while keeping the current WebView experience available as a working fallback. A native screen only replaces its web counterpart after feature parity is verified, including its interactions, settings, persistence, visual effects, accessibility and RTL behavior.
-
-## Native architecture
-
-- `app` — application entry point, navigation and dependency wiring.
-- `ui/theme` — native 9cr Material 3 theme, color roles, typography and shapes.
-- `core/data` — repositories and data sources.
-- `core/datastore` — preferences and reading progress persistence.
-- `feature/home` — native home and discovery.
-- `feature/library` — local and catalogue book management.
-- `feature/reader` — EPUB reading, pagination, settings, bookmarks, highlights and notes.
-- `feature/settings` — appearance, reader and app preferences.
-
-## Build requirements
-
-- JDK 17 or newer
-- Android SDK 35
-- Gradle 8.9
-- Kotlin 2.0.21
-- Android Gradle Plugin 8.7.3
-
-Build and test:
+Requirements: Android SDK 35, JDK 17 or newer, Gradle 8.9.
 
 ```sh
 gradle -p android testDebugUnitTest assembleDebug
 ```
+
+The app loads https://9cr.pages.dev. JavaScript is enabled for the site, file/content access is disabled, mixed content is blocked, and only the 9cr origin can remain inside the app. Other web links are handed to the system browser.
