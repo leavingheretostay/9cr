@@ -118,7 +118,7 @@ object EpubParser {
     }
 
     private fun safePath(path: String): String {
-        val normalized = path.replace("\\\\", "/")
+        val normalized = path.replace("\\", "/")
         require(!normalized.startsWith("/") && normalized.split('/').none { it == ".." }) {
             "The EPUB contains an unsafe resource path."
         }
