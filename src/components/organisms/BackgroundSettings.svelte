@@ -316,18 +316,22 @@
  <div class="appearance-page">
   <section class="appearance-section" aria-labelledby="appearance-theme-heading">
    <div class="appearance-section-heading" id="appearance-theme-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".75" fill="currentColor"/></svg><span>Theme</span></div>
-   <div class="appearance-theme-card">
-    <h3 class="appearance-group-label">Theme mode</h3>
-    <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
-     <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
-     <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
-     <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
+   <div class="appearance-theme-stack">
+    <div class="appearance-theme-card">
+     <h3 class="appearance-group-label">Theme mode</h3>
+     <div class="appearance-pill-grid" data-group="mode" role="group" aria-label="Theme mode">
+      <button type="button" data-pos="leading" class:active={$preferences.theme==='system'} aria-pressed={$preferences.theme==='system'} on:click={()=>preferences.update(p=>({...p,theme:'system'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><line x1="6" y1="16" x2="18" y2="16"/></svg><span class="tile-label">System</span></button>
+      <button type="button" data-pos="middle" class:active={$preferences.theme==='light'} aria-pressed={$preferences.theme==='light'} on:click={()=>preferences.update(p=>({...p,theme:'light'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span class="tile-label">Light</span></button>
+      <button type="button" data-pos="trailing" class:active={$preferences.theme==='dark'} aria-pressed={$preferences.theme==='dark'} on:click={()=>preferences.update(p=>({...p,theme:'dark'}))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="tile-label">Dark</span></button>
+     </div>
     </div>
-    <h3 class="appearance-group-label appearance-spaced">Color style</h3>
-    <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
-     <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">9cr</span></button>
-     <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
-     <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
+    <div class="appearance-theme-card">
+     <h3 class="appearance-group-label">Color style</h3>
+     <div class="appearance-pill-grid" data-group="style" role="group" aria-label="Color style">
+      <button type="button" data-pos="leading" class:active={colorStyle==='morphe'} aria-pressed={colorStyle==='morphe'} on:click={()=>setColorStyle('morphe')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".75" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".75" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".75" fill="currentColor"/></svg><span class="tile-label">9cr</span></button>
+      <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
+      <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
+     </div>
     </div>
    </div>
   </section>
@@ -547,7 +551,9 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
 
  /* Appearance: faithful ice-blue Theme and Effects surface. */
- .appearance-page{width:100%;max-width:480px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-page{width:calc(100% - 40px);max-width:680px;margin:0 auto;padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-theme-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+ .appearance-theme-stack .appearance-theme-card{width:100%;border-radius:20px}
  .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
  .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
  .appearance-section-heading svg{width:20px;height:20px;flex:none;fill:none;stroke:#006678;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -632,7 +638,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-switch input:focus-visible+.appearance-switch-track{outline:2px solid var(--accent);outline-offset:3px}
  .appearance-chevron{display:grid;place-items:center;flex:none;color:var(--accent)}
  .appearance-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
- @media(max-width:380px){.appearance-page{padding:24px 12px 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
+ @media(max-width:380px){.appearance-page{padding:24px 0 32px}.appearance-effect-row{gap:12px;padding:15px 14px}.appearance-effect-copy small{font-size:12.5px}.appearance-option-grid button{padding-inline:4px}.appearance-option-grid button span{font-size:12px}}
  @media(prefers-reduced-motion:reduce){.appearance-option-grid button,.appearance-effect-row,.appearance-switch-track,.appearance-switch-thumb{transition:none}}
  /* Color-style selection is intentionally local to Appearance. Preserve 9cr's existing site-wide palette. */
  :global(html[data-9cr-outlines="true"] .settings-topbar),:global(html[data-9cr-outlines="true"] .appearance-theme-card),:global(html[data-9cr-outlines="true"] .appearance-effect-row),:global(html[data-9cr-outlines="true"] .setting-row),:global(html[data-9cr-outlines="true"] .account-entry),:global(html[data-9cr-outlines="true"] .close),:global(html[data-9cr-outlines="true"] .search-trigger),:global(html[data-9cr-outlines="true"] .m-toggle),:global(html[data-9cr-outlines="true"] .m-tile){border:1px solid #8ca1a6}
