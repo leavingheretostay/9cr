@@ -36,8 +36,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify Cloudflare Pages build environment
-        run: CF_PAGES=1 NODE_OPTIONS=--use-openssl-ca npm --prefix web-archived run build
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Verify Cloudflare Pages build environment and output path
+        run: npm ci && CF_PAGES=1 NODE_OPTIONS=--use-openssl-ca npm run build
 
       - name: Report web validation failure on the pull request
         if: failure() && github.event_name == 'pull_request'
