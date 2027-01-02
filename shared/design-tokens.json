@@ -1,0 +1,49 @@
+{
+  "name": "9cr-design-system",
+  "version": 1,
+  "source": "Original 9cr tokens informed by the uploaded Morphe Manager UI reference",
+  "principles": {
+    "surfaces": "Use tonal surface levels instead of unrelated translucent panel colours.",
+    "selection": "Use a soft rounded container and clear contrast for selected states.",
+    "settings": "Group related controls into one coherent surface with consistent internal spacing.",
+    "motion": "Use short eased transitions and honour reduced-motion preferences."
+  },
+  "light": {
+    "background": "#FDFCFF",
+    "surface": "#FDFCFF",
+    "surfaceContainerLowest": "#FFFFFF",
+    "surfaceContainerLow": "#F4F3F7",
+    "surfaceContainer": "#EEEDEF",
+    "surfaceContainerHigh": "#E9E8EC",
+    "surfaceContainerHighest": "#E3E2E6",
+    "textPrimary": "#1A1C1E",
+    "textSecondary": "#43474E",
+    "outline": "#73777F",
+    "outlineVariant": "#C3C6CF",
+    "accent": "#005FAC"
+  },
+  "dark": {
+    "background": "#1A1C1E",
+    "surface": "#1A1C1E",
+    "surfaceContainerLowest": "#0C0E11",
+    "surfaceContainerLow": "#1A1C1E",
+    "surfaceContainer": "#1E2022",
+    "surfaceContainerHigh": "#282A2C",
+    "surfaceContainerHighest": "#333537",
+    "textPrimary": "#E3E2E6",
+    "textSecondary": "#C3C6CF",
+    "outline": "#8D9199",
+    "outlineVariant": "#43474E",
+    "accent": "#A4C9FF"
+  },
+  "shape": {
+    "card": 24,
+    "control": 16,
+    "pill": 999
+  },
+  "motion": {
+    "shortMs": 140,
+    "standardMs": 220,
+    "emphasizedMs": 320
+  }
+}
