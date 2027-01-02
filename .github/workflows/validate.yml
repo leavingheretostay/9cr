@@ -31,6 +31,12 @@ jobs:
         run: npm run check
       - name: Build production site
         run: npm run build
+      - name: Set up Cloudflare Pages Node.js runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Cloudflare Pages build environment
+        run: CF_PAGES=1 NODE_OPTIONS=--use-openssl-ca npm run build
 
       - name: Report web validation failure on the pull request
         if: failure() && github.event_name == 'pull_request'
