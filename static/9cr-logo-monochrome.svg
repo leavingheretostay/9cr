@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title">
+  <title id="title">9cr monochrome wordmark</title>
+  <g fill="none" stroke="#17212B" stroke-width="43" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M238 205 C207 175 159 129 159 79 C159 34 211 19 241 59 C270 19 323 34 323 79 C323 132 276 194 190 300"/>
+    <path d="M530 127 C512 95 477 85 443 98 C406 112 385 148 385 192 C385 238 416 270 461 270 C491 270 516 257 535 237"/>
+    <path d="M588 127 C600 103 619 94 639 101 C658 107 665 125 663 146 C681 115 706 96 733 100 C755 103 768 123 763 144 C758 164 737 174 718 164 C705 157 700 141 706 127 C684 153 670 184 670 218 L670 269"/>
+  </g>
+</svg>
