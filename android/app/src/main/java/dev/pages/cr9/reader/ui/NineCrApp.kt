@@ -98,6 +98,8 @@ fun NineCrApp() {
     var colorStyle by rememberSaveable { mutableStateOf(preferences.getString("colorStyle", "material-you") ?: "material-you") }
     var accentHex by rememberSaveable { mutableStateOf(preferences.getString("accentHex", "#A6D9CF") ?: "#A6D9CF") }
     var outlines by rememberSaveable { mutableStateOf(preferences.getBoolean("outlines", true)) }
+    var appSourceColorsEnabled by rememberSaveable { mutableStateOf(preferences.getBoolean("appSourceColorsEnabled", true)) }
+    var cardColorStyle by rememberSaveable { mutableStateOf(preferences.getString("cardColorStyle", "default") ?: "default") }
     var blur by rememberSaveable { mutableStateOf(preferences.getBoolean("blur", true)) }
     var background by rememberSaveable { mutableStateOf(preferences.getString("background", "Random") ?: "Random") }
     var resolvedBackground by remember { mutableStateOf(if (background == "Random") listOf("Ambient", "Minimal").random() else background) }
@@ -108,12 +110,14 @@ fun NineCrApp() {
         } else background
     }
 
-    LaunchedEffect(themeMode, colorStyle, accentHex, outlines, blur, background) {
+    LaunchedEffect(themeMode, colorStyle, accentHex, outlines, appSourceColorsEnabled, cardColorStyle, blur, background) {
         preferences.edit()
             .putString("themeMode", themeMode)
             .putString("colorStyle", colorStyle)
             .putString("accentHex", accentHex)
             .putBoolean("outlines", outlines)
+            .putBoolean("appSourceColorsEnabled", appSourceColorsEnabled)
+            .putString("cardColorStyle", cardColorStyle)
             .putBoolean("blur", blur)
             .putString("background", background)
             .apply()
@@ -207,6 +211,10 @@ fun NineCrApp() {
                         onAccent = { accentHex = it },
                         outlines = outlines,
                         onOutlines = { outlines = it },
+                        appSourceColorsEnabled = appSourceColorsEnabled,
+                        onAppSourceColors = { appSourceColorsEnabled = it },
+                        cardColorStyle = cardColorStyle,
+                        onCardColorStyle = { cardColorStyle = it },
                         blur = blur,
                         onBlur = { blur = it },
                         background = background,
@@ -357,6 +365,10 @@ private fun SettingsScreen(
     onAccent: (String) -> Unit,
     outlines: Boolean,
     onOutlines: (Boolean) -> Unit,
+    appSourceColorsEnabled: Boolean,
+    onAppSourceColors: (Boolean) -> Unit,
+    cardColorStyle: String,
+    onCardColorStyle: (String) -> Unit,
     blur: Boolean,
     onBlur: (Boolean) -> Unit,
     background: String,
@@ -400,15 +412,29 @@ private fun SettingsScreen(
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
-        SettingsGroup("Interface", "Fine-tune the surfaces and visual treatment.", outlines, blur) {
+        SettingsGroup("App and source colours", "Keep each app and source recognisable across your library.", outlines, blur) {
+            ToggleSetting("Use app/source colours", "Use each app's own colour instead of the 9cr accent.",
+                appSourceColorsEnabled, onAppSourceColors)
+        }
+        SettingsGroup("Card colours", "Choose how app and source cards are tinted.", outlines, blur) {
+            OptionRow(listOf("Default", "Accent", "Gradient", "Solid"),
+                cardColorStyle.replaceFirstChar { it.uppercase() }) {
+                onCardColorStyle(it.lowercase())
+            }
+            CardColorPreview(cardColorStyle, appSourceColorsEnabled)
+        }
+        SettingsGroup("Effects", "Fine-tune the visual treatment and backdrop.", outlines, blur) {
             ToggleSetting("Show outlines", "Use subtle edges to separate cards and panels.",
                 outlines, onOutlines)
             SettingDivider()
-            ToggleSetting("Blur surfaces", "Use translucent surfaces where supported.",
+            ToggleSetting("Translucent surfaces", "Let the ambient colour softly show through panels.",
                 blur, onBlur)
-        }
-        SettingsGroup("Background", "Choose a quiet backdrop for the app.", outlines, blur) {
-            OptionRow(listOf("Random", "Ambient", "Minimal", "Off"), background) { onBackground(it) }
+            SettingDivider()
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Background animation", color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleSmall)
+                OptionRow(listOf("Random", "Ambient", "Minimal", "Off"), background) { onBackground(it) }
+            }
         }
         SettingsGroup("Reading experience", "Controls for the native reader will live here.", outlines, blur) {
             FeatureRow("Typography", "Font family, size, line spacing and margins.", Icons.Outlined.MenuBook)
@@ -425,9 +451,12 @@ private fun SettingsGroup(title: String, description: String, outlines: Boolean,
     val scheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = scheme.surfaceVariant.copy(alpha = 0.58f),
+        color = scheme.surfaceVariant.copy(alpha = if (translucent) 0.70f else 1f),
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.42f))
+        border = BorderStroke(
+            if (outlines) 1.dp else 0.dp,
+            if (outlines) scheme.outlineVariant.copy(alpha = 0.55f) else Color.Transparent
+        )
     ) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -500,6 +529,43 @@ private fun AccentGrid(selected: String, onSelect: (String) -> Unit, enabled: Bo
         }
         Text(if (enabled) "Selected: $selected" else "Wallpaper or monochrome colours are currently in control.",
             color = scheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun CardColorPreview(cardStyle: String, appSourceColorsEnabled: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val previewModifier = when (cardStyle.lowercase()) {
+        "accent" -> Modifier.background(scheme.primaryContainer)
+        "gradient" -> Modifier.background(
+            Brush.horizontalGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer))
+        )
+        "solid" -> Modifier.background(scheme.primary)
+        else -> Modifier.background(scheme.surface)
+    }
+    val foreground = if (cardStyle == "solid") scheme.onPrimary else scheme.onSurface
+    Row(
+        modifier = Modifier.fillMaxWidth().height(76.dp)
+            .clip(RoundedCornerShape(18.dp)).then(previewModifier).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
+                .background(if (appSourceColorsEnabled) Color(0xFFFFE3E0) else scheme.surface.copy(alpha = 0.22f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("▶", color = if (appSourceColorsEnabled) Color(0xFFB3261E) else foreground,
+                fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("YouTube", color = foreground, fontWeight = FontWeight.SemiBold)
+            Text(
+                if (appSourceColorsEnabled) "Original source colour" else "9cr accent colour",
+                color = foreground.copy(alpha = 0.76f),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
     }
 }
 
