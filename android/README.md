@@ -1,12 +1,12 @@
 # 9cr Android
 
-A native Android application built with Kotlin and Jetpack Compose, not a WebView of the live website.
+The Android app hosts the live 9cr website in a hardened WebView and exposes a small, origin-restricted native bridge for Android Material You colours.
 
-## Design direction
+## Material You integration
 
-The visual direction takes broad inspiration from the calm, polished experience the owner admires in Morphe: dark canvas, restrained luminous accents, minimal chrome, generous spacing, subtle surfaces and fluid transitions. All 9cr layouts, colours and assets are original; Morphe source code, branding and proprietary artwork are not copied.
+On Android 12 and newer, the native bridge reads the platform's wallpaper-derived dynamic light or dark colour scheme through AndroidX Compose Material 3. The website requests the matching scheme when its Material You appearance is selected, applies the resulting roles to its CSS design tokens, and synchronises the Android status/navigation bars to the page surface.
 
-The first milestone establishes native Home, Library and Settings destinations. The Library is intentionally an honest foundation screen. EPUB import, local catalogue, reading progress and the native reader follow as independently testable milestones.
+On Android versions before 12, the bridge supplies a Material 3 fallback palette. The live website remains available in the regular browser; wallpaper-derived colours are available only inside the 9cr Android app because ordinary websites cannot read Android's private dynamic colour resources.
 
 ## Build
 
@@ -16,6 +16,4 @@ Requirements: Android SDK 35, JDK 17 or newer, Gradle 8.9.
 gradle -p android testDebugUnitTest assembleDebug
 ```
 
-Generate the standard local wrapper once with `cd android && gradle wrapper --gradle-version 8.9`, then use `./gradlew testDebugUnitTest assembleDebug`.
-
-CI builds a debug APK for review. It is not a Play Store release and is not production-signed.
+The app loads https://9cr.pages.dev. JavaScript is enabled for the site, file/content access is disabled, mixed content is blocked, and only the 9cr origin can remain inside the app. Other web links are handed to the system browser.
