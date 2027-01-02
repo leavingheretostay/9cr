@@ -13,8 +13,29 @@
  function unlock(){const now=Date.now();if(now-lastTap>1500)taps=0;lastTap=now;if(++taps>=7){taps=0;matrixUnlocked=true;preferences.update(p=>({...p,background:'matrix'}));}}
 
  onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();syncNativeAppearance();const themeObserver=new MutationObserver(syncNativeAppearance);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});const bridgeReady=()=>syncNativeAppearance();const colorScheme=window.matchMedia('(prefers-color-scheme: dark)');colorScheme.addEventListener('change',syncNativeAppearance);window.addEventListener('9cr:native-bridge-ready',bridgeReady);let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;themeObserver.disconnect();colorScheme.removeEventListener('change',syncNativeAppearance);window.removeEventListener('9cr:native-bridge-ready',bridgeReady);unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
- async function open(){if(!dialog.open){dialog.showModal();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));await tick();dialog.querySelector<HTMLElement>('[data-close]')?.focus();}}
- function close(){if(picker){picker=false;return;}if(tab!=='home'){tab='home';return;}dialog.close();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));trigger?.focus();}
+ async function open(){
+  await tick();
+  if(!dialog||dialog.open)return;
+  try{
+   if(typeof dialog.showModal==='function')dialog.showModal();
+   else dialog.setAttribute('open','');
+  }catch{
+   // Older Android System WebView builds may expose dialog without a working showModal implementation.
+   dialog.setAttribute('open','');
+  }
+  window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));
+  await tick();
+  dialog.querySelector<HTMLElement>('[data-close]')?.focus();
+ }
+ function close(){
+  if(picker){picker=false;return;}
+  if(tab!=='home'){tab='home';return;}
+  if(!dialog)return;
+  try{if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
+  catch{dialog.removeAttribute('open');}
+  window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));
+  trigger?.focus();
+ }
 
  function changeTheme(event:Event){const value=(event.currentTarget as HTMLSelectElement).value;if(value==='system'||value==='light'||value==='dark')preferences.update(p=>({...p,theme:value as Theme}));}
 
@@ -89,7 +110,7 @@
   if(bridge&&surface&&/^#[0-9a-f]{6}$/i.test(surface)){
    const hex=surface.slice(1),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
    const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
-   bridge.setSystemBarColors(surface,luminance>0.62);
+   try{bridge.setSystemBarColors(surface,luminance>0.62);}catch(error){console.warn('9cr could not synchronise Android system bars.',error);}
   }
  }
  function applyAppearancePreferences(){
@@ -313,6 +334,7 @@
  </div>
 </dialog>
 <style>
+ dialog[open]{display:block}
  dialog{--panel:var(--bg-color);--line:color-mix(in srgb,var(--text-secondary) 22%,transparent);--muted:var(--text-secondary);--surface:color-mix(in srgb,var(--bg-color) 93%,var(--text-secondary));position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;background:var(--bg-color,#fff);color:var(--text-primary);padding:0;z-index:10000;font-family:Inter,system-ui,sans-serif;letter-spacing:normal}
  dialog::backdrop{background:var(--bg-color,#fff)}
  .shell{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;height:100dvh;max-height:none}.settings-topbar{position:sticky;top:0;z-index:5;flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:88px;padding:18px 28px 17px;border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--surface) 92%,var(--bg-color));box-shadow:0 2px 10px rgba(0,0,0,.055);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}.header-title-wrap{flex:1;min-width:0}.settings-topbar h2{font-size:25px;line-height:1.2;letter-spacing:-.035em;margin:0;font-weight:700}.header-title-wrap.searching{display:flex;min-width:0}.header-search-wrap{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-color) 82%,transparent);color:var(--muted)}.header-search-wrap:focus-within{border-color:color-mix(in srgb,var(--accent) 58%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}.header-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font:400 14px Inter,system-ui,sans-serif}.header-search-wrap input::placeholder{color:var(--muted)}.header-search-clear{flex:none;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 4px}.header-actions{display:flex;align-items:center;gap:10px;flex:none}.search-trigger{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--text-secondary) 10%,transparent);color:var(--text-primary);transition:background 160ms,transform 160ms}.search-trigger:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)}.search-trigger:active{transform:scale(.96)}.eyebrow{font-size:10px;letter-spacing:.16em;opacity:.55}h2{font-size:28px;letter-spacing:-.04em;margin:5px 0 0}h3{font-size:24px;letter-spacing:-.03em;margin:0 0 6px}p{opacity:.65;font-size:14px;margin:0 0 26px}button{font:inherit;color:inherit;cursor:pointer}.close{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent}.close:hover{background:var(--line)}
