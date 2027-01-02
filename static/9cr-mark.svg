@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
-  <title id="title">9cr heart nine mark</title>
-  <defs><linearGradient id="brand" x1="38" y1="30" x2="218" y2="224" gradientUnits="userSpaceOnUse"><stop stop-color="#2458E8"/><stop offset=".52" stop-color="#08B9D5"/><stop offset="1" stop-color="#16BE78"/></linearGradient></defs>
-  <path d="M128 218 C91 181 47 143 47 93 C47 52 96 38 128 83 C160 38 209 52 209 93 C209 139 166 181 112 226" fill="none" stroke="url(#brand)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-labelledby="title desc">
+  <title id="title">9cr heart-nine symbol</title>
+  <desc id="desc">A single heart outline whose right side flows into the descending stroke of the number nine.</desc>
+  <defs><linearGradient id="brand" x1="65" y1="55" x2="300" y2="315" gradientUnits="userSpaceOnUse"><stop stop-color="#0754E8"/><stop offset=".5" stop-color="#08B9D5"/><stop offset="1" stop-color="#12C987"/></linearGradient></defs>
+  <path d="M205 206 C174 176 126 130 126 80 C126 35 178 20 208 60 C237 20 290 35 290 80 C290 133 243 195 157 301" fill="none" stroke="url(#brand)" stroke-width="43" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
