@@ -176,10 +176,16 @@ fun NineCrApp() {
         ) { innerPadding ->
             AnimatedContent(
                 targetState = selected,
-                modifier = Modifier.padding(innerPadding).background(
-                    if (resolvedBackground == "Ambient") Brush.radialGradient(
-                        colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)
-                    ) else scheme.background
+                modifier = Modifier.padding(innerPadding).then(
+                    if (resolvedBackground == "Ambient") {
+                        Modifier.background(
+                            Brush.radialGradient(
+                                colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)
+                            )
+                        )
+                    } else {
+                        Modifier.background(scheme.background)
+                    }
                 ),
                 transitionSpec = {
                     fadeIn(tween(220)).togetherWith(fadeOut(tween(140)))
