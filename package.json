@@ -6,6 +6,6 @@
   "scripts": {
     "dev": "npm --prefix web-archived run dev",
     "check": "npm --prefix web-archived ci && npm --prefix web-archived run check",
-    "build": "npm --prefix web-archived ci && npm --prefix web-archived run build"
+    "build": "npm --prefix web-archived ci && npm --prefix web-archived run build && node scripts/prepare-cloudflare-output.mjs"
   }
 }
