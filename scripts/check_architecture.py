@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = [
-    "web-archived/src/routes/+page.svelte", "web-archived/package.json",
+    "src/routes/+page.svelte", "package.json",
     "android/settings.gradle.kts", "android/app/build.gradle.kts",
     "android/app/src/main/AndroidManifest.xml",
     "shared/contracts/book.schema.json",
@@ -17,4 +17,4 @@ if missing:
     for path in missing:
         print(f" - {path}")
     sys.exit(1)
-print("Architecture check passed: archived web source preserved; Android, shared contracts and scripts are present.")
+print("Architecture check passed: web source preserved; Android, shared contracts and scripts are present.")
