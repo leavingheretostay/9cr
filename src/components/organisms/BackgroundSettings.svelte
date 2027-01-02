@@ -159,21 +159,32 @@
  function applyNativeMaterialYouPalette(palette:Record<string,string>,darkMode:boolean){
   if(colorStyle!=='material-you')return;
   const root=document.documentElement;
+  const surface=palette.surface||palette.background;
+  const surfaceVariant=palette.surfaceVariant||surface;
   const tokens:Record<string,string>={
-   '--text-primary':palette.onSurface,
-   '--text-secondary':palette.onSurfaceVariant,
+   '--text-primary':palette.onSurface||palette.onBackground,
+   '--text-secondary':palette.onSurfaceVariant||palette.onBackground,
    '--accent':palette.primary,
    '--accent-opacity':palette.primary+'2A',
    '--primary':palette.primary,
    '--secondary':palette.secondary,
    '--tertiary':palette.tertiary,
-   '--bg-color':palette.background,
-   '--elevation-one':palette.surfaceVariant,
-   '--elevation-two':palette.surface,
-   '--elevation-three':palette.outlineVariant,
-   '--elevation-four':palette.surfaceVariant,
-   '--elevation-five':palette.surface,
-   '--elevation-six':palette.outline
+   '--bg-color':palette.background||surface,
+   '--surface':surface,
+   '--surface-variant':surfaceVariant,
+   '--outline':palette.outline||palette.outlineVariant,
+   '--outline-variant':palette.outlineVariant||palette.outline,
+   '--surface-container-lowest':palette.surfaceContainerLowest||surface,
+   '--surface-container-low':palette.surfaceContainerLow||surfaceVariant,
+   '--surface-container':palette.surfaceContainer||surfaceVariant,
+   '--surface-container-high':palette.surfaceContainerHigh||surfaceVariant,
+   '--surface-container-highest':palette.surfaceContainerHighest||surfaceVariant,
+   '--elevation-one':palette.surfaceContainerLow||surfaceVariant,
+   '--elevation-two':palette.surfaceContainer||surface,
+   '--elevation-three':palette.surfaceContainerHigh||surfaceVariant,
+   '--elevation-four':palette.surfaceContainerHighest||surfaceVariant,
+   '--elevation-five':palette.surfaceContainerHighest||surfaceVariant,
+   '--elevation-six':palette.surfaceVariant||surface
   };
   for(const [name,value] of Object.entries(tokens)){if(value)root.style.setProperty(name,value);}
   root.style.colorScheme=darkMode?'dark':'light';
@@ -202,7 +213,7 @@
    catch(error){console.warn('9cr could not request Android Material You colours.',error);}
   }else{
    root.removeAttribute('data-9cr-native-material-you');
-   for(const name of ['--text-primary','--text-secondary','--primary','--secondary','--tertiary','--bg-color','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
+   for(const name of ['--text-primary','--text-secondary','--primary','--secondary','--tertiary','--bg-color','--surface','--surface-variant','--outline','--outline-variant','--surface-container-lowest','--surface-container-low','--surface-container','--surface-container-high','--surface-container-highest','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
    if(colorStyle!=='morphe'){root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
    root.style.removeProperty('color-scheme');
   }
