@@ -25,9 +25,15 @@ import dev.pages.cr9.reader.ui.NineCrApp
 import dev.pages.cr9.reader.ui.theme.NineCrTheme
 import org.json.JSONObject
 
-private const val NINECR_URL = "https://9cr.pages.dev/"
+// Debug builds load this PR branch preview so the Android wallpaper palette bridge
+// can be tested against the exact web changes in the pull request. Release builds
+// always use the production website.
+private const val NINECR_DEBUG_PREVIEW_URL = "https://fix-material-you-tonal-palet.9cr.pages.dev/"
+private const val NINECR_PRODUCTION_URL = "https://9cr.pages.dev/"
 private const val NINECR_HOST = "9cr.pages.dev"
+private const val NINECR_PREVIEW_HOST = "fix-material-you-tonal-palet.9cr.pages.dev"
 private const val NINECR_ORIGIN = "https://9cr.pages.dev"
+private const val NINECR_PREVIEW_ORIGIN = "https://fix-material-you-tonal-palet.9cr.pages.dev"
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -42,6 +48,8 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = true
         }
 
+        val appUrl = if (BuildConfig.DEBUG) NINECR_DEBUG_PREVIEW_URL else NINECR_PRODUCTION_URL
+
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -54,7 +62,7 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
-                    if (uri.scheme == "https" && uri.host == NINECR_HOST) return false
+                    if (uri.scheme == "https" && (uri.host == NINECR_HOST || uri.host == NINECR_PREVIEW_HOST)) return false
                     if (uri.scheme == "https" || uri.scheme == "http") {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         return true
@@ -64,7 +72,7 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
-                    if (Uri.parse(url).host == NINECR_HOST) {
+                    if (Uri.parse(url).host == NINECR_HOST || Uri.parse(url).host == NINECR_PREVIEW_HOST) {
                         view.evaluateJavascript(
                             "window.dispatchEvent(new Event('9cr:native-bridge-ready'));",
                             null
@@ -77,7 +85,7 @@ class MainActivity : ComponentActivity() {
         installOriginRestrictedBridge()
         setContentView(webView)
         if (savedInstanceState == null) {
-            webView.loadUrl(NINECR_URL)
+            webView.loadUrl(appUrl)
         } else {
             webView.restoreState(savedInstanceState)
         }
@@ -100,10 +108,10 @@ class MainActivity : ComponentActivity() {
         WebViewCompat.addWebMessageListener(
             webView,
             "Android9cr",
-            setOf(NINECR_ORIGIN),
+            setOf(NINECR_ORIGIN, NINECR_PREVIEW_ORIGIN),
             WebViewCompat.WebMessageListener { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
                 // The origin allow-list is enforced by WebView; require the top-level frame too.
-                if (isMainFrame && sourceOrigin.scheme == "https" && sourceOrigin.host == NINECR_HOST) {
+                if (isMainFrame && sourceOrigin.scheme == "https" && (sourceOrigin.host == NINECR_HOST || sourceOrigin.host == NINECR_PREVIEW_HOST)) {
                     handleBridgeMessage(message.data, replyProxy)
                 }
             }
@@ -158,6 +166,13 @@ class MainActivity : ComponentActivity() {
             result.put("onSurface", palette.onSurface.toHex())
             result.put("surfaceVariant", palette.surfaceVariant.toHex())
             result.put("onSurfaceVariant", palette.onSurfaceVariant.toHex())
+            result.put("surfaceContainerLowest", palette.surfaceContainerLowest.toHex())
+            result.put("surfaceContainerLow", palette.surfaceContainerLow.toHex())
+            result.put("surfaceContainer", palette.surfaceContainer.toHex())
+            result.put("surfaceContainerHigh", palette.surfaceContainerHigh.toHex())
+            result.put("surfaceContainerHighest", palette.surfaceContainerHighest.toHex())
+            result.put("surfaceDim", palette.surfaceDim.toHex())
+            result.put("surfaceBright", palette.surfaceBright.toHex())
             result.put("outline", palette.outline.toHex())
             result.put("outlineVariant", palette.outlineVariant.toHex())
             result.put("error", palette.error.toHex())
@@ -175,6 +190,13 @@ class MainActivity : ComponentActivity() {
             result.put("onSurface", if (darkMode) "#E6E0E9" else "#1D1B20")
             result.put("surfaceVariant", if (darkMode) "#49454F" else "#E7E0EC")
             result.put("onSurfaceVariant", if (darkMode) "#CAC4D0" else "#49454F")
+            result.put("surfaceContainerLowest", if (darkMode) "#0F0D13" else "#FFFFFF")
+            result.put("surfaceContainerLow", if (darkMode) "#1D1B20" else "#F7F2FA")
+            result.put("surfaceContainer", if (darkMode) "#211F26" else "#F3EDF7")
+            result.put("surfaceContainerHigh", if (darkMode) "#2B2930" else "#ECE6F0")
+            result.put("surfaceContainerHighest", if (darkMode) "#36343B" else "#E6E0E9")
+            result.put("surfaceDim", if (darkMode) "#141218" else "#DED8E1")
+            result.put("surfaceBright", if (darkMode) "#3B383E" else "#FFFBFE")
             result.put("outline", if (darkMode) "#938F99" else "#79747E")
             result.put("outlineVariant", if (darkMode) "#49454F" else "#CAC4D0")
             result.put("error", if (darkMode) "#F2B8B5" else "#B3261E")
