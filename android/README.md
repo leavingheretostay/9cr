@@ -25,7 +25,7 @@ Introduce packages or Gradle modules when there is working functionality to own;
 
 `LegacyWebActivity` temporarily opens the existing deployed website. It is not the launcher or the target architecture. Keep it until the native replacements have passed their feature acceptance checks and the owner approves the final cutover.
 
-Do not move the web source, assets or build configuration until:
+The web source, assets and build configuration are now preserved under `../web-archived/`. Do not delete or rewrite that archive until:
 1. The native app no longer depends on the deployed website for required features.
 2. EPUB import, reading, progress, bookmarks, annotations and RTL behavior have been verified.
 3. The website archive and download landing page build from their intended locations.

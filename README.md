@@ -12,7 +12,7 @@ Not just about me anymore. Come in, press play, read, stay a while, and leave yo
 
 ```text
 9cr/
-├── android/app/src/main/java/dev/pages/cr9/reader/
+├── android/app/src/main/java/dev/pages/_9cr/reader/
 │   ├── data/             # Local/remote data sources and repositories
 │   ├── domain/           # Models and use cases
 │   ├── di/               # Dependency wiring
@@ -26,7 +26,7 @@ Not just about me anymore. Come in, press play, read, stay a while, and leave yo
 ├── supabase/             # Database migrations and Edge Functions
 ├── docs/                 # Architecture, standards and migration notes
 ├── scripts/              # Validation and build helpers
-├── src/ and static/       # Existing website, preserved during migration
+├── web-archived/         # Complete preserved SvelteKit website and assets
 └── .github/              # CI and repository automation
 ```
 
@@ -63,7 +63,7 @@ The repository organisation and selected design approaches were informed by stud
 
 The native Android launcher, Compose shell and compatibility activity exist. Files under the feature/data/domain structure are architecture scaffolds; they do not claim that the corresponding feature has been implemented. The native library, full EPUB reader, settings migration and feature parity remain work in progress.
 
-The website is currently in maintenance mode. Preserve its source and assets until the Android replacement and later download landing page have been verified. Do not move or delete web source as part of this Android architecture scaffold.
+The existing SvelteKit website, static assets, EPUBs and build configuration are preserved under `web-archived/`. The repository-root package scripts forward build/check commands to that archived project; the native Android app is developed independently.
 
 ## Build and checks
 

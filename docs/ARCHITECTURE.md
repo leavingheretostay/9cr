@@ -4,13 +4,13 @@
 
 The Android launcher is a native Kotlin + Jetpack Compose shell with Home, Library and Settings destinations. `LegacyWebActivity` remains a temporary compatibility route for web experiences that do not yet have native equivalents. The native library, EPUB engine, persistent reading state and full feature parity are not complete.
 
-The SvelteKit website source remains at the repository root in `src/` and `static/`; it is preserved while native migration proceeds. The website is currently in maintenance mode. Do not move the web project or alter Cloudflare deployment settings in this architecture-only change.
+The complete SvelteKit website and its static assets, EPUBs, dependency manifests and build configuration are preserved under `web-archived/`. The root package scripts forward web build and check commands to that directory.
 
 ## Android source layout
 
 ```text
 android/app/src/
-└── main/java/dev/pages/cr9/reader/
+└── main/java/dev/pages/_9cr/reader/
     ├── data/{local,remote,repository}/
     ├── domain/{model,usecase}/
     ├── di/
@@ -50,13 +50,12 @@ Original 9cr-authored source files carry the standard 9cr copyright header. Use 
 
 ## Web migration boundary
 
-1. Keep root `src/`, `static/`, package files and deployment inputs intact while native features are built.
+1. Keep the full legacy web project intact under `web-archived/` while native features are built.
 2. Verify native parity for required Android experiences.
-3. Move the complete web app and build inputs into `web/legacy/` in a separate migration PR.
-4. Build the independent Android-download landing page under `web/landing/`.
-5. Update Cloudflare Pages, CI, scripts, paths and documentation together.
-6. Verify both the archived web build and a native Android build that no longer depends on the deployed website.
-7. Keep rollback instructions and the legacy archive permanently.
+3. Build the independent Android-download landing page separately when approved.
+4. Keep Cloudflare Pages, CI and the root build wrapper pointed at the archived project until the landing page is ready.
+5. Verify the archived web build and a native Android build that no longer depends on the deployed website.
+6. Keep rollback instructions and the legacy archive permanently.
 
 ## Security
 
