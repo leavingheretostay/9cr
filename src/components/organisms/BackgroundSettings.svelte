@@ -173,7 +173,7 @@
  </div>
  <div class="group extra"><div class="group-title">LIGHTING &amp; PAGE TURN</div>
   <div class="range-setting"><span class="range-setting-header"><strong>Brightness</strong><output>{readerPrefs.bright}%</output></span><div class="slider-row"><button class="stepper-btn" type="button" aria-label="Decrease brightness" on:click={()=>stepReaderPreference('bright',-1,30,100)}>−</button><div class="range-wrap"><input class="slider-input" aria-label="Brightness" type="range" min="30" max="100" step="1" value={readerPrefs.bright} style={`--pct:${((readerPrefs.bright-30)/70)*100}%`} on:input={e=>updateReaderPreference('bright',Number(e.currentTarget.value))}/></div><button class="stepper-btn" type="button" aria-label="Increase brightness" on:click={()=>stepReaderPreference('bright',1,30,100)}>+</button></div></div>
-  <label class="setting-row"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.book}</svg></span><span class="row-copy"><strong>3D page-turn effect</strong><small>Use the page curl transition when turning pages.</small></span><input type="checkbox" role="switch" checked={readerPrefs.curlEffect} on:change={e=>updateReaderPreference('curlEffect',e.currentTarget.checked)}/></label>
+  <label class="setting-row reader-page-turn-card"><span class="row-icon"><svg viewBox="0 0 24 24" aria-hidden="true">{@html iconPaths.book}</svg></span><span class="row-copy"><strong>3D page-turn effect</strong><small>Use the page curl transition when turning pages.</small></span><input type="checkbox" role="switch" checked={readerPrefs.curlEffect} on:change={e=>updateReaderPreference('curlEffect',e.currentTarget.checked)}/></label>
  </div>
  {:else if tab==='motion'}
  <p class="page-intro">Control how the background moves and responds across the interface.</p>
@@ -392,17 +392,18 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .slider-input:focus-visible{outline:none}
 @media(max-width:420px){.range-setting{padding:15px 14px 13px}.slider-row{gap:8px}}
 @media(prefers-reduced-motion:reduce){.range-setting,.stepper-btn,.slider-input,.slider-input::-webkit-slider-thumb,.slider-input::-moz-range-thumb{transition:none}}
-/* Reader setting canvases: clean unified surfaces without separator rules. */
-.group:has(.reader-choice-block){padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
-.group:has(.reader-choice-block) .group-title{padding:16px 18px 4px}
-.group:has(.reader-choice-block) .reader-choice-block{background:transparent}
-.group:has(.reader-choice-block) .range-setting{border-left:0;border-right:0;border-radius:0;background:transparent}
-.group:has(.reader-choice-block) .range-setting:first-of-type{border-top:0}
-.group.extra{padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);overflow:hidden}
-.group.extra .group-title{padding:16px 18px 4px}
-.group.extra .range-setting{border:0;border-radius:0;background:transparent;padding:16px 18px 14px}
-.group.extra .setting-row{border-top:0;border-radius:0;padding:16px 18px 18px}
-.group.extra .range-setting + .setting-row{margin-top:0}
+/* Independent Reader canvases: each preference gets its own complete rounded surface. */
+.group:has(.reader-choice-block){display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.group:has(.reader-choice-block) .group-title{padding:0 4px 2px}
+.group:has(.reader-choice-block) .reader-choice-block{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.group:has(.reader-choice-block) .range-setting{border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface)}
+.group:has(.reader-choice-block) .range-setting:first-of-type{border-top:1px solid var(--line);border-radius:20px 20px 4px 4px}
+.group:has(.reader-choice-block) .range-setting:last-of-type{border-radius:4px 4px 20px 20px}
+.group.extra{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.group.extra .group-title{padding:0 4px 2px}
+.group.extra .range-setting{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:16px 18px 14px}
+.group.extra .reader-page-turn-card{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:16px 18px}
+.group.extra .setting-row+.setting-row{border-top:0}
 
 
 
