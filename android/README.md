@@ -1,19 +1,53 @@
 # 9cr Android
 
-The Android app hosts the live 9cr website in a hardened WebView and exposes a small, origin-restricted native bridge for Android Material You colours.
+## Current status
 
-## Material You integration
+The current Android baseline is a Kotlin Activity hosting the deployed 9cr website in a hardened WebView. An origin-restricted bridge supplies Android Material You color roles and synchronizes system bars.
 
-On Android 12 and newer, the native bridge reads the platform's wallpaper-derived dynamic light or dark colour scheme through AndroidX Compose Material 3. The website requests the matching scheme when its Material You appearance is selected, applies the resulting roles to its CSS design tokens, and synchronises the Android status/navigation bars to the page surface.
+This is a transitional implementation, **not the final native app**. The native migration is tracked in [Native Android migration](../docs/NATIVE-ANDROID-MIGRATION.md). Until the migration and release gates are complete, the WebView remains necessary for the current production Android experience.
 
-On Android versions before 12, the bridge supplies a Material 3 fallback palette. The live website remains available in the regular browser; wallpaper-derived colours are available only inside the 9cr Android app because ordinary websites cannot read Android's private dynamic colour resources.
+## Target
 
-## Build
+The target Android application is a standalone Kotlin + Jetpack Compose application. Its primary screens, navigation, settings, library and EPUB reader must be native. It must not load the remote website as its primary UI.
 
-Requirements: Android SDK 35, JDK 17 or newer, Gradle 8.9.
+The intended package boundaries are:
+
+- `app` — application entry point, navigation and dependency wiring.
+- `core/designsystem` — 9cr Material 3 theme, color roles, typography, shapes and reusable components.
+- `core/data` — repositories and data sources.
+- `core/datastore` — preferences and reading progress persistence.
+- `feature/home` — native home and discovery.
+- `feature/library` — local and catalogue book management.
+- `feature/reader` — EPUB reading, pagination, settings, bookmarks, highlights and notes.
+- `feature/settings` — appearance, reader and app preferences.
+- Additional feature modules are introduced only when their requirements and ownership are clear.
+
+This is the target organization, not a claim that these modules already exist.
+
+## Current build requirements
+
+- JDK 17 or newer
+- Android SDK 35
+- Gradle 8.9
+- Kotlin 2.0.21
+- Android Gradle Plugin 8.7.3
+
+Build the current baseline with:
 
 ```sh
 gradle -p android testDebugUnitTest assembleDebug
 ```
 
-The app loads https://9cr.pages.dev. JavaScript is enabled for the site, file/content access is disabled, mixed content is blocked, and only the 9cr origin can remain inside the app. Other web links are handed to the system browser.
+The current release build loads `https://9cr.pages.dev`; debug builds may use the configured preview origin. Do not remove those origins or change release loading until the native implementation is complete and the cutover is explicitly approved.
+
+## Native acceptance gates
+
+A native screen is not considered complete merely because it renders. Each feature needs:
+1. A defined behavior and acceptance checklist.
+2. Loading, empty, error and offline states where relevant.
+3. Persistence and process-recreation behavior where applicable.
+4. Accessibility, dynamic text, RTL and reduced-motion coverage.
+5. Unit/UI tests and a successful Android build.
+6. A documented migration path for data previously stored by the website.
+
+See [Architecture](../docs/ARCHITECTURE.md) and [Native Android migration](../docs/NATIVE-ANDROID-MIGRATION.md).
