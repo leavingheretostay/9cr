@@ -6,8 +6,6 @@ const config = {
   preprocess: preprocess(),
   kit: {
     adapter: adapter(),
-    // Keep the existing Cloudflare Pages output path at repository root.
-    outDir: '../.svelte-kit'
   }
 };
 
