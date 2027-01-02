@@ -25,9 +25,15 @@ import dev.pages.cr9.reader.ui.NineCrApp
 import dev.pages.cr9.reader.ui.theme.NineCrTheme
 import org.json.JSONObject
 
-private const val NINECR_URL = "https://9cr.pages.dev/"
+// Debug builds load this PR branch preview so the Android wallpaper palette bridge
+// can be tested against the exact web changes in the pull request. Release builds
+// always use the production website.
+private const val NINECR_DEBUG_PREVIEW_URL = "https://fix-material-you-tonal-palet.9cr.pages.dev/"
+private const val NINECR_PRODUCTION_URL = "https://9cr.pages.dev/"
 private const val NINECR_HOST = "9cr.pages.dev"
+private const val NINECR_PREVIEW_HOST = "fix-material-you-tonal-palet.9cr.pages.dev"
 private const val NINECR_ORIGIN = "https://9cr.pages.dev"
+private const val NINECR_PREVIEW_ORIGIN = "https://fix-material-you-tonal-palet.9cr.pages.dev"
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
@@ -42,6 +48,8 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightNavigationBars = true
         }
 
+        val appUrl = if (BuildConfig.DEBUG) NINECR_DEBUG_PREVIEW_URL else NINECR_PRODUCTION_URL
+
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -54,7 +62,7 @@ class MainActivity : ComponentActivity() {
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val uri = request.url
-                    if (uri.scheme == "https" && uri.host == NINECR_HOST) return false
+                    if (uri.scheme == "https" && (uri.host == NINECR_HOST || uri.host == NINECR_PREVIEW_HOST)) return false
                     if (uri.scheme == "https" || uri.scheme == "http") {
                         startActivity(Intent(Intent.ACTION_VIEW, uri))
                         return true
@@ -64,7 +72,7 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     super.onPageFinished(view, url)
-                    if (Uri.parse(url).host == NINECR_HOST) {
+                    if (Uri.parse(url).host == NINECR_HOST || Uri.parse(url).host == NINECR_PREVIEW_HOST) {
                         view.evaluateJavascript(
                             "window.dispatchEvent(new Event('9cr:native-bridge-ready'));",
                             null
@@ -77,7 +85,7 @@ class MainActivity : ComponentActivity() {
         installOriginRestrictedBridge()
         setContentView(webView)
         if (savedInstanceState == null) {
-            webView.loadUrl(NINECR_URL)
+            webView.loadUrl(appUrl)
         } else {
             webView.restoreState(savedInstanceState)
         }
@@ -100,7 +108,7 @@ class MainActivity : ComponentActivity() {
         WebViewCompat.addWebMessageListener(
             webView,
             "Android9cr",
-            setOf(NINECR_ORIGIN),
+            setOf(NINECR_ORIGIN, NINECR_PREVIEW_ORIGIN),
             WebViewCompat.WebMessageListener { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
                 // The origin allow-list is enforced by WebView; require the top-level frame too.
                 if (isMainFrame && sourceOrigin.scheme == "https" && sourceOrigin.host == NINECR_HOST) {
