@@ -397,8 +397,6 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .group:has(.reader-choice-block) .group-title{padding:0 4px 2px}
 .group:has(.reader-choice-block) .reader-choice-block{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
 .group:has(.reader-choice-block) .range-setting{border-left:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface)}
-.group:has(.reader-choice-block) .range-setting:first-of-type{border-top:1px solid var(--line);border-radius:20px 20px 4px 4px}
-.group:has(.reader-choice-block) .range-setting:last-of-type{border-radius:4px 4px 20px 20px}
 .group.extra{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:transparent;overflow:visible}
 .group.extra .group-title{padding:0 4px 2px}
 .group.extra .range-setting{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:16px 18px 14px}
