@@ -411,7 +411,6 @@
      <span class="appearance-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
     </button>
    </div>
-     </div>
    </section>
    <section class="appearance-section" aria-labelledby="appearance-canvas-heading">
     <div class="appearance-section-heading" id="appearance-canvas-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span>Canvas finish</span></div>
