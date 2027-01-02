@@ -62,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.pages._9cr.reader.data.local.EpubParser
 import dev.pages._9cr.reader.domain.model.EpubDocument
 import dev.pages._9cr.reader.ui.theme.NineCrTheme
@@ -280,7 +281,7 @@ private fun NativeReader(book: EpubDocument, chapterIndex: Int, onPrevious: () -
         Text(chapter.title.replace('-', ' ').replace('_', ' '), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         HorizontalDivider()
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            Text(chapter.text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = textScale.dp), lineHeight = (textScale * 1.65).dp)
+            Text(chapter.text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = textScale.sp), lineHeight = (textScale * 1.65).sp)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             OutlinedButton(onClick = onPrevious, enabled = chapterIndex > 0) { Text("Previous") }
