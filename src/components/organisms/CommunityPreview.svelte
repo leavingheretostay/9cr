@@ -30,6 +30,7 @@
       }
 
       try {
+        // updated_at advances when moderation publishes the collection, so the newest approved drop wins.
         const { data: collection, error: collectionError } = await supabase
           .from('museum_collections')
           .select('id,title,description,created_at,updated_at')
