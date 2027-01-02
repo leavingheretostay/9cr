@@ -241,4 +241,5 @@
 .museum-note>small{margin-top:auto;padding-top:2rem;color:var(--text-secondary);font-size:.68rem;line-height:1.5}
 @media(max-width:760px){.drop-gallery{grid-template-columns:1fr;gap:.85rem}.latest-museum-art{min-height:clamp(14rem,62vw,22rem)}.museum-note{min-height:0;padding:1.4rem}.museum-note>small{padding-top:1.4rem}}
 
+@media(max-width:430px){.drop-gallery{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr;width:100%;margin:0;padding:0;overflow:visible;scroll-snap-type:none}.drop-card{width:100%}}
 </style>
