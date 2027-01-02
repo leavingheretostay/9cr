@@ -375,10 +375,11 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
  /* 9cr-specific customization panel, scoped to this tab so other styles remain untouched. */
  .appearance-ninecr-panel{display:flex;flex-direction:column;gap:14px;min-width:0}
- .appearance-ninecr-card{display:flex;flex-direction:column;gap:14px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
- .appearance-ninecr-heading{margin:0;color:var(--text-primary);font-size:14.5px;font-weight:600;letter-spacing:-.01em}
- .appearance-swatch-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
- .appearance-swatch{appearance:none;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;border:2px solid transparent;border-radius:10px;padding:0;cursor:pointer;transition:border-radius 220ms cubic-bezier(.2,.85,.25,1),transform 140ms ease,box-shadow 180ms ease}
+ .appearance-ninecr-card{display:flex;flex-direction:column;gap:18px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:22px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
+ .appearance-ninecr-card[aria-label="Accent color"]{padding:22px;gap:20px}
+ .appearance-ninecr-heading{margin:0;color:var(--text-primary);font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+ .appearance-swatch-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .appearance-swatch{appearance:none;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.12;border:2px solid transparent;border-radius:12px;padding:0;cursor:pointer;transition:border-radius 220ms cubic-bezier(.2,.85,.25,1),transform 140ms ease,box-shadow 180ms ease}
  .appearance-swatch:active{transform:scale(.95)}
  .appearance-swatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
  .appearance-swatch-clear,.appearance-swatch-custom{background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-secondary);border-color:var(--line)}
@@ -410,7 +411,8 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-card-style-grid button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .appearance-card-style-grid button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600}
  .appearance-ninecr-helper{margin:0;padding-left:2px;color:var(--text-secondary);font-size:12.5px}
- @media(max-width:380px){.appearance-ninecr-card{padding:14px}.appearance-swatch-grid{gap:8px}.appearance-ninecr-row-sub{font-size:12px}.appearance-card-style-grid button{min-height:62px}}
+ @media(max-width:480px){.appearance-ninecr-card{padding:17px}.appearance-ninecr-card[aria-label="Accent color"]{padding:20px}.appearance-swatch-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.appearance-ninecr-row-sub{font-size:12px}.appearance-card-style-grid button{min-height:62px}}
+ @media(max-width:380px){.appearance-ninecr-card{padding:15px}.appearance-ninecr-card[aria-label="Accent color"]{padding:18px}.appearance-swatch-grid{gap:10px}}
  @media(prefers-reduced-motion:reduce){.appearance-ninecr-card,.appearance-swatch,.appearance-card-style-grid button,.appearance-yt-preview{transition:none}}
  .appearance-effects{display:flex;flex-direction:column;gap:3px}
  .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-primary);text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
