@@ -12,9 +12,99 @@
  const intervals=[['launch','On launch','<circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>'],['daily','Daily','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'],['threeDays','Every 3 days','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/>']] as const;
  function unlock(){const now=Date.now();if(now-lastTap>1500)taps=0;lastTap=now;if(++taps>=7){taps=0;matrixUnlocked=true;preferences.update(p=>({...p,background:'matrix'}));}}
 
- onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
- async function open(){if(!dialog.open){dialog.showModal();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));await tick();dialog.querySelector<HTMLElement>('[data-close]')?.focus();}}
- function close(){if(picker){picker=false;return;}if(tab!=='home'){tab='home';return;}dialog.close();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));trigger?.focus();}
+ onMount(()=>{
+  let active=true;
+  const nativeBridge=(window as Window & {Android9cr?:NativeAndroidBridge}).Android9cr;
+  if(nativeBridge)nativeBridge.onmessage=handleNativeBridgeMessage;
+  let stop:()=>void=()=>{};
+  let unsubscribeAuth:(()=>void)|null=null;
+  let themeObserver:MutationObserver|undefined;
+  const colorScheme=window.matchMedia('(prefers-color-scheme: dark)');
+  const bridgeReady=()=>syncNativeAppearance();
+  const handler=(event:Event)=>{
+   trigger=(event as CustomEvent).detail as HTMLElement|null;
+   tab='home';picker=false;search='';searchOpen=false;
+   void open();
+  };
+
+  // Register the Settings event first so a failure in optional appearance/native setup
+  // can never leave the navigation button without a listener.
+  window.addEventListener('9cr:open-settings',handler);
+
+  try{
+   stop=initializePreferences(localStorage);
+   loadReaderPreferences();
+   loadAppearancePreferences();
+   syncNativeAppearance();
+   themeObserver=new MutationObserver(syncNativeAppearance);
+   themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});
+  }catch(error){
+   console.error('9cr Settings initialisation encountered an error.',error);
+  }
+
+  try{
+   if(typeof colorScheme.addEventListener==='function')colorScheme.addEventListener('change',syncNativeAppearance);
+   else colorScheme.addListener(syncNativeAppearance);
+  }catch(error){console.warn('9cr could not observe system theme changes.',error);}
+  window.addEventListener('9cr:native-bridge-ready',bridgeReady);
+
+  if(supabase){
+   const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+    accountUser=session?.user??null;accountLoading=false;
+   });
+   unsubscribeAuth=()=>subscription.unsubscribe();
+   void supabase.auth.getSession().then(({data,error})=>{
+    if(!active)return;
+    accountUser=data.session?.user??null;
+    accountError=error?.message||readAuthCallbackError();
+    accountLoading=false;
+   }).catch(error=>{
+    if(!active)return;
+    accountError=error instanceof Error?error.message:'Could not load account status.';
+    accountLoading=false;
+   });
+  }else{
+   accountLoading=false;
+   accountError='Account sign-in is not configured on this deployment yet.';
+  }
+
+  return()=>{
+   active=false;
+   themeObserver?.disconnect();
+   try{
+    if(typeof colorScheme.removeEventListener==='function')colorScheme.removeEventListener('change',syncNativeAppearance);
+    else colorScheme.removeListener(syncNativeAppearance);
+   }catch{}
+   window.removeEventListener('9cr:native-bridge-ready',bridgeReady);
+   if(nativeBridge&&nativeBridge.onmessage===handleNativeBridgeMessage)nativeBridge.onmessage=null;
+   unsubscribeAuth?.();
+   window.removeEventListener('9cr:open-settings',handler);
+   stop();
+  };
+ });
+ async function open(){
+  await tick();
+  if(!dialog||dialog.open)return;
+  try{
+   if(typeof dialog.showModal==='function')dialog.showModal();
+   else dialog.setAttribute('open','');
+  }catch{
+   // Older Android System WebView builds may expose dialog without a working showModal implementation.
+   dialog.setAttribute('open','');
+  }
+  window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));
+  await tick();
+  dialog.querySelector<HTMLElement>('[data-close]')?.focus();
+ }
+ function close(){
+  if(picker){picker=false;return;}
+  if(tab!=='home'){tab='home';return;}
+  if(!dialog)return;
+  try{if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
+  catch{dialog.removeAttribute('open');}
+  window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));
+  trigger?.focus();
+ }
 
  function changeTheme(event:Event){const value=(event.currentTarget as HTMLSelectElement).value;if(value==='system'||value==='light'||value==='dark')preferences.update(p=>({...p,theme:value as Theme}));}
 
@@ -22,22 +112,115 @@
  let colorStyle:ColorStyle='material-you';
  let outlinesEnabled=false;
  let blurEnabled=true;
+ let accentColor='#0b57d0';
+ let appSourceColorsEnabled=false;
+ type CardColorStyle='default'|'accent'|'gradient'|'solid';
+ let cardColorStyle:CardColorStyle='default';
+ let accentPickerOpen=false;
+ let pickerHue=210,pickerSaturation=0.92,pickerValue=0.82,pickerHex=accentColor,pickerStartHex=accentColor;
+ const accentSwatches=[['#D32F2F','Red'],['#EF6C00','Orange'],['#FFC400','Yellow'],['#AFB42B','Olive lime'],['#43A047','Green'],['#386641','Dark green'],['#1DE9B6','Mint aqua'],['#00897B','Teal'],['#00B8D4','Cyan'],['#0061A4','Blue'],['#5C6BC0','Indigo'],['#6750A4','Purple'],['#8E24AA','Magenta'],['#D81B60','Rose pink'],['#795548','Brown'],['#546E7A','Slate grey']] as const;
+ function setAccentColor(value:string){if(!/^#[0-9a-f]{6}$/i.test(value))return;accentColor=value;saveAppearancePreferences();}
+ function hexToHsv(hex:string){const n=parseInt(hex.slice(1),16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return {h,s:max===0?0:d/max,v:max};}
+ function hsvToHex(h:number,s:number,v:number){const f=(n:number,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0);return '#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase();}
+ function syncPicker(h:number,s:number,v:number){pickerHue=((h%360)+360)%360;pickerSaturation=Math.max(0,Math.min(1,s));pickerValue=Math.max(0,Math.min(1,v));pickerHex=hsvToHex(pickerHue,pickerSaturation,pickerValue);}
+ function openCustomAccentPicker(){const hsv=hexToHsv(accentColor);pickerStartHex=accentColor;pickerHex=accentColor;pickerHue=hsv.h;pickerSaturation=hsv.s;pickerValue=hsv.v;accentPickerOpen=true;}
+ function updatePickerPanel(event:PointerEvent){const el=event.currentTarget as HTMLElement,rect=el.getBoundingClientRect();if(event.type==='pointerdown')el.setPointerCapture(event.pointerId);syncPicker(pickerHue,Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),1-Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height)));}
+ function updatePickerHex(event:Event){const value=(event.currentTarget as HTMLInputElement).value.trim();pickerHex=value;if(/^#[0-9a-f]{6}$/i.test(value)){const hsv=hexToHsv(value);pickerHue=hsv.h;pickerSaturation=hsv.s;pickerValue=hsv.v;}}
+ function saveCustomAccent(){setAccentColor(pickerHex);accentPickerOpen=false;}
+ function cancelCustomAccent(){accentPickerOpen=false;}
+ function setAppSourceColors(value:boolean){appSourceColorsEnabled=value;saveAppearancePreferences();}
+ function setCardColorStyle(value:CardColorStyle){cardColorStyle=value;saveAppearancePreferences();}
+ function cardPreviewBackground(){if(cardColorStyle==='accent')return `linear-gradient(135deg,color-mix(in srgb,${accentColor} 86%,#000),color-mix(in srgb,${accentColor} 68%,#fff))`;if(cardColorStyle==='gradient')return `linear-gradient(125deg,${accentColor} 0%,color-mix(in srgb,${accentColor} 52%,#2dd4bf) 100%)`;if(cardColorStyle==='solid')return accentColor;return 'linear-gradient(125deg,#e04474 0%,#9b8ec4 48%,#47c1bf 100%)';}
  function loadAppearancePreferences(){
   try{
    const saved=localStorage.getItem('9cr.appearance.preferences');
-   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;}
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
   }catch{}
   applyAppearancePreferences();
+ }
+ type NativeAndroidBridge={postMessage:(message:string)=>void;onmessage:((event:MessageEvent)=>void)|null};
+ let nativePaletteRequest=0;
+
+ function syncNativeSurface(){
+  if(typeof document==='undefined')return;
+  const root=document.documentElement;
+  const surface=getComputedStyle(root).getPropertyValue('--bg-color').trim();
+  const meta=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]#9cr-theme-color');
+  if(meta&&surface)meta.content=surface;
+  const bridge=(window as Window & {Android9cr?:NativeAndroidBridge}).Android9cr;
+  if(bridge&&/^#[0-9a-f]{6}$/i.test(surface)){
+   const hex=surface.slice(1),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+   const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
+   try{bridge.postMessage(JSON.stringify({type:'setSystemBarColors',surfaceHex:surface,useLightIcons:luminance>0.62}));}
+   catch(error){console.warn('9cr could not synchronise Android system bars.',error);}
+  }
+ }
+
+ function applyNativeMaterialYouPalette(palette:Record<string,string>,darkMode:boolean){
+  if(colorStyle!=='material-you')return;
+  const root=document.documentElement;
+  const tokens:Record<string,string>={
+   '--text-primary':palette.onSurface,
+   '--text-secondary':palette.onSurfaceVariant,
+   '--accent':palette.primary,
+   '--accent-opacity':palette.primary+'2A',
+   '--primary':palette.primary,
+   '--secondary':palette.secondary,
+   '--tertiary':palette.tertiary,
+   '--bg-color':palette.background,
+   '--elevation-one':palette.surfaceVariant,
+   '--elevation-two':palette.surface,
+   '--elevation-three':palette.outlineVariant,
+   '--elevation-four':palette.surfaceVariant,
+   '--elevation-five':palette.surface,
+   '--elevation-six':palette.outline
+  };
+  for(const [name,value] of Object.entries(tokens)){if(value)root.style.setProperty(name,value);}
+  root.style.colorScheme=darkMode?'dark':'light';
+  root.dataset['9crNativeMaterialYou']=palette.source||'android';
+  syncNativeSurface();
+ }
+
+ function handleNativeBridgeMessage(event:MessageEvent){
+  try{
+   const message=JSON.parse(String(event.data)) as {type?:string;requestId?:string;darkMode?:boolean;palette?:Record<string,string>};
+   if(message.type==='materialYouPalette'&&message.requestId===String(nativePaletteRequest)&&message.palette&&colorStyle==='material-you'){
+    applyNativeMaterialYouPalette(message.palette,Boolean(message.darkMode));
+   }
+  }catch(error){console.warn('9cr received an invalid Android appearance message.',error);}
+ }
+
+ function syncNativeAppearance(){
+  if(typeof document==='undefined')return;
+  const root=document.documentElement;
+  const bridge=(window as Window & {Android9cr?:NativeAndroidBridge}).Android9cr;
+  const explicitTheme=root.dataset.theme;
+  const darkMode=explicitTheme==='dark'||(explicitTheme!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(colorStyle==='material-you'&&bridge){
+   const requestId=String(++nativePaletteRequest);
+   try{bridge.postMessage(JSON.stringify({type:'getMaterialYouPalette',requestId,darkMode}));}
+   catch(error){console.warn('9cr could not request Android Material You colours.',error);}
+  }else{
+   root.removeAttribute('data-9cr-native-material-you');
+   for(const name of ['--text-primary','--text-secondary','--primary','--secondary','--tertiary','--bg-color','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
+   if(colorStyle!=='morphe'){root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
+   root.style.removeProperty('color-scheme');
+  }
+  syncNativeSurface();
  }
  function applyAppearancePreferences(){
   if(typeof document==='undefined')return;
   const root=document.documentElement;
-  root.removeAttribute('data-9cr-color-style');
+  root.dataset['9crColorStyle']=colorStyle;
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
+  root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
+  if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
+  else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
+  syncNativeAppearance();
  }
  function saveAppearancePreferences(){
-  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled}));}catch{}
+  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
   applyAppearancePreferences();
  }
  function setColorStyle(value:ColorStyle){colorStyle=value;saveAppearancePreferences();}
@@ -134,6 +317,56 @@
     </div>
    </div>
   </section>
+  {#if colorStyle==='morphe'}
+  <div class="appearance-ninecr-panel" style={`--ninecr-accent:${accentColor}`}>
+   <section class="appearance-ninecr-card" aria-label="Accent color">
+    <h3 class="appearance-ninecr-heading">Accent color</h3>
+    <div class="appearance-swatch-grid">
+     <button class="appearance-swatch appearance-swatch-clear" type="button" aria-label="Default accent color" aria-pressed={accentColor==='#0b57d0'} on:click={()=>setAccentColor('#0b57d0')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+     {#each accentSwatches as swatch}
+      <button class="appearance-swatch" type="button" style={`background:${swatch[0]}`} aria-label={swatch[1]} aria-pressed={accentColor===swatch[0]} on:click={()=>setAccentColor(swatch[0])}></button>
+     {/each}
+     <button class="appearance-swatch appearance-swatch-custom" type="button" aria-label="Pick custom accent color" aria-pressed={!accentSwatches.some(swatch=>swatch[0]===accentColor)&&accentColor!=='#0b57d0'} on:click={openCustomAccentPicker}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9m3-3 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg></button>
+    </div>
+    {#if accentPickerOpen}
+      <div class="appearance-color-picker-backdrop" role="presentation" on:click={cancelCustomAccent}>
+       <section class="appearance-color-picker" role="dialog" aria-modal="true" aria-labelledby="accent-picker-title" on:click|stopPropagation>
+        <div class="appearance-picker-heading"><div><h3 id="accent-picker-title">Accent color</h3><p>Choose a custom color</p></div><div class="appearance-picker-comparison"><span style={`background:${pickerStartHex}`}></span><span style={`background:${pickerHex}`}></span></div></div>
+        <div class="appearance-picker-sv" style={`--picker-hue:${pickerHue}`} role="slider" aria-label="Color shade" aria-valuetext={pickerHex} tabindex="0" on:pointerdown={updatePickerPanel} on:pointermove={e=>{if(e.buttons===1)updatePickerPanel(e)}}><span class="appearance-picker-thumb" style={`left:${pickerSaturation*100}%;top:${(1-pickerValue)*100}%`}></span></div>
+        <label class="appearance-picker-hue-label" for="accent-picker-hue">Hue</label>
+        <input id="accent-picker-hue" class="appearance-picker-hue" type="range" min="0" max="360" value={pickerHue} on:input={e=>syncPicker(Number(e.currentTarget.value),pickerSaturation,pickerValue)}/>
+        <label class="appearance-picker-hex-label" for="accent-picker-hex">Hex color</label>
+        <input id="accent-picker-hex" class="appearance-picker-hex" value={pickerHex} maxlength="7" spellcheck="false" on:input={updatePickerHex}/>
+        <div class="appearance-picker-actions"><button type="button" class="appearance-picker-cancel" on:click={cancelCustomAccent}>Cancel</button><button type="button" class="appearance-picker-save" on:click={saveCustomAccent} disabled={!/^#[0-9a-f]{6}$/i.test(pickerHex)}>Save color</button></div>
+       </section>
+      </div>
+     {/if}
+   </section>
+   <section class="appearance-ninecr-card" aria-label="App and source colors">
+    <div class="appearance-ninecr-switch-row">
+     <div class="appearance-ninecr-switch-meta">
+      <svg class="appearance-ninecr-droplet" viewBox="0 0 24 24" aria-hidden="true"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5M2 13h15M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+      <div><div class="appearance-ninecr-row-title">App and source colors</div><div class="appearance-ninecr-row-sub">Uses each app's and source's color instead of the accent</div></div>
+     </div>
+     <label class="appearance-switch"><input type="checkbox" role="switch" aria-label="App and source colors" checked={appSourceColorsEnabled} on:change={e=>setAppSourceColors(e.currentTarget.checked)}/><span class="appearance-switch-track"><span class="appearance-switch-thumb">{appSourceColorsEnabled?'✓':'✕'}</span></span></label>
+    </div>
+   </section>
+   <section class="appearance-ninecr-card" aria-label="Card colors">
+    <h3 class="appearance-ninecr-heading">Card colors</h3>
+    <div class="appearance-yt-preview" style={`background:${cardPreviewBackground()}`}>
+     <div class="appearance-yt-left"><div class="appearance-yt-icon"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#f00"/><path d="M11.5 6.2 18 10l-6.5 3.8z" fill="#fff"/></svg></div><div><p class="appearance-yt-title">YouTube</p><div class="appearance-yt-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 7.8c-.1.4.1.7.3.9l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.6 1.6a1 1 0 0 1-.9.3c-.5-.1-.8-.5-1-.9a2.5 2.5 0 1 0-3.2 3.2c.4.2.8.5.9 1a1 1 0 0 1-.3.9l-1.6 1.6a2.4 2.4 0 0 1-3.4 0l-1.6-1.6a1 1 0 0 0-.9-.3c-.5.1-.8.5-1 1a2.5 2.5 0 1 1-3.2-3.2c.5-.2.9-.5 1-1a1 1 0 0 0-.3-.9L4.6 14a2.4 2.4 0 0 1 0-3.4l1.6-1.6a1 1 0 0 0 .3-.9c-.1-.5-.5-.8-1-.9a2.5 2.5 0 1 1 3.2-3.2c.2.5.5.9 1 1a1 1 0 0 0 .9-.3l1.6-1.6a2.4 2.4 0 0 1 3.4 0l1.6 1.6c.2.2.6.4.9.3.5-.1.8-.5 1-.9a2.5 2.5 0 1 1 3.2 3.2c-.5.2-.9.5-1 1Z"/></svg><span>New patches</span></div></div></div>
+     <span class="appearance-yt-wand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.6 3.6-1.2-1.2a1.2 1.2 0 0 0-1.8 0L2.4 18.6a1.2 1.2 0 0 0 0 1.8l1.2 1.2a1.2 1.2 0 0 0 1.8 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8ZM14 7l3 3M5 6v4m14 4v4M10 2v2M7 8H3m18 8h-4"/></svg></span>
+    </div>
+    <div class="appearance-card-style-grid" role="group" aria-label="Card color style">
+     <button type="button" data-pos="leading" class:active={cardColorStyle==='default'} aria-pressed={cardColorStyle==='default'} on:click={()=>setCardColorStyle('default')}><svg viewBox="0 0 24 24" aria-hidden="true">{#each Array.from({length:9},(_,i)=>i) as dot}<circle cx={6+(dot%3)*6} cy={7+Math.floor(dot/3)*5} r="1.6" fill="currentColor" stroke="none"/>{/each}</svg><span>Default</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='accent'} aria-pressed={cardColorStyle==='accent'} on:click={()=>setCardColorStyle('accent')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Accent</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='gradient'} aria-pressed={cardColorStyle==='gradient'} on:click={()=>setCardColorStyle('gradient')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M8 12v8M12 12v8M16 12v8"/></svg><span>Gradient</span></button>
+     <button type="button" data-pos="trailing" class:active={cardColorStyle==='solid'} aria-pressed={cardColorStyle==='solid'} on:click={()=>setCardColorStyle('solid')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Solid</span></button>
+    </div>
+    <p class="appearance-ninecr-helper">Give each app and source a color of its own</p>
+   </section>
+  </div>
+  {/if}
   <section class="appearance-section" aria-labelledby="appearance-effects-heading">
    <div class="appearance-section-heading" id="appearance-effects-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span>Effects</span></div>
    <div class="appearance-effects">
@@ -196,6 +429,7 @@
  </div>
 </dialog>
 <style>
+ dialog[open]{display:block}
  dialog{--panel:var(--bg-color);--line:color-mix(in srgb,var(--text-secondary) 22%,transparent);--muted:var(--text-secondary);--surface:color-mix(in srgb,var(--bg-color) 93%,var(--text-secondary));position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;background:var(--bg-color,#fff);color:var(--text-primary);padding:0;z-index:10000;font-family:Inter,system-ui,sans-serif;letter-spacing:normal}
  dialog::backdrop{background:var(--bg-color,#fff)}
  .shell{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;height:100dvh;max-height:none}.settings-topbar{position:sticky;top:0;z-index:5;flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:88px;padding:18px 28px 17px;border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px;background:color-mix(in srgb,var(--surface) 92%,var(--bg-color));box-shadow:0 2px 10px rgba(0,0,0,.055);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}.header-title-wrap{flex:1;min-width:0}.settings-topbar h2{font-size:25px;line-height:1.2;letter-spacing:-.035em;margin:0;font-weight:700}.header-title-wrap.searching{display:flex;min-width:0}.header-search-wrap{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-color) 82%,transparent);color:var(--muted)}.header-search-wrap:focus-within{border-color:color-mix(in srgb,var(--accent) 58%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent)}.header-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font:400 14px Inter,system-ui,sans-serif}.header-search-wrap input::placeholder{color:var(--muted)}.header-search-clear{flex:none;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 4px}.header-actions{display:flex;align-items:center;gap:10px;flex:none}.search-trigger{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--text-secondary) 10%,transparent);color:var(--text-primary);transition:background 160ms,transform 160ms}.search-trigger:hover{background:color-mix(in srgb,var(--accent) 13%,transparent)}.search-trigger:active{transform:scale(.96)}.eyebrow{font-size:10px;letter-spacing:.16em;opacity:.55}h2{font-size:28px;letter-spacing:-.04em;margin:5px 0 0}h3{font-size:24px;letter-spacing:-.03em;margin:0 0 6px}p{opacity:.65;font-size:14px;margin:0 0 26px}button{font:inherit;color:inherit;cursor:pointer}.close{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:50%;background:transparent}.close:hover{background:var(--line)}
@@ -321,6 +555,50 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-pill-grid button:active{transform:scale(.985)}
  @media(max-width:380px){.appearance-pill-grid .tile-label{font-size:11.5px}.appearance-pill-grid button{padding:6px 5px}}
  @media(prefers-reduced-motion:reduce){.appearance-pill-grid button,.appearance-pill-grid button svg{transition:none}}
+ /* 9cr-specific customization panel, scoped to this tab so other styles remain untouched. */
+ /* The three 9cr controls form one vertical connected group, like Morphe's SettingsGroup. */
+ .appearance-ninecr-panel{display:flex;flex-direction:column;gap:3px;min-width:0}
+ .appearance-ninecr-card{display:flex;flex-direction:column;gap:18px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:6px;background:var(--surface);transition:background-color 220ms ease,border-color 220ms ease}
+ .appearance-ninecr-card:first-child{border-radius:22px 22px 6px 6px}
+ .appearance-ninecr-card:last-child{border-radius:6px 6px 22px 22px}
+ .appearance-ninecr-card[aria-label="Accent color"]{width:100%;padding:18px 16px;gap:14px}
+ .appearance-ninecr-heading{margin:0;color:var(--text-primary);font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+ .appearance-swatch-grid{display:grid;width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+ .appearance-swatch{appearance:none;position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;border:2px solid transparent;border-radius:14px;padding:0;cursor:pointer;transition:border-radius 220ms cubic-bezier(.2,.85,.25,1),transform 140ms ease,box-shadow 180ms ease}
+ .appearance-swatch:active{transform:scale(.95)}
+ .appearance-swatch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-swatch-clear,.appearance-swatch-custom{background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-secondary);border-color:var(--line)}
+ .appearance-swatch[aria-pressed="true"]{border-radius:14px;box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--ninecr-accent);transform:none}
+ .appearance-custom-color-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+ .appearance-ninecr-switch-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+ .appearance-ninecr-switch-meta{display:flex;align-items:center;gap:14px;min-width:0}
+ .appearance-ninecr-droplet{width:24px;height:24px;flex:none;fill:none;stroke:var(--ninecr-accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-ninecr-row-title{margin-bottom:2px;color:var(--text-primary);font-size:15px;font-weight:600}
+ .appearance-ninecr-row-sub{color:var(--text-secondary);font-size:12.5px;line-height:1.35}
+ .appearance-ninecr-panel .appearance-switch-track{background:color-mix(in srgb,var(--bg-color) 82%,var(--text-secondary))}
+ .appearance-ninecr-panel .appearance-switch input:checked+.appearance-switch-track{background:var(--ninecr-accent);border-color:var(--ninecr-accent)}
+ .appearance-ninecr-panel .appearance-switch input:checked+.appearance-switch-track .appearance-switch-thumb{color:var(--ninecr-accent)}
+ .appearance-yt-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:14px 16px;border-radius:18px;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.08);transition:background 280ms ease}
+ .appearance-yt-left{display:flex;align-items:center;gap:12px;min-width:0}
+ .appearance-yt-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+ .appearance-yt-icon svg{width:28px;height:20px}
+ .appearance-yt-title{margin:0;color:#fff;font-size:18px;font-weight:600;line-height:1.2}
+ .appearance-yt-sub{display:flex;align-items:center;gap:5px;margin-top:3px;color:rgba(255,255,255,.92);font-size:13px;font-weight:500}
+ .appearance-yt-sub svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-yt-wand{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:9999px;background:#fff;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+ .appearance-yt-wand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-card-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0}
+ .appearance-card-style-grid button{appearance:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;min-height:66px;padding:8px 4px;overflow:hidden;border:2px solid transparent;border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:inherit;cursor:pointer;transition:border-radius 260ms cubic-bezier(.2,.85,.25,1),background-color 180ms ease,border-color 180ms ease}
+ .appearance-card-style-grid button[data-pos="leading"]{border-radius:9999px 4px 4px 9999px}
+ .appearance-card-style-grid button[data-pos="middle"]{border-radius:4px}
+ .appearance-card-style-grid button[data-pos="trailing"]{border-radius:4px 9999px 9999px 4px}
+ .appearance-card-style-grid button.active{border-color:var(--ninecr-accent);border-radius:9999px;background:color-mix(in srgb,var(--ninecr-accent) 18%,var(--bg-color))}
+ .appearance-card-style-grid button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .appearance-card-style-grid button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600}
+ .appearance-ninecr-helper{margin:0;padding-left:2px;color:var(--text-secondary);font-size:12.5px}
+ @media(max-width:480px){.appearance-ninecr-card{padding:17px}.appearance-ninecr-card[aria-label="Accent color"]{padding:18px 16px}.appearance-swatch-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.appearance-ninecr-row-sub{font-size:12px}.appearance-card-style-grid button{min-height:62px}}
+ @media(max-width:380px){.appearance-ninecr-card{padding:15px}.appearance-ninecr-card[aria-label="Accent color"]{padding:18px 16px}.appearance-swatch-grid{gap:10px}}
+ @media(prefers-reduced-motion:reduce){.appearance-ninecr-card,.appearance-swatch,.appearance-card-style-grid button,.appearance-yt-preview{transition:none}}
  .appearance-effects{display:flex;flex-direction:column;gap:3px}
  .appearance-effect-row{display:flex;align-items:center;gap:16px;width:100%;min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text-primary);text-align:left;cursor:pointer;transition:border-color .2s,background-color .15s}
  .appearance-effect-row:first-child{border-radius:22px 22px 6px 6px}.appearance-effect-row:last-child{border-radius:6px 6px 22px 22px}
@@ -349,9 +627,30 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-theme-card),:global(html[data-9cr-blur="true"] .appearance-effect-row),:global(html[data-9cr-blur="true"] .m-toggle){backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 
 
- /* System appearance follows the device while preserving the selected color style. */
+ /* Morphe-style HSV accent picker: saturation/value field, hue rail, comparison and hex entry. */
+ .appearance-color-picker-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(8,12,18,.58);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+ .appearance-color-picker{width:min(100%,420px);max-height:min(90dvh,760px);overflow:auto;padding:22px;border:1px solid color-mix(in srgb,var(--text-primary) 14%,transparent);border-radius:28px;background:var(--bg-color);color:var(--text-primary);box-shadow:0 24px 80px #0005}
+ .appearance-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.appearance-picker-heading h3{margin:0;font-size:18px;font-weight:650}.appearance-picker-heading p{margin:4px 0 0;color:var(--text-secondary);font-size:13px}
+ .appearance-picker-comparison{display:flex;width:52px;height:52px;overflow:hidden;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:50%;flex:none}.appearance-picker-comparison span{width:50%;height:100%}
+ .appearance-picker-sv{position:relative;width:100%;height:clamp(170px,48vw,220px);overflow:hidden;border-radius:18px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--picker-hue) 100% 50%));touch-action:none;cursor:crosshair}
+ .appearance-picker-thumb{position:absolute;width:20px;height:20px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 1px 5px #0009,0 0 0 1px #0006;pointer-events:none}
+ .appearance-picker-hue-label,.appearance-picker-hex-label{display:block;margin:16px 0 7px;color:var(--text-secondary);font-size:12px;font-weight:600}
+ .appearance-picker-hue{display:block;width:100%;height:18px;margin:0;appearance:none;border:0;border-radius:999px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);cursor:pointer}
+ .appearance-picker-hue::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border:3px solid white;border-radius:50%;background:hsl(var(--picker-hue) 100% 50%);box-shadow:0 1px 5px #0007}.appearance-picker-hue::-moz-range-thumb{width:17px;height:17px;border:3px solid white;border-radius:50%;background:hsl(var(--picker-hue) 100% 50%);box-shadow:0 1px 5px #0007}
+ .appearance-picker-hex{box-sizing:border-box;width:100%;padding:12px 14px;border:1px solid color-mix(in srgb,var(--text-primary) 18%,transparent);border-radius:14px;outline:none;background:var(--elevation-one);color:var(--text-primary);font:500 14px/1.2 ui-monospace,monospace;letter-spacing:.06em}.appearance-picker-hex:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+ .appearance-picker-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.appearance-picker-actions button{min-height:44px;padding:0 18px;border:0;border-radius:999px;font:600 13px inherit;cursor:pointer}.appearance-picker-actions button:disabled{opacity:.45;cursor:not-allowed}.appearance-picker-cancel{background:var(--elevation-one);color:var(--text-primary)}.appearance-picker-save{background:var(--accent);color:white}
+ @media(max-width:420px){.appearance-color-picker{padding:18px;border-radius:24px}.appearance-picker-sv{height:190px}}
+ 
+/* System appearance follows the device while preserving the selected color style. */
+ /* Material You uses a Material 3 tonal palette. A browser cannot read Android's wallpaper palette, so this is the stable web fallback seed while honoring light/dark mode. */
+ :global(html[data-9cr-color-style="material-you"]){--accent:#6750A4;--accent-opacity:#6750A42a;--primary:#6750A4;--secondary:#625B71;--tertiary:#7D5260;--matrix-ink:#386641;--bg-color:#FFFBFE;--text-primary:#1D1B20;--text-secondary:#49454F;--elevation-one:#F3EDF7;--elevation-two:#F3EDF7D9;--elevation-three:#EAE3EF;--elevation-four:#D8D0DE;--elevation-five:#FFFBFEED;--elevation-six:#1D1B2018;color-scheme:light}
+ :global(html[data-theme="light"][data-9cr-color-style="material-you"]){--accent:#6750A4;--accent-opacity:#6750A42a;--primary:#6750A4;--secondary:#625B71;--tertiary:#7D5260;--matrix-ink:#386641;--bg-color:#FFFBFE;--text-primary:#1D1B20;--text-secondary:#49454F;--elevation-one:#F3EDF7;--elevation-two:#F3EDF7D9;--elevation-three:#EAE3EF;--elevation-four:#D8D0DE;--elevation-five:#FFFBFEED;--elevation-six:#1D1B2018;color-scheme:light}
+ :global(html[data-theme="dark"][data-9cr-color-style="material-you"]){--accent:#D0BCFF;--accent-opacity:#D0BCFF2a;--primary:#D0BCFF;--secondary:#CCC2DC;--tertiary:#EFB8C8;--matrix-ink:#8ABF8E;--bg-color:#141218;--text-primary:#E6E0E9;--text-secondary:#CAC4D0;--elevation-one:#211F26;--elevation-two:#211F26D9;--elevation-three:#2B2930;--elevation-four:#49454F;--elevation-five:#141218ED;--elevation-six:#00000040;color-scheme:dark}
+ :global(html[data-theme="dark"][data-9cr-color-style="monochrome"]),:global(html[data-9cr-color-style="monochrome"]:not([data-theme])){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
+ :global(html[data-9cr-color-style="monochrome"]:not([data-theme])){color-scheme:light;--bg-color:#f7f7f7;--text-primary:#191919;--text-secondary:#555;--accent:#565e68;--accent-opacity:#565e6824;--primary:#565e68;--secondary:#5b6170;--tertiary:#60616a;--elevation-one:#e7e7e7;--elevation-two:#e7e7e7d9;--elevation-three:#dedede;--elevation-four:#c9c9c9;--elevation-five:#f7f7f7ed;--elevation-six:#00000018}
+ :global(html[data-theme="light"][data-9cr-color-style="monochrome"]){color-scheme:light;--bg-color:#f7f7f7;--text-primary:#191919;--text-secondary:#555;--accent:#565e68;--accent-opacity:#565e6824;--primary:#565e68;--secondary:#5b6170;--tertiary:#60616a;--elevation-one:#e7e7e7;--elevation-two:#e7e7e7d9;--elevation-three:#dedede;--elevation-four:#c9c9c9;--elevation-five:#f7f7f7ed;--elevation-six:#00000018}
  @media(prefers-color-scheme:dark){
-  :global(html:not([data-theme])[data-9cr-color-style="material-you"]){color-scheme:dark;--bg-color:#172427;--text-primary:#e8f3f5;--text-secondary:#b2c7cc;--accent:#8dd9e8;--accent-opacity:#8dd9e82a;--primary:#8dd9e8;--secondary:#60b4c8;--tertiary:#c6eff8;--elevation-one:#22383d;--elevation-two:#22383de8;--elevation-three:#2c464c;--elevation-four:#38545b;--elevation-five:#172427ed;--elevation-six:#00000038}
+  :global(html:not([data-theme])[data-9cr-color-style="material-you"]){color-scheme:dark;--bg-color:#141218;--text-primary:#E6E0E9;--text-secondary:#CAC4D0;--accent:#D0BCFF;--accent-opacity:#D0BCFF2a;--primary:#D0BCFF;--secondary:#CCC2DC;--tertiary:#EFB8C8;--elevation-one:#211F26;--elevation-two:#211F26D9;--elevation-three:#2B2930;--elevation-four:#49454F;--elevation-five:#141218ED;--elevation-six:#00000040}
   :global(html:not([data-theme])[data-9cr-color-style="monochrome"]){color-scheme:dark;--bg-color:#191919;--text-primary:#ededed;--text-secondary:#aaa;--accent:#dedede;--accent-opacity:#dedede24;--primary:#dedede;--secondary:#bdbdbd;--tertiary:#888;--elevation-one:#292929;--elevation-two:#292929e8;--elevation-three:#333;--elevation-four:#404040;--elevation-five:#191919ed;--elevation-six:#00000040}
  }
  :global(html[data-9cr-outlines="true"] button),:global(html[data-9cr-outlines="true"] a),:global(html[data-9cr-outlines="true"] article),:global(html[data-9cr-outlines="true"] [role="button"]){border:1px solid #8ca1a6}
