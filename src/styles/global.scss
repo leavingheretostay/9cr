@@ -222,14 +222,14 @@ main:has(#home) > #recent-books { width:100vw !important; max-width:none; margin
 
 /* 9cr shared glass canvas system: user-controlled finish is applied to content cards,
    while the home bookshelf artwork remains intentionally untouched. */
-:root{--9cr-gloss:.58;--9cr-canvas-opacity:.78;--9cr-canvas-color:34}
+:root{--9cr-gloss:58%;--9cr-canvas-opacity:78%;--9cr-canvas-color:34%}
 main:has(#home) .quote,
 main:has(#home) .music-player,
 main:has(#home) .drop-card,
 main:has(#home) .latest-museum-art,
 main:has(#home) .community-preview,
 .museum-page .collection-card{
- background:color-mix(in srgb,var(--accent) calc(var(--9cr-canvas-color,34)*1%),color-mix(in srgb,var(--bg-color) calc(var(--9cr-canvas-opacity,.78)*100%),transparent));
+ background:color-mix(in srgb,var(--accent) var(--9cr-canvas-color,34%),color-mix(in srgb,var(--bg-color) var(--9cr-canvas-opacity,78%),transparent));
  border:1px solid color-mix(in srgb,var(--text-primary) 12%,transparent);
  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 10px 28px rgba(0,0,0,.065);
  backdrop-filter:blur(18px) saturate(145%);
