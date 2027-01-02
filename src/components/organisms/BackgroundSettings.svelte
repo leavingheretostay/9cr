@@ -112,7 +112,10 @@
  let colorStyle:ColorStyle='material-you';
  let outlinesEnabled=false;
  let blurEnabled=true;
- let accentColor='#0b57d0';
+ let glossAmount=58;
+  let canvasOpacity=86;
+  let canvasColor=34;
+  let accentColor='#0b57d0';
  let appSourceColorsEnabled=false;
  type CardColorStyle='default'|'accent'|'gradient'|'solid';
  let cardColorStyle:CardColorStyle='default';
@@ -134,7 +137,7 @@
  function loadAppearancePreferences(){
   try{
    const saved=localStorage.getItem('9cr.appearance.preferences');
-   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(Number.isFinite(value.glossAmount))glossAmount=Math.max(0,Math.min(100,Number(value.glossAmount)));if(Number.isFinite(value.canvasOpacity))canvasOpacity=Math.max(25,Math.min(100,Number(value.canvasOpacity)));if(Number.isFinite(value.canvasColor))canvasColor=Math.max(0,Math.min(100,Number(value.canvasColor)));if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
   }catch{}
   applyAppearancePreferences();
  }
@@ -229,17 +232,21 @@
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
   root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
+   root.style.setProperty('--9cr-gloss',String(glossAmount/100));
+   root.style.setProperty('--9cr-canvas-opacity',String(canvasOpacity/100));
+   root.style.setProperty('--9cr-canvas-color',String(canvasColor));
   if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
   else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
   syncNativeAppearance();
  }
  function saveAppearancePreferences(){
-  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
+  try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,glossAmount,canvasOpacity,canvasColor,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
   applyAppearancePreferences();
  }
  function setColorStyle(value:ColorStyle){colorStyle=value;saveAppearancePreferences();}
  function setOutlines(value:boolean){outlinesEnabled=value;saveAppearancePreferences();}
  function setBlur(value:boolean){blurEnabled=value;saveAppearancePreferences();}
+  function setCanvasFinish(key:'glossAmount'|'canvasOpacity'|'canvasColor',value:number){if(key==='glossAmount')glossAmount=Math.max(0,Math.min(100,value));else if(key==='canvasOpacity')canvasOpacity=Math.max(25,Math.min(100,value));else canvasColor=Math.max(0,Math.min(100,value));saveAppearancePreferences();}
 
  function changeTab(value:string){tab=value;picker=false;searchOpen=false;search='';}
  async function toggleSearch(){searchOpen=!searchOpen;if(searchOpen){await tick();searchInput?.focus();}else{search='';}}
@@ -404,9 +411,18 @@
      <span class="appearance-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>
     </button>
    </div>
-  </section>
- </div>
- {:else if tab==='reader'}
+     </div>
+   </section>
+   <section class="appearance-section" aria-labelledby="appearance-canvas-heading">
+    <div class="appearance-section-heading" id="appearance-canvas-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span>Canvas finish</span></div>
+    <div class="appearance-finish-card">
+     <label class="appearance-finish-control"><span><strong>Gloss</strong><output>{glossAmount}%</output></span><small>Control the glass shine and highlight on canvas surfaces.</small><input type="range" min="0" max="100" step="1" value={glossAmount} on:input={e=>setCanvasFinish('glossAmount',Number(e.currentTarget.value))}/></label>
+     <label class="appearance-finish-control"><span><strong>Transparency</strong><output>{canvasOpacity}%</output></span><small>Choose how much of the background shows through.</small><input type="range" min="25" max="100" step="1" value={canvasOpacity} on:input={e=>setCanvasFinish('canvasOpacity',Number(e.currentTarget.value))}/></label>
+     <label class="appearance-finish-control"><span><strong>Colour intensity</strong><output>{canvasColor}%</output></span><small>Adjust how strongly the canvas carries the selected colour.</small><input type="range" min="0" max="100" step="1" value={canvasColor} on:input={e=>setCanvasFinish('canvasColor',Number(e.currentTarget.value))}/></label>
+    </div>
+   </section>
+   </div>
+   {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
  <div class="group reader-reading-group">
   <div class="group-title">READING APPEARANCE</div>
@@ -770,6 +786,25 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .reader-sample-wrap.preview-dark{background:#121a1d;color:#eef4f6}
 .reader-sample-wrap.preview-dark .reader-sample-text{color:#eef4f6}
 @media(prefers-reduced-motion:reduce){.reader-preview,.reader-sample-wrap,.reader-sample-text{transition:none}}
+
+
+  /* Shared glass-canvas finish. Values are user-controlled in Appearance and applied app-wide. */
+  :global(.settings-topbar),:global(.account-entry),:global(.setting-row),:global(.appearance-theme-card),:global(.appearance-ninecr-card),:global(.appearance-effect-row),:global(.m-toggle),:global(.m-tile),:global(.nav-container),:global(.page-canvas-heading),:global(.museum-heading),:global(.collection-card),:global(.community-preview-card),:global(.music-player-card),:global(.fragment-card){--9cr-surface-alpha:var(--9cr-canvas-opacity,.86)}
+  :global(.settings-topbar){position:sticky;isolation:isolate;overflow:hidden;background:color-mix(in srgb,var(--bg-color) calc(var(--9cr-canvas-opacity,.86)*100%),transparent);box-shadow:0 8px 28px rgba(0,0,0,.07),inset 0 1px 0 rgba(255,255,255,calc(var(--9cr-gloss,.58)*.55))}
+  :global(.settings-topbar::before){content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(155deg,rgba(255,255,255,var(--9cr-gloss,.58)) 0%,rgba(255,255,255,calc(var(--9cr-gloss,.58)*.18)) 34%,transparent 72%)}
+  :global(.settings-topbar h2),:global(.settings-topbar .header-actions){position:relative;z-index:1}
+  :global(.account-entry),:global(.setting-row),:global(.appearance-theme-card),:global(.appearance-ninecr-card),:global(.appearance-effect-row),:global(.m-toggle),:global(.m-tile){background:color-mix(in srgb,var(--bg-color) calc(var(--9cr-canvas-opacity,.86)*100%),transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 5px 18px rgba(0,0,0,calc(var(--9cr-gloss,.58)*.055))}
+  :global(.appearance-finish-card){display:flex;flex-direction:column;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--bg-color) calc(var(--9cr-canvas-opacity,.86)*100%),transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--9cr-gloss,.58)),0 8px 24px rgba(0,0,0,.045);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%)}
+  :global(.appearance-finish-control){display:flex;flex-direction:column;gap:7px;padding:17px 18px;border-bottom:1px solid var(--line)}
+  :global(.appearance-finish-control:last-child){border-bottom:0}
+  :global(.appearance-finish-control>span){display:flex;justify-content:space-between;align-items:center;gap:12px}
+  :global(.appearance-finish-control strong){font-size:14px;font-weight:650;color:var(--text-primary)}
+  :global(.appearance-finish-control output){font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+  :global(.appearance-finish-control small){font-size:12px;line-height:1.4;color:var(--text-secondary)}
+  :global(.appearance-finish-control input){width:100%;accent-color:var(--accent);cursor:pointer}
+  :global(html[data-9cr-blur="false"] .settings-topbar),:global(html[data-9cr-blur="false"] .appearance-finish-card){backdrop-filter:none;-webkit-backdrop-filter:none}
+  :global(html[data-9cr-blur="true"] .settings-topbar),:global(html[data-9cr-blur="true"] .appearance-finish-card){backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+  @media(prefers-reduced-motion:reduce){:global(.appearance-finish-card),:global(.appearance-finish-control){transition:none}}
 
 </style>
 
