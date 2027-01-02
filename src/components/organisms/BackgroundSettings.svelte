@@ -114,7 +114,7 @@
  let blurEnabled=true;
  let accentColor='#0b57d0';
  let appSourceColorsEnabled=false;
- type CardColorStyle='default'|'accent'|'gradient'|'solid';
+ type CardColorStyle='default'|'accent'|'gradient'|'solid'|'glass';
  let cardColorStyle:CardColorStyle='default';
  let accentPickerOpen=false;
  let pickerHue=210,pickerSaturation=0.92,pickerValue=0.82,pickerHex=accentColor,pickerStartHex=accentColor;
@@ -130,11 +130,11 @@
  function cancelCustomAccent(){accentPickerOpen=false;}
  function setAppSourceColors(value:boolean){appSourceColorsEnabled=value;saveAppearancePreferences();}
  function setCardColorStyle(value:CardColorStyle){cardColorStyle=value;saveAppearancePreferences();}
- function cardPreviewBackground(){if(cardColorStyle==='accent')return `linear-gradient(135deg,color-mix(in srgb,${accentColor} 86%,#000),color-mix(in srgb,${accentColor} 68%,#fff))`;if(cardColorStyle==='gradient')return `linear-gradient(125deg,${accentColor} 0%,color-mix(in srgb,${accentColor} 52%,#2dd4bf) 100%)`;if(cardColorStyle==='solid')return accentColor;return 'linear-gradient(125deg,#e04474 0%,#9b8ec4 48%,#47c1bf 100%)';}
+ function cardPreviewBackground(){if(cardColorStyle==='accent')return `linear-gradient(135deg,color-mix(in srgb,${accentColor} 86%,#000),color-mix(in srgb,${accentColor} 68%,#fff))`;if(cardColorStyle==='gradient')return `linear-gradient(125deg,${accentColor} 0%,color-mix(in srgb,${accentColor} 52%,#2dd4bf) 100%)`;if(cardColorStyle==='solid')return accentColor;if(cardColorStyle==='glass')return 'linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent) 9%,transparent))';return 'linear-gradient(125deg,#e04474 0%,#9b8ec4 48%,#47c1bf 100%)';}
  function loadAppearancePreferences(){
   try{
    const saved=localStorage.getItem('9cr.appearance.preferences');
-   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
+   if(saved){const value=JSON.parse(saved);if(['morphe','material-you','monochrome'].includes(value.colorStyle))colorStyle=value.colorStyle;if(typeof value.outlines==='boolean')outlinesEnabled=value.outlines;if(typeof value.blur==='boolean')blurEnabled=value.blur;if(typeof value.accentColor==='string'&&/^#[0-9a-f]{6}$/i.test(value.accentColor))accentColor=value.accentColor;if(typeof value.appSourceColors==='boolean')appSourceColorsEnabled=value.appSourceColors;if(['default','accent','gradient','solid','glass'].includes(value.cardColorStyle))cardColorStyle=value.cardColorStyle;}
   }catch{}
   applyAppearancePreferences();
  }
@@ -215,6 +215,7 @@
   root.dataset['9crOutlines']=String(outlinesEnabled);
   root.dataset['9crBlur']=String(blurEnabled);
   root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
+  root.dataset['9crCardStyle']=cardColorStyle;
   if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
   else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
   syncNativeAppearance();
@@ -315,6 +316,17 @@
      <button type="button" data-pos="middle" class:active={colorStyle==='material-you'} aria-pressed={colorStyle==='material-you'} on:click={()=>setColorStyle('material-you')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6L10 3z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8L18 14z"/></svg><span class="tile-label">Material You</span></button>
      <button type="button" data-pos="trailing" class:active={colorStyle==='monochrome'} aria-pressed={colorStyle==='monochrome'} on:click={()=>setColorStyle('monochrome')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="tile-label">Monochrome</span></button>
     </div>
+    <h3 class="appearance-group-label appearance-spaced">Card appearance</h3>
+    <div class="appearance-card-style-grid" role="group" aria-label="Home card appearance">
+     <button type="button" data-pos="leading" class:active={cardColorStyle==='default'} aria-pressed={cardColorStyle==='default'} on:click={()=>setCardColorStyle('default')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/></svg><span>Soft</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='accent'} aria-pressed={cardColorStyle==='accent'} on:click={()=>setCardColorStyle('accent')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span>Tinted</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='gradient'} aria-pressed={cardColorStyle==='gradient'} on:click={()=>setCardColorStyle('gradient')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16"/></svg><span>Gradient</span></button>
+     <button type="button" data-pos="trailing" class:active={cardColorStyle==='glass'} aria-pressed={cardColorStyle==='glass'} on:click={()=>setCardColorStyle('glass')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M5 15 15 5M10 20 20 10"/></svg><span>Glossy</span></button>
+    </div>
+    <div class="appearance-yt-preview appearance-theme-card-preview" data-card-preview={cardColorStyle} style={'background:'+cardPreviewBackground()}>
+     <div class="appearance-yt-left"><div class="appearance-yt-icon"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#f00"/><path d="M11.5 6.2 18 10l-6.5 3.8z" fill="#fff"/></svg></div><div><p class="appearance-yt-title">YouTube</p><div class="appearance-yt-sub"><span>New patches</span></div></div></div>
+     <span class="appearance-yt-wand" aria-hidden="true">✦</span>
+    </div>
    </div>
   </section>
   {#if colorStyle==='morphe'}
@@ -351,20 +363,7 @@
      <label class="appearance-switch"><input type="checkbox" role="switch" aria-label="App and source colors" checked={appSourceColorsEnabled} on:change={e=>setAppSourceColors(e.currentTarget.checked)}/><span class="appearance-switch-track"><span class="appearance-switch-thumb">{appSourceColorsEnabled?'✓':'✕'}</span></span></label>
     </div>
    </section>
-   <section class="appearance-ninecr-card" aria-label="Card colors">
-    <h3 class="appearance-ninecr-heading">Card colors</h3>
-    <div class="appearance-yt-preview" style={`background:${cardPreviewBackground()}`}>
-     <div class="appearance-yt-left"><div class="appearance-yt-icon"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#f00"/><path d="M11.5 6.2 18 10l-6.5 3.8z" fill="#fff"/></svg></div><div><p class="appearance-yt-title">YouTube</p><div class="appearance-yt-sub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 7.8c-.1.4.1.7.3.9l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.6 1.6a1 1 0 0 1-.9.3c-.5-.1-.8-.5-1-.9a2.5 2.5 0 1 0-3.2 3.2c.4.2.8.5.9 1a1 1 0 0 1-.3.9l-1.6 1.6a2.4 2.4 0 0 1-3.4 0l-1.6-1.6a1 1 0 0 0-.9-.3c-.5.1-.8.5-1 1a2.5 2.5 0 1 1-3.2-3.2c.5-.2.9-.5 1-1a1 1 0 0 0-.3-.9L4.6 14a2.4 2.4 0 0 1 0-3.4l1.6-1.6a1 1 0 0 0 .3-.9c-.1-.5-.5-.8-1-.9a2.5 2.5 0 1 1 3.2-3.2c.2.5.5.9 1 1a1 1 0 0 0 .9-.3l1.6-1.6a2.4 2.4 0 0 1 3.4 0l1.6 1.6c.2.2.6.4.9.3.5-.1.8-.5 1-.9a2.5 2.5 0 1 1 3.2 3.2c-.5.2-.9.5-1 1Z"/></svg><span>New patches</span></div></div></div>
-     <span class="appearance-yt-wand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m21.6 3.6-1.2-1.2a1.2 1.2 0 0 0-1.8 0L2.4 18.6a1.2 1.2 0 0 0 0 1.8l1.2 1.2a1.2 1.2 0 0 0 1.8 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8ZM14 7l3 3M5 6v4m14 4v4M10 2v2M7 8H3m18 8h-4"/></svg></span>
-    </div>
-    <div class="appearance-card-style-grid" role="group" aria-label="Card color style">
-     <button type="button" data-pos="leading" class:active={cardColorStyle==='default'} aria-pressed={cardColorStyle==='default'} on:click={()=>setCardColorStyle('default')}><svg viewBox="0 0 24 24" aria-hidden="true">{#each Array.from({length:9},(_,i)=>i) as dot}<circle cx={6+(dot%3)*6} cy={7+Math.floor(dot/3)*5} r="1.6" fill="currentColor" stroke="none"/>{/each}</svg><span>Default</span></button>
-     <button type="button" data-pos="middle" class:active={cardColorStyle==='accent'} aria-pressed={cardColorStyle==='accent'} on:click={()=>setCardColorStyle('accent')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg><span>Accent</span></button>
-     <button type="button" data-pos="middle" class:active={cardColorStyle==='gradient'} aria-pressed={cardColorStyle==='gradient'} on:click={()=>setCardColorStyle('gradient')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M8 12v8M12 12v8M16 12v8"/></svg><span>Gradient</span></button>
-     <button type="button" data-pos="trailing" class:active={cardColorStyle==='solid'} aria-pressed={cardColorStyle==='solid'} on:click={()=>setCardColorStyle('solid')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Solid</span></button>
-    </div>
-    <p class="appearance-ninecr-helper">Give each app and source a color of its own</p>
-   </section>
+   
   </div>
   {/if}
   <section class="appearance-section" aria-labelledby="appearance-effects-heading">
