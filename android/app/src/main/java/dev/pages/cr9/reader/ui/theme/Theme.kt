@@ -40,7 +40,7 @@ fun NineCrTheme(
             onBackground = NineCrColors.DarkTextPrimary,
             surface = NineCrColors.DarkSurface,
             onSurface = NineCrColors.DarkTextPrimary,
-            surfaceVariant = NineCrColors.DarkSurfaceHigh,
+            surfaceVariant = NineCrColors.DarkSurfaceVariant,
             onSurfaceVariant = NineCrColors.DarkTextSecondary,
             outline = NineCrColors.DarkOutline,
             outlineVariant = NineCrColors.DarkOutlineVariant,
@@ -58,7 +58,7 @@ fun NineCrTheme(
             onBackground = NineCrColors.LightTextPrimary,
             surface = NineCrColors.LightSurface,
             onSurface = NineCrColors.LightTextPrimary,
-            surfaceVariant = NineCrColors.LightSurfaceHigh,
+            surfaceVariant = NineCrColors.LightSurfaceVariant,
             onSurfaceVariant = NineCrColors.LightTextSecondary,
             outline = NineCrColors.LightOutline,
             outlineVariant = NineCrColors.LightOutlineVariant,
@@ -75,7 +75,7 @@ fun NineCrTheme(
             tertiary = Color(0xFFC8CBD3),
             surface = Color(0xFF131418),
             background = Color(0xFF0B0C10),
-            surfaceVariant = Color(0xFF202228),
+            surfaceVariant = Color(0xFF444852),
             outlineVariant = Color(0xFF444852)
         ) else base.copy(
             primary = Color(0xFF565E68),
@@ -86,7 +86,7 @@ fun NineCrTheme(
             tertiary = Color(0xFF60616A),
             surface = Color.White,
             background = Color(0xFFF7F8FC),
-            surfaceVariant = Color(0xFFE9ECF3),
+            surfaceVariant = Color(0xFFE7EAF1),
             outlineVariant = Color(0xFFC5C9D2)
         )
         "9cr" -> base.copy(
