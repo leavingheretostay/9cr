@@ -17,7 +17,9 @@ The website includes the home experience, Fragments/community interactions, musi
 
 ### Android
 
-The current Android project is a single-Activity Kotlin app. `MainActivity.kt` creates a WebView, loads the production website (or a configured preview origin in debug), and exposes an origin-restricted bridge for Material You palette retrieval and system-bar colors. Compose Material 3 is currently used for dynamic color APIs; the app's primary UI is still the website.
+The launcher now opens a native Kotlin + Jetpack Compose foundation with Home, Library and Settings destinations. The earlier WebView implementation has been preserved as `LegacyWebActivity`, a temporary compatibility route for features that do not yet have native replacements.
+
+The native library, EPUB engine, local reading-state persistence and full retained-feature parity are not complete. The compatibility route continues to depend on the deployed website until those features are migrated and verified.
 
 ### Shared and automation
 
@@ -26,7 +28,7 @@ The current Android project is a single-Activity Kotlin app. `MainActivity.kt` c
 - `scripts/check_architecture.py` guards required repository paths.
 - `scripts/validate_catalog.py` checks the EPUB catalogue and referenced files.
 - `.github/workflows/validate.yml` checks the web app and shared contracts.
-- `.github/workflows/android-test.yml` builds and tests the Android baseline.
+- `.github/workflows/android-test.yml` builds and tests the Android project.
 
 ## 2. Target implementation
 
@@ -43,8 +45,9 @@ The current Android project is a single-Activity Kotlin app. `MainActivity.kt` c
 │       ├── library/
 │       ├── reader/
 │       └── settings/
-├── archive/
-│   └── web-legacy/          # Preserved website source and build inputs
+├── web/
+│   ├── landing/             # Lightweight public Android-download page
+│   └── legacy/              # Complete preserved SvelteKit application
 ├── docs/
 ├── shared/
 ├── scripts/
@@ -66,19 +69,20 @@ The UI must not directly own network calls, EPUB parsing or storage migrations.
 
 ## 4. Design system
 
-Use Material 3 / Material You as the native foundation. Define 9cr-specific semantic color roles, typography, spacing, shapes, elevation and motion centrally. Support dynamic wallpaper colors where available, plus stable light/dark fallbacks. Preserve a calm, restrained visual character and the interaction quality that inspired the Morphe reference work, using original 9cr code and assets.
+Use Material 3 / Material You as the native foundation. Define 9cr-specific semantic color roles, typography, spacing, shapes, elevation and motion centrally. Support dynamic wallpaper colors where available, plus stable light/dark fallbacks. Keep the native implementation original and consistent with the 9cr visual identity.
 
 ## 5. Archive and deployment boundary
 
-The current Android release depends on the live website. Therefore:
+The compatibility activity still depends on the live website. Therefore:
 1. Keep root `src/`, `static/` and web build configuration in place while native features are built.
 2. Establish and test native parity for required Android features.
-3. Move the complete web application and its build inputs into `archive/web-legacy/` in a dedicated, reviewable change.
-4. Update Cloudflare Pages root/build settings, CI, scripts, relative paths and documentation together. Keep the web deployment available if the owner still wants the website online.
-5. Verify a clean web build from the archive location and a native Android build that has no remote website dependency.
-6. Keep the archive and rollback instructions permanently.
+3. Move the complete web application and its build inputs into `web/legacy/` in a dedicated, reviewable change.
+4. Create the independent download landing page under `web/landing/`.
+5. Update Cloudflare Pages build root/output, CI, scripts, relative paths and documentation together. Keep the web deployment available as the download page.
+6. Verify a clean legacy web build from its new location and a native Android build that has no remote website dependency.
+7. Keep the archive and rollback instructions permanently.
 
-Do not call the web source "unused" while a production build or Android release still depends on it.
+Do not call the web source "unused" while a production build or Android compatibility activity still depends on it.
 
 ## 6. Data and security
 
