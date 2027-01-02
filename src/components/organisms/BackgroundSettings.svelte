@@ -417,7 +417,7 @@
     <div class="appearance-section-heading" id="appearance-canvas-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/><path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span>Canvas finish</span></div>
     <div class="appearance-finish-card">
      <label class="appearance-finish-control"><span><strong>Gloss</strong><output>{glossAmount}%</output></span><small>Control the glass shine and highlight on canvas surfaces.</small><input type="range" min="0" max="100" step="1" value={glossAmount} on:input={e=>setCanvasFinish('glossAmount',Number(e.currentTarget.value))}/></label>
-     <label class="appearance-finish-control"><span><strong>Transparency</strong><output>{canvasOpacity}%</output></span><small>Choose how much of the background shows through.</small><input type="range" min="25" max="100" step="1" value={canvasOpacity} on:input={e=>setCanvasFinish('canvasOpacity',Number(e.currentTarget.value))}/></label>
+     <label class="appearance-finish-control"><span><strong>Transparency</strong><output>{100-canvasOpacity}%</output></span><small>Choose how much of the background shows through.</small><input type="range" min="0" max="75" step="1" value={100-canvasOpacity} on:input={e=>setCanvasFinish('canvasOpacity',100-Number(e.currentTarget.value))}/></label>
      <label class="appearance-finish-control"><span><strong>Colour intensity</strong><output>{canvasColor}%</output></span><small>Adjust how strongly the canvas carries the selected colour.</small><input type="range" min="0" max="100" step="1" value={canvasColor} on:input={e=>setCanvasFinish('canvasColor',Number(e.currentTarget.value))}/></label>
     </div>
    </section>
