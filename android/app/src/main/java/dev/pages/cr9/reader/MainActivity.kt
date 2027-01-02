@@ -21,8 +21,6 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import dev.pages.cr9.reader.ui.NineCrApp
-import dev.pages.cr9.reader.ui.theme.NineCrTheme
 import org.json.JSONObject
 
 // Debug builds load this PR branch preview so the Android wallpaper palette bridge
