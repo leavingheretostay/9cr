@@ -551,8 +551,10 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 @media(max-width:600px){header{padding:18px 18px 16px}.header-actions{gap:8px}.account-heading{margin-top:14px}}
 
  /* Appearance: faithful ice-blue Theme and Effects surface. */
- .appearance-page{width:calc(100% - 40px);max-width:680px;margin:0 auto;padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
+ .appearance-page{box-sizing:border-box;width:min(680px,calc(100vw - 40px));max-width:none;margin:0 auto;padding:28px 0 40px;display:flex;flex-direction:column;gap:28px}
  .appearance-theme-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+ .appearance-theme-stack,.appearance-ninecr-panel,.appearance-effects{box-sizing:border-box;width:100%;min-width:0}
+ .appearance-theme-card,.appearance-ninecr-card,.appearance-effect-row{box-sizing:border-box;width:100%}
  .appearance-theme-stack .appearance-theme-card{width:100%;border-radius:20px}
  .appearance-section{width:100%;max-width:none;margin:0;padding:0;min-width:0}
  .appearance-section-heading{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-size:20px;font-weight:500;color:var(--text-primary);line-height:24px}
