@@ -1,50 +1,67 @@
 # 9cr — human-centered product roadmap
 
 ## Purpose
-Help people read, learn and return to their own books, including on low-cost phones and unreliable connections. Keep the existing personal website intact. Do not require an account for basic reading where technically feasible.
+Help people read, learn and return to their own books, including on low-cost phones and unreliable connections. Preserve the existing personal website and its complete source during the Android migration. Do not require an account for basic reading where technically feasible.
 
-## Current baseline (December 2026)
-- SvelteKit 2, Svelte 4, TypeScript 5 and Vite as declared in package.json.
-- Android packaging and a separate mobile entry exist. A live-website wrapper is not equivalent to an offline application.
-- Existing reader changes may live on separate branches. Audit their current status before integrating.
+## Current baseline (January 2027)
+- The website is SvelteKit 2, Svelte 4, TypeScript 5 and Vite, with source at the repository root.
+- The current Android application is a Kotlin Activity with a hardened WebView and an origin-restricted Material You bridge. It is not yet a standalone native reader.
+- The website contains the current EPUB reader, catalogue, reader preferences and browser-side reading state.
+- Existing reader and Android behavior must be audited from the current default branch before migration work; branch-only work is not assumed to be integrated.
 - This is a roadmap, not evidence of implementation or physical-device testing.
 
 ## Technology decision
-Keep SvelteKit and TypeScript as the default web stack. No rewrite without measurable benefit, migration plan, compatibility review and rollback. Introduce strict TypeScript incrementally for new modules. Evaluate a locally packaged Capacitor shell against native Kotlin only after measuring offline behavior, storage and maintenance costs. Consider native Kotlin for device-specific features if justified. Do not assume a newer language fixes product or usability problems.
+The owner has explicitly chosen a standalone **native Kotlin + Jetpack Compose Android application**. This decision replaces the earlier proposal to merely evaluate Capacitor versus native Android. It does not authorize a careless rewrite or deletion of the website.
+
+Keep the existing SvelteKit/TypeScript website intact while the native app is built. Android must progressively replace its WebView dependency with native screens, local data and a native EPUB reading experience. Only after the native feature-parity and release gates pass should the complete website source and build inputs move into `archive/web-legacy/`. Coordinate the archive move with Cloudflare Pages, CI, scripts, asset paths and rollback. The archived source must remain preserved and buildable where practical.
+
+Do not assume that changing languages automatically improves usability, performance or reliability. Every native feature must be justified by a user-visible requirement and verified against acceptance criteria.
 
 ## Milestones (priority order, not calendar promises)
 
-### 0. Reliability
-- Inventory open PRs and existing routes; reconcile Android and reader branches safely.
-- Establish baseline checks and record failures separately from regressions.
-- Add tests for reader navigation, saved position, text selection and book opening.
-- Exit: reproducible build, documented rollback, no unreviewed main merge.
+### 0. Reliability and migration guardrails
+- Correct repository documentation to describe the actual WebView baseline and native target.
+- Inventory existing routes, reader behavior, assets, backend operations and data persistence.
+- Establish build/test baselines and record failures separately from regressions.
+- Define archive/cutover and rollback requirements before moving web files.
+- Exit: architecture is documented, the existing app still builds, and no production behavior has changed.
 
-### 1. Reading without barriers
-- Resume where the reader stopped; preserve original page references where available.
-- Adjustable typography, contrast, keyboard access, RTL and screen-reader semantics.
-- Verify with EPUB fixtures: long books, images, Arabic/Urdu text, missing metadata.
-- Exit: navigation and resume verified on browser and Android test devices.
+### 1. Native foundation
+- Establish Kotlin/Compose application structure, native navigation and the 9cr Material 3 design system.
+- Implement system/dynamic colors, typography, spacing, shapes, motion and accessibility foundations.
+- Add unit/UI test scaffolding, RTL support and lifecycle-safe state handling.
+- Exit: native app launches without loading the remote website and core navigation/theme behavior is tested.
 
-### 2. Library and offline access
-- Local import, validation and graceful error handling for supported formats.
-- Store books and progress locally with explicit storage controls; use IndexedDB or platform storage after evaluating quotas.
-- Offline shell and cached books; test first launch online and subsequent launch offline.
-- Exit: airplane-mode reading after a successful download; no silent loss of progress.
+### 2. Native library and EPUB reading
+- Implement safe local book import, catalogue/library, metadata and cover handling.
+- Implement EPUB rendering, section/page navigation, reading position, typography, themes, search, bookmarks, highlights and notes.
+- Test large and malformed EPUBs, embedded resources, Arabic/Urdu RTL text, process recreation and offline reading.
+- Define migration/export behavior for existing browser-side reading state; do not assume Android can access website localStorage.
+- Exit: a user can import and read a book offline, resume accurately and use the documented reader tools.
 
-### 3. Learning and inclusion
-- Short explanations, optional notes and practice for educational material.
-- Support Kashmiri, Urdu and English without assuming identical scripts or direction.
-- Only publish content with verified provenance and appropriate rights.
-- Exit: pilot with real learners and educators; collect consent-based feedback.
+### 3. Native product features and backend
+- Build the retained home, settings, appearance, gallery and community experiences natively where they belong in Android.
+- Reuse Supabase only through secure, least-privilege access; privileged operations remain server-side.
+- Implement media lifecycle behavior if music remains in Android scope.
+- Explicitly record any website-only features that are intentionally not included in Android.
+- Exit: every retained feature has acceptance criteria, error/empty states and verification evidence.
 
-### 4. Distribution
-- Reproducible Android builds, release notes, versioning and signed production release when credentials are available.
-- Keep test builds clearly marked; verify installation and updates on physical devices.
-- Exit: web/Android parity checklist, release rollback and support path.
+### 4. Release and parity validation
+- Test clean install, upgrades, offline use, process death, low-storage conditions, accessibility and data preservation.
+- Verify on physical Android devices when available; disclose unavailable tests.
+- Keep the previous WebView APK/build available for rollback until the native release is accepted.
+- Exit: parity checklist signed off, no unapproved data loss, reproducible release build and tested rollback.
+
+### 5. Web archive cutover
+- Move the complete SvelteKit source, static assets, EPUBs, package manifests/lockfile, build scripts, Svelte/Vite/TypeScript configuration and required deployment files into `archive/web-legacy/`.
+- Update Cloudflare Pages build root/output, CI workflows, repository scripts and all affected paths in the same reviewed change.
+- Verify the archived website still builds and deploys if the owner wants to keep the public website online.
+- Verify Android no longer uses a remote website as its primary UI.
+- Keep the archive permanently and document how to restore or redeploy it.
+- Exit: native Android is standalone, archive integrity is checked, deployment behavior is verified and rollback is documented.
 
 ## Measures
 Track successful book opens, resume accuracy, offline success, accessibility defects, crash/error rates and user-reported task completion. Avoid collecting reading contents or sensitive personal data. Define baselines before claiming improvement.
 
 ## Working rules
-Separate branches, reviewable PRs, preview where available, no merge without owner approval, explicit test evidence and easy rollback. Preserve the personal website and existing reader features.
+Separate branches, reviewable PRs, previews where available, no merge without owner approval, explicit test evidence and easy rollback. Preserve the website, its assets and its history until the archive cutover is independently verified.
