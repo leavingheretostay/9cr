@@ -8,7 +8,7 @@
     let y = 0;
     let bar: HTMLDivElement;
     let activeSection = 'home';
-    $: isHome = $page.url.pathname === '/' || $page.url.pathname === '/experience';
+    $: isHome = $page.url.pathname === '/';
     $: isLibrary = $page.url.pathname === '/library';
     $: isMuseum = $page.url.pathname === '/museum';
 
