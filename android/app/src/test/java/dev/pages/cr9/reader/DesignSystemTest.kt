@@ -8,7 +8,15 @@ import org.junit.Test
 class DesignSystemTest {
     @Test
     fun darkCanvasAndAccentTokensRemainStable() {
-        assertEquals(Color(0xFF0C1013), NineCrColors.Background)
-        assertEquals(Color(0xFFA6D9CF), NineCrColors.Accent)
+        assertEquals(Color(0xFF1A1C1E), NineCrColors.DarkBackground)
+        assertEquals(Color(0xFFA6D9CF), NineCrColors.BrandAccent)
+    }
+
+    @Test
+    fun lightAndDarkSurfaceRolesStayDistinct() {
+        assertEquals(Color(0xFFF4F3F7), NineCrColors.LightSurfaceLow)
+        assertEquals(Color(0xFF1A1C1E), NineCrColors.DarkSurfaceLow)
+        assertEquals(Color(0xFFDFE2EB), NineCrColors.LightSurfaceVariant)
+        assertEquals(Color(0xFF43474E), NineCrColors.DarkSurfaceVariant)
     }
 }
