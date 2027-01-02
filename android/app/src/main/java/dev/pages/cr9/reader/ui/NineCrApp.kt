@@ -199,7 +199,9 @@ fun NineCrApp() {
                 when (destination) {
                     AppDestination.Home -> HomeScreen(
                         onOpenLibrary = { selected = AppDestination.Library },
-                        onOpenSettings = { selected = AppDestination.Settings }
+                        onOpenSettings = { selected = AppDestination.Settings },
+                        cardColorStyle = cardColorStyle,
+                        translucent = blur
                     )
                     AppDestination.Library -> LibraryScreen()
                     AppDestination.Settings -> SettingsScreen(
@@ -227,85 +229,69 @@ fun NineCrApp() {
 }
 
 @Composable
-private fun HomeScreen(onOpenLibrary: () -> Unit, onOpenSettings: () -> Unit) {
+private fun HomeScreen(
+    onOpenLibrary: () -> Unit,
+    onOpenSettings: () -> Unit,
+    cardColorStyle: String,
+    translucent: Boolean
+) {
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp).padding(top = 26.dp, bottom = 30.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .padding(horizontal = 20.dp).padding(top = 22.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("9cr", color = scheme.onBackground, fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 2.4.sp)
+                    fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp)
                 Text("A little space to slow down.", color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
             IconButton(onClick = onOpenSettings) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings",
-                    tint = scheme.onSurfaceVariant)
+                Icon(Icons.Outlined.Settings, contentDescription = "Settings", tint = scheme.onSurfaceVariant)
             }
         }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = scheme.surfaceVariant,
-            shape = RoundedCornerShape(28.dp),
-            border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.55f))
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(15.dp)
-            ) {
+        HomeCard(cardColorStyle, translucent) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("YOUR OWN READING RITUAL", color = scheme.primary,
-                    style = MaterialTheme.typography.labelSmall, letterSpacing = 1.5.sp,
-                    fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.labelSmall, letterSpacing = 1.4.sp, fontWeight = FontWeight.SemiBold)
                 Text("A quieter place\nto read.", color = scheme.onSurface,
-                    fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium)
-                Text(
-                    "Bring your books together, find your rhythm, and return whenever you need a little quiet.",
-                    color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-                    lineHeight = 23.sp
-                )
-                Button(
-                    onClick = onOpenLibrary,
-                    shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = scheme.primary,
-                        contentColor = scheme.onPrimary
-                    )
-                ) { Text("Explore your library", fontWeight = FontWeight.SemiBold) }
+                    fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Medium)
+                Text("Bring your books together, find your rhythm, and return whenever you need a little quiet.",
+                    color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, lineHeight = 23.sp)
+                Button(onClick = onOpenLibrary, shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) {
+                    Text("Explore your library", fontWeight = FontWeight.SemiBold)
+                }
             }
         }
-        SectionHeading("Your reading space", "OPEN LIBRARY", onOpenLibrary)
-        FeatureRow("Continue where you left off",
-            "Your latest book and reading progress will appear here.", Icons.Outlined.MenuBook)
-        FeatureRow("A library that travels with you",
-            "Keep your reading collection organised in one calm place.", Icons.Outlined.LibraryBooks)
-        Text("From the Museum", color = scheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = scheme.surfaceVariant,
-            shape = RoundedCornerShape(24.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Box(
-                    modifier = Modifier.size(48.dp).clip(RoundedCornerShape(16.dp))
-                        .background(scheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.Palette, contentDescription = null, tint = scheme.onPrimaryContainer) }
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("A small gallery of shared things", color = scheme.onSurface,
-                        fontWeight = FontWeight.SemiBold)
-                    Text("Art, fragments and moments worth keeping.", color = scheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeading("Your reading space", "OPEN LIBRARY", onOpenLibrary)
+            HomeCard(cardColorStyle, translucent) {
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    FeatureRow("Continue where you left off",
+                        "Your latest book and reading progress will appear here.", Icons.Outlined.MenuBook)
+                    FeatureRow("A library that travels with you",
+                        "Keep your reading collection organised in one calm place.", Icons.Outlined.LibraryBooks)
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("From the Museum", color = scheme.onSurface, style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold)
+            HomeCard(cardColorStyle, translucent) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(scheme.primaryContainer),
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Palette, contentDescription = null, tint = scheme.onPrimaryContainer)
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("A small gallery of shared things", color = scheme.onSurface, fontWeight = FontWeight.SemiBold)
+                        Text("Art, fragments and moments worth keeping.", color = scheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
@@ -314,6 +300,22 @@ private fun HomeScreen(onOpenLibrary: () -> Unit, onOpenSettings: () -> Unit) {
     }
 }
 
+@Composable
+private fun HomeCard(cardStyle: String, translucent: Boolean, content: @Composable () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(26.dp)
+    val brush = when (cardStyle.lowercase()) {
+        "accent" -> Brush.linearGradient(listOf(scheme.primaryContainer, scheme.surfaceVariant))
+        "gradient" -> Brush.linearGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer))
+        "solid" -> Brush.linearGradient(listOf(scheme.primary, scheme.primary))
+        "glass" -> Brush.linearGradient(listOf(scheme.primary.copy(alpha = 0.18f), scheme.surface.copy(alpha = 0.72f)))
+        else -> Brush.linearGradient(listOf(scheme.surfaceVariant, scheme.surface))
+    }
+    Surface(modifier = Modifier.fillMaxWidth(), color = Color.Transparent, shape = shape,
+        border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = if (translucent) 0.28f else 0.48f))) {
+        Box(modifier = Modifier.fillMaxWidth().background(brush, shape).padding(20.dp)) { content() }
+    }
+}
 @Composable
 private fun LibraryScreen() {
     val scheme = MaterialTheme.colorScheme
@@ -403,6 +405,23 @@ private fun SettingsScreen(
                     else -> "9cr"
                 })
             }
+            Text("Card appearance", color = scheme.onSurface, style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold)
+            OptionRow(listOf("Soft", "Tinted", "Gradient", "Glossy"),
+                when (cardColorStyle) {
+                    "accent" -> "Tinted"
+                    "gradient" -> "Gradient"
+                    "glass" -> "Glossy"
+                    else -> "Soft"
+                }) {
+                onCardColorStyle(when (it) {
+                    "Tinted" -> "accent"
+                    "Gradient" -> "gradient"
+                    "Glossy" -> "glass"
+                    else -> "default"
+                })
+            }
+            CardColorPreview(cardColorStyle, appSourceColorsEnabled)
         }
         SettingsGroup("Accent colour", "The selected colour is applied to interactive elements.", outlines, blur) {
             AccentGrid(selected = accentHex, onSelect = onAccent,
@@ -415,13 +434,6 @@ private fun SettingsScreen(
         SettingsGroup("App and source colours", "Keep each app and source recognisable across your library.", outlines, blur) {
             ToggleSetting("Use app/source colours", "Use each app's own colour instead of the 9cr accent.",
                 appSourceColorsEnabled, onAppSourceColors)
-        }
-        SettingsGroup("Card colours", "Choose how app and source cards are tinted.", outlines, blur) {
-            OptionRow(listOf("Default", "Accent", "Gradient", "Solid"),
-                cardColorStyle.replaceFirstChar { it.uppercase() }) {
-                onCardColorStyle(it.lowercase())
-            }
-            CardColorPreview(cardColorStyle, appSourceColorsEnabled)
         }
         SettingsGroup("Effects", "Fine-tune the visual treatment and backdrop.", outlines, blur) {
             ToggleSetting("Show outlines", "Use subtle edges to separate cards and panels.",
@@ -541,6 +553,9 @@ private fun CardColorPreview(cardStyle: String, appSourceColorsEnabled: Boolean)
             Brush.horizontalGradient(listOf(scheme.primaryContainer, scheme.tertiaryContainer))
         )
         "solid" -> Modifier.background(scheme.primary)
+        "glass" -> Modifier.background(
+            Brush.linearGradient(listOf(scheme.primary.copy(alpha = 0.18f), scheme.surface.copy(alpha = 0.72f)))
+        )
         else -> Modifier.background(scheme.surface)
     }
     val foreground = if (cardStyle == "solid") scheme.onPrimary else scheme.onSurface
