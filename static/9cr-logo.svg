@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
   <title id="title">9cr</title>
-  <desc id="desc">A heart-shaped nine followed by lowercase c and r, in a blue-to-green gradient.</desc>
+  <desc id="desc">The numeral nine formed by a heart outline, followed by lowercase c and r.</desc>
   <defs>
-    <linearGradient id="brand" x1="80" y1="40" x2="650" y2="220" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2458E8"/>
+    <linearGradient id="brand" x1="90" y1="70" x2="810" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0754E8"/>
       <stop offset=".48" stop-color="#08B9D5"/>
-      <stop offset="1" stop-color="#16BE78"/>
+      <stop offset="1" stop-color="#12C987"/>
     </linearGradient>
   </defs>
-  <g fill="none" stroke="url(#brand)" stroke-width="39" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M176 150 C145 122 113 89 113 61 C113 29 153 18 176 51 C199 18 239 29 239 61 C239 111 190 164 143 226"/>
-    <path d="M430 91 C419 65 386 58 358 71 C329 84 311 116 311 151 C311 186 335 209 369 209 C394 209 414 198 430 181"/>
-    <path d="M481 91 C491 71 508 62 526 68 C542 73 548 89 548 108 C562 82 583 65 606 68 C625 70 637 87 633 105 C628 125 606 132 589 123 C578 117 574 103 579 91 C562 112 548 139 548 166 L548 207"/>
+  <g fill="none" stroke="url(#brand)" stroke-width="43" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M238 205 C207 175 159 129 159 79 C159 34 211 19 241 59 C270 19 323 34 323 79 C323 132 276 194 190 300"/>
+    <path d="M530 127 C512 95 477 85 443 98 C406 112 385 148 385 192 C385 238 416 270 461 270 C491 270 516 257 535 237"/>
+    <path d="M588 127 C600 103 619 94 639 101 C658 107 665 125 663 146 C681 115 706 96 733 100 C755 103 768 123 763 144 C758 164 737 174 718 164 C705 157 700 141 706 127 C684 153 670 184 670 218 L670 269"/>
   </g>
 </svg>
