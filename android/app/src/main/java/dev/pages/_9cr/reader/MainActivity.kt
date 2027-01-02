@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.pages._9cr.reader.ui.theme.NineCrTheme
+import dev.pages._9cr.reader.ui.screen.settings.AppearanceSettings
 
 private enum class NativeSection(val label: String) {
     Home("Home"),
@@ -172,16 +173,7 @@ private fun LibrarySection(onOpenExistingExperience: () -> Unit) {
 
 @Composable
 private fun SettingsSection(onOpenExistingExperience: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Settings", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
-        NativeFeatureCard(
-            title = "Your app, your atmosphere",
-            description = "Native appearance, theme, reader and accessibility controls will be added here as the design system is completed."
-        )
-        Button(onClick = onOpenExistingExperience, modifier = Modifier.fillMaxWidth()) {
-            Text("Open current settings")
-        }
-    }
+    AppearanceSettings()
 }
 
 @Composable
