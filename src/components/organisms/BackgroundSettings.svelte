@@ -734,5 +734,58 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 .reader-sample-wrap.preview-dark .reader-sample-text{color:#eef4f6}
 @media(prefers-reduced-motion:reduce){.reader-preview,.reader-sample-wrap,.reader-sample-text{transition:none}}
 
+
+ /* Shared Material 3 tonal surface mapping for the web Appearance and Reader controls. */
+ .appearance-theme-card,.appearance-ninecr-card,.appearance-effect-row,.reader-preview,.reader-choice-stack .reader-choice-block,.reader-typography-stack .range-setting,.reader-lighting-stack .range-setting,.reader-lighting-stack .reader-page-turn-card {
+   background:var(--surface-container-low);
+   border-color:color-mix(in srgb,var(--outline-variant) 58%,transparent);
+ }
+ .appearance-pill-grid button,.appearance-card-style-grid button,.reader-pill-grid button {
+   background:var(--surface-container-high);
+   border-color:color-mix(in srgb,var(--outline-variant) 42%,transparent);
+ }
+ .appearance-pill-grid button.active,.appearance-card-style-grid button.active,.reader-pill-grid button.active {
+   background:color-mix(in srgb,var(--accent) 20%,var(--surface-container-high));
+   border-color:var(--accent);
+   color:var(--on-surface);
+ }
+ .appearance-ninecr-card:first-child,.appearance-effect-row:first-child,.reader-choice-stack .reader-choice-block:first-child,.reader-typography-stack>*:first-child,.reader-lighting-stack>*:first-child {
+   border-top-left-radius:22px;border-top-right-radius:22px;
+ }
+ .appearance-ninecr-card:last-child,.appearance-effect-row:last-child,.reader-choice-stack .reader-choice-block:last-child,.reader-typography-stack>*:last-child,.reader-lighting-stack>*:last-child {
+   border-bottom-left-radius:22px;border-bottom-right-radius:22px;
+ }
+ .appearance-ninecr-panel .appearance-ninecr-card{background:var(--surface-container);border-color:color-mix(in srgb,var(--outline-variant) 58%,transparent)}
+ .appearance-color-picker{background:var(--surface-container-low);border-color:var(--outline-variant)}
+ .appearance-picker-hex,.appearance-picker-cancel{background:var(--surface-container-high);border-color:var(--outline-variant);color:var(--on-surface)}
+ .appearance-effect-icon,.appearance-ninecr-droplet{color:var(--accent)}
+ .morphe{--ms:var(--surface-container-low);--sel:color-mix(in srgb,var(--accent) 17%,var(--surface-container-high));--ol:color-mix(in srgb,var(--outline-variant) 58%,transparent)}
+ .m-tile,.m-seg,.m-toggle,.m-footer button{background:var(--surface-container-low);border-color:var(--outline-variant);color:var(--on-surface)}
+ .m-tile.selected,.m-seg.selected{background:color-mix(in srgb,var(--accent) 18%,var(--surface-container-high));border-color:var(--accent)}
+ .m-banner{background:var(--surface-container-high);color:var(--on-surface)}
+ .settings-topbar,.home-head .search{background:color-mix(in srgb,var(--surface-container-low) 92%,transparent);border-color:var(--outline-variant)}
+ .home-group button,.account-entry{background:var(--surface-container-low);border-color:color-mix(in srgb,var(--outline-variant) 45%,transparent)}
+ .home-group button:hover,.account-entry:hover{background:var(--surface-container-high)}
+ :global(html[data-9cr-color-style="material-you"]) {
+   --surface-bg:#fffbfe;--surface-container-low:#f7f2fa;--surface-container:#f1ecf4;
+   --surface-container-high:#ebe5ef;--surface-container-highest:#e6e0e9;
+   --on-surface:#1d1b20;--on-surface-variant:#49454f;--outline-variant:#cac4d0;
+ }
+ :global(html[data-theme="dark"][data-9cr-color-style="material-you"]) {
+   --surface-bg:#141218;--surface-container-low:#211f26;--surface-container:#29262f;
+   --surface-container-high:#332f3a;--surface-container-highest:#49454f;
+   --on-surface:#e6e0e9;--on-surface-variant:#cac4d0;--outline-variant:#49454f;
+ }
+ :global(html[data-9cr-color-style="monochrome"]) {
+   --surface-bg:#f7f8fc;--surface-container-low:#f2f4f9;--surface-container:#eef1f7;
+   --surface-container-high:#e9ecf3;--surface-container-highest:#e3e6ee;
+   --on-surface:#191b20;--on-surface-variant:#444852;--outline-variant:#c5c9d2;
+ }
+ :global(html[data-theme="dark"][data-9cr-color-style="monochrome"]) {
+   --surface-bg:#0b0c10;--surface-container-low:#111216;--surface-container:#17191e;
+   --surface-container-high:#202228;--surface-container-highest:#2b2e35;
+   --on-surface:#e4e6ec;--on-surface-variant:#c5c9d2;--outline-variant:#444852;
+ }
+
 </style>
 
