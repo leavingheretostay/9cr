@@ -156,7 +156,7 @@
   }
  }
 
- function applyNativeMaterialYouPalette(palette:Record<string,string>){
+ function applyNativeMaterialYouPalette(palette:Record<string,string>,darkMode:boolean){
   if(colorStyle!=='material-you')return;
   const root=document.documentElement;
   const tokens:Record<string,string>={
@@ -176,16 +176,16 @@
    '--elevation-six':palette.outline
   };
   for(const [name,value] of Object.entries(tokens)){if(value)root.style.setProperty(name,value);}
-  root.style.colorScheme=palette.source==='android-wallpaper-dynamic'?'light dark':(root.dataset.theme==='dark'?'dark':'light');
+  root.style.colorScheme=darkMode?'dark':'light';
   root.dataset['9crNativeMaterialYou']=palette.source||'android';
   syncNativeSurface();
  }
 
  function handleNativeBridgeMessage(event:MessageEvent){
   try{
-   const message=JSON.parse(String(event.data)) as {type?:string;requestId?:string;palette?:Record<string,string>};
+   const message=JSON.parse(String(event.data)) as {type?:string;requestId?:string;darkMode?:boolean;palette?:Record<string,string>};
    if(message.type==='materialYouPalette'&&message.requestId===String(nativePaletteRequest)&&message.palette&&colorStyle==='material-you'){
-    applyNativeMaterialYouPalette(message.palette);
+    applyNativeMaterialYouPalette(message.palette,Boolean(message.darkMode));
    }
   }catch(error){console.warn('9cr received an invalid Android appearance message.',error);}
  }
