@@ -79,7 +79,9 @@
    }catch(error){console.warn('9cr could not read Android Material You colours.',error);}
   }else{
    root.removeAttribute('data-9cr-native-material-you');
-   for(const name of ['--text-primary','--text-secondary','--accent','--accent-opacity','--primary','--secondary','--tertiary','--bg-color','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
+   for(const name of ['--text-primary','--text-secondary','--primary','--secondary','--tertiary','--bg-color','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
+   if(colorStyle!=='morphe'){root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
+   root.style.removeProperty('color-scheme');
   }
   const surface=getComputedStyle(root).getPropertyValue('--bg-color').trim();
   const meta=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]#9cr-theme-color');
