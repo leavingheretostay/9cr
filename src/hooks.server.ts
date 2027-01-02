@@ -1,3 +1,4 @@
+import { building } from '$app/environment';
 import type { Handle } from '@sveltejs/kit';
 
 const maintenancePage = `<!doctype html>
@@ -44,7 +45,7 @@ const maintenancePage = `<!doctype html>
 
 export const handle: Handle = async ({ event, resolve }) => {
   // SvelteKit must be able to render its prerender fallback during production builds.
-  if (event.isPrerendering) {
+  if (building) {
     return resolve(event);
   }
 
