@@ -179,7 +179,8 @@ fun NineCrApp() {
                 modifier = Modifier.padding(innerPadding).background(
                     if (resolvedBackground == "Ambient") Brush.radialGradient(
                         colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)
-                    ) else scheme.background\n                ),
+                    ) else scheme.background
+                ),
                 transitionSpec = {
                     fadeIn(tween(220)).togetherWith(fadeOut(tween(140)))
                 },
