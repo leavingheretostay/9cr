@@ -7,10 +7,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 android {
-    namespace = "dev.pages._9cr.reader"
+    namespace = "dev.pages.ninecr.reader"
     compileSdk = 35
     defaultConfig {
-        applicationId = "dev.pages._9cr.reader"
+        applicationId = "dev.pages.ninecr.reader"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
