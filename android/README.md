@@ -1,16 +1,12 @@
 # 9cr Android
 
-The Android application is a native Kotlin + Jetpack Compose experience. It does not load the live 9cr website as its primary interface.
+The Android app hosts the live 9cr website in a hardened WebView and exposes a small, origin-restricted native bridge for Android Material You colours.
 
-## Current native foundation
+## Material You integration
 
-- Native Home, Library and Settings destinations.
-- EPUB import through Android's system document picker.
-- Imported books are copied into app-private storage and remain on the device.
-- EPUB package metadata, reading order and XHTML chapter text are parsed locally.
-- A native chapter reader with chapter navigation.
-- Material You wallpaper-derived colour schemes on Android 12 and newer, when enabled in Settings.
-- A calm dark 9cr fallback theme on older Android versions.
+On Android 12 and newer, the native bridge reads the platform's wallpaper-derived dynamic light or dark colour scheme through AndroidX Compose Material 3. The website requests the matching scheme when its Material You appearance is selected, applies the resulting roles to its CSS design tokens, and synchronises the Android status/navigation bars to the page surface.
+
+On Android versions before 12, the bridge supplies a Material 3 fallback palette. The live website remains available in the regular browser; wallpaper-derived colours are available only inside the 9cr Android app because ordinary websites cannot read Android's private dynamic colour resources.
 
 ## Build
 
@@ -20,8 +16,4 @@ Requirements: Android SDK 35, JDK 17 or newer, Gradle 8.9.
 gradle -p android testDebugUnitTest assembleDebug
 ```
 
-The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
-
-## Migration status
-
-The native reader foundation is being built in stages. Features from the former website experience—including advanced reading controls, saved reading position, bookmarks, library discovery, community content and the remaining settings—must be migrated and verified before the old web experience is retired. The SvelteKit website remains a separate product landing page and the legacy web experience is preserved during migration.
+The app loads https://9cr.pages.dev. JavaScript is enabled for the site, file/content access is disabled, mixed content is blocked, and only the 9cr origin can remain inside the app. Other web links are handed to the system browser.
