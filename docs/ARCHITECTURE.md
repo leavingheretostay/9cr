@@ -1,97 +1,69 @@
 # 9cr architecture
 
-## 1. Current implementation
+## Current baseline
 
-This section records the checked repository baseline, not the intended end state.
+The Android launcher is a native Kotlin + Jetpack Compose shell with Home, Library and Settings destinations. `LegacyWebActivity` remains a temporary compatibility route for web experiences that do not yet have native equivalents. The native library, EPUB engine, persistent reading state and full feature parity are not complete.
 
-### Website
+The complete SvelteKit website and its static assets, EPUBs, dependency manifests and build configuration are preserved under `web-archived/`. The root package scripts forward web build and check commands to that directory.
 
-The production SvelteKit application currently lives at the repository root:
-- `src/` — Svelte routes, components, styles, background engine and browser-side utilities.
-- `static/` — images, fonts, music, sounds, EPUB files and catalogue data.
-- Root `package.json`, lockfile, Svelte/Vite/TypeScript configuration and `scripts/build.mjs` — web build inputs.
-- `src/routes/api/` — SvelteKit server endpoints.
-- `supabase/` — database migrations and Edge Functions.
-
-The website includes the home experience, Fragments/community interactions, music, Bookshelf and EPUB reader, artwork, Museum/community collections, appearance settings and seasonal/ambient effects.
-
-### Android
-
-The launcher now opens a native Kotlin + Jetpack Compose foundation with Home, Library and Settings destinations. The earlier WebView implementation has been preserved as `LegacyWebActivity`, a temporary compatibility route for features that do not yet have native replacements.
-
-The native library, EPUB engine, local reading-state persistence and full retained-feature parity are not complete. The compatibility route continues to depend on the deployed website until those features are migrated and verified.
-
-### Shared and automation
-
-- `shared/contracts/book.schema.json` and `reading-progress.schema.json` define JSON contracts.
-- `shared/design/design-tokens.json` contains shared design tokens.
-- `scripts/check_architecture.py` guards required repository paths.
-- `scripts/validate_catalog.py` checks the EPUB catalogue and referenced files.
-- `.github/workflows/validate.yml` checks the web app and shared contracts.
-- `.github/workflows/android-test.yml` builds and tests the Android project.
-
-## 2. Target implementation
+## Android source layout
 
 ```text
-9cr/
-├── android/                 # Standalone Kotlin + Jetpack Compose app
-│   ├── app/                 # Application, navigation and dependency wiring
-│   ├── core/
-│   │   ├── designsystem/    # Native 9cr Material 3 design system
-│   │   ├── data/            # Repositories and data sources
-│   │   └── datastore/       # Preferences and reading state
-│   └── feature/
-│       ├── home/
-│       ├── library/
-│       ├── reader/
-│       └── settings/
-├── web/
-│   ├── landing/             # Lightweight public Android-download page
-│   └── legacy/              # Complete preserved SvelteKit application
-├── docs/
-├── shared/
-├── scripts/
-└── supabase/
+android/app/src/
+└── main/java/dev/pages/_9cr/reader/
+    ├── data/{local,remote,repository}/
+    ├── domain/{model,usecase}/
+    ├── di/
+    └── ui/
+        ├── components/
+        ├── model/
+        ├── screen/{home,library,reader,settings,sources}/
+        ├── viewmodel/
+        └── theme/
 ```
 
-The tree above is a destination design. Do not create empty modules simply to make the tree look complete; add them when a working feature is ready.
+This organisation stays within the existing Android application module. It establishes package boundaries without prematurely introducing Gradle modules or dependency complexity. Scaffold files are placeholders, not implemented product features.
 
-## 3. Native boundaries
+## Layer responsibilities
 
 - **Presentation:** Compose screens, navigation and reusable components.
-- **Domain:** reader/library use cases and platform-independent rules.
-- **Data:** repositories, local sources and remote Supabase sources.
-- **Persistence:** app preferences, reading progress, bookmarks and annotations.
-- **EPUB engine:** parsing, resource resolution, text layout, pagination and search, isolated behind a testable interface.
-- **Backend:** Supabase auth and data access with least-privilege keys; privileged operations remain server-side.
+- **ViewModels:** screen state, actions and lifecycle-aware state collection.
+- **Domain:** platform-independent models and use cases.
+- **Data:** repository contracts, local data sources and remote services.
+- **Persistence:** preferences, library metadata, reading progress, bookmarks and annotations.
+- **EPUB engine:** isolated parsing, resource resolution, pagination, search and navigation.
+- **Dependency injection:** explicit construction and binding of data/repository dependencies.
 
-The UI must not directly own network calls, EPUB parsing or storage migrations.
+Composables must not directly own network requests, EPUB parsing or persistence migrations.
 
-## 4. Design system
+## Settings structure
 
-Use Material 3 / Material You as the native foundation. Define 9cr-specific semantic color roles, typography, spacing, shapes, elevation and motion centrally. Support dynamic wallpaper colors where available, plus stable light/dark fallbacks. Keep the native implementation original and consistent with the 9cr visual identity.
+Settings is separated into a root page, subpage navigation, search, appearance, reader, library, accessibility and shared settings components. Colour selection is isolated into dialog, canvas and preset files. Sources management has its own page, card and add-source panel. Each area can be implemented and tested independently.
 
-## 5. Archive and deployment boundary
+## Design system
 
-The compatibility activity still depends on the live website. Therefore:
-1. Keep root `src/`, `static/` and web build configuration in place while native features are built.
-2. Establish and test native parity for required Android features.
-3. Move the complete web application and its build inputs into `web/legacy/` in a dedicated, reviewable change.
-4. Create the independent download landing page under `web/landing/`.
-5. Update Cloudflare Pages build root/output, CI, scripts, relative paths and documentation together. Keep the web deployment available as the download page.
-6. Verify a clean legacy web build from its new location and a native Android build that has no remote website dependency.
-7. Keep the archive and rollback instructions permanently.
+Use Material 3 / Material You as the native foundation. Define 9cr semantic colours, typography, spacing, shapes, elevation and motion centrally. Support dynamic wallpaper colours where available and stable light/dark fallbacks. Keep app-specific appearance preferences separate from system theme state.
 
-Do not call the web source "unused" while a production build or Android compatibility activity still depends on it.
+## Source header policy
 
-## 6. Data and security
+Original 9cr-authored source files carry the standard 9cr copyright header. Use the appropriate syntax for each language. Preserve third-party, generated, vendored and archived source notices; do not replace another author's legal notice with a 9cr claim. The root README contains the project's design/architecture acknowledgement.
 
-- Do not put Supabase service-role keys or server-only secrets in Android resources, BuildConfig, source control or the APK.
-- Define explicit ownership for local books, reading progress, preferences, bookmarks and annotations.
-- Treat imported EPUB files as untrusted input; validate archive entries, sizes, paths and parsing limits.
-- Plan data export and migration before retiring browser localStorage state.
-- Avoid uploading book contents or reading history unless the user explicitly opts in.
+## Web migration boundary
 
-## 7. Verification
+1. Keep the full legacy web project intact under `web-archived/` while native features are built.
+2. Verify native parity for required Android experiences.
+3. Build the independent Android-download landing page separately when approved.
+4. Keep Cloudflare Pages, CI and the root build wrapper pointed at the archived project until the landing page is ready.
+5. Verify the archived web build and a native Android build that no longer depends on the deployed website.
+6. Keep rollback instructions and the legacy archive permanently.
 
-The current repository checks are documented in the root README and `AGENTS.md`. The native migration adds feature-specific unit/UI tests, EPUB fixtures, RTL and accessibility tests, process recreation and offline tests. A green compile alone is not feature parity.
+## Security
+
+- Never place Supabase service-role keys or server-only secrets in Android resources, BuildConfig or the APK.
+- Treat imported EPUBs as untrusted archives; validate paths, entry sizes and parsing limits.
+- Keep data access behind repositories and least-privilege policies.
+- Do not upload book contents or reading history without explicit user consent.
+
+## Verification
+
+A successful compile is necessary but not sufficient for feature parity. Add unit/UI tests for navigation, reader pagination, bookmarks, import/export, accessibility, RTL, process recreation, offline behaviour and migration of existing reading state.
