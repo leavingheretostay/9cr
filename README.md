@@ -2,9 +2,9 @@
 
 > *Just a boy on the yellow brick road, searching for the viz.*
 
-Not just about me anymore. Come in, press play, read, stay a while, and leave your footsteps by signing the website.
+Not just about me anymore. Come in, press play, read, stay a while, and leave your footsteps.
 
-**[Visit the website ↗](https://9cr.pages.dev)**
+**[Visit 9cr ↗](https://9cr.pages.dev)**
 
 ---
 
@@ -22,28 +22,27 @@ Not just about me anymore. Come in, press play, read, stay a while, and leave yo
 
 ## Repository status
 
-9cr is moving toward a **native Android application built with Kotlin and Jetpack Compose**. The migration is staged so that the working website and its complete source remain recoverable throughout the process.
+9cr is transitioning to a **native Android application built with Kotlin and Jetpack Compose**. The web application is being preserved in full while its features are rebuilt for Android.
 
-| Area | Current implementation | Migration destination |
+| Area | Current implementation | Destination |
 | --- | --- | --- |
-| Website | SvelteKit 2, Svelte 4, TypeScript and SCSS at the repository root | Preserved as a separate legacy web application under `archive/web-legacy/` after native parity and deployment validation |
-| Android | Kotlin Android shell using a hardened WebView and an origin-restricted Material You bridge | A standalone native Kotlin + Jetpack Compose application; no remote website as its primary UI |
+| Android | Native Compose home, library and settings foundation; the existing web experience remains available through a compatibility activity | Standalone native application with native navigation, library, EPUB reader, appearance and retained product features |
+| Website | SvelteKit 2, Svelte 4, TypeScript and SCSS at the repository root | A small app-download landing page; complete original website preserved under `web/` after the native migration and deployment checks |
 | Shared contracts | JSON book and reading-progress schemas plus design tokens in `shared/` | Versioned platform-neutral contracts used by native modules where appropriate |
 | Backend | Supabase services, database migrations and edge functions | Native Supabase integration with explicit auth, storage and security boundaries |
 | Documentation | Engineering notes and platform-specific guides in `docs/` | Architecture, feature parity, build, testing, release and migration guides |
 
-**Important:** the Android app is currently still a WebView wrapper. It is not yet a fully native reader. Do not treat the target architecture as completed functionality.
+**Migration status:** the Android launcher now opens a native Compose foundation. The previous website experience is still available as a temporary compatibility route while its features are migrated. The native EPUB reader and full feature parity are not yet complete.
 
 ## Repository map
 
 ```text
 9cr/
-├── android/       Native Android project (migration target)
-├── archive/       Reserved for preserved legacy implementations
+├── android/       Native Android project
 ├── docs/          Architecture, engineering and migration documentation
 ├── shared/        Platform-neutral contracts and design tokens
 ├── scripts/       Repository validation and build helpers
-├── src/           Current SvelteKit website source (preserve until cutover)
+├── src/           Current SvelteKit website source (preserve during migration)
 ├── static/        Current website assets, EPUBs, fonts, music and sounds
 ├── supabase/      Database migrations and Edge Functions
 ├── mobile/        Legacy mobile compatibility entry
@@ -53,11 +52,19 @@ Not just about me anymore. Come in, press play, read, stay a while, and leave yo
 └── README.md
 ```
 
-The website source and assets remain at the root during the native rewrite because the current Android release still loads the deployed website. Their move into `archive/web-legacy/` is a later, coordinated cutover—not a standalone folder move.
+The website has **not** been moved yet. Its source, static assets, build configuration and deployment inputs must remain intact until native parity is verified. The eventual move into `web/` will be one coordinated, reversible change that also updates Cloudflare Pages and CI.
 
 ## Build and validation
 
-### Website (current)
+### Android
+
+Requirements: JDK 17+, Android SDK 35 and Gradle 8.9.
+
+```sh
+gradle -p android testDebugUnitTest assembleDebug
+```
+
+### Website (preserved during migration)
 
 Requirements: Node.js 20.
 
@@ -65,14 +72,6 @@ Requirements: Node.js 20.
 npm ci
 npm run check
 npm run build
-```
-
-### Android (current WebView baseline; native migration in progress)
-
-Requirements: JDK 17+, Android SDK 35 and Gradle 8.9.
-
-```sh
-gradle -p android testDebugUnitTest assembleDebug
 ```
 
 ### Repository contracts
@@ -84,15 +83,15 @@ python scripts/validate_catalog.py
 
 See [Architecture](docs/ARCHITECTURE.md), [Native Android migration](docs/NATIVE-ANDROID-MIGRATION.md), [Engineering charter](docs/engineering-charter.md), and [Android build guide](android/README.md).
 
-## Design direction
+## Design acknowledgement
 
-The Android application should use a coherent native Material 3 / Material You design system, with the calm surfaces, restrained motion, careful spacing and polished interactions that inform the project's Morphe-inspired visual direction. Recreate interaction principles with original 9cr implementation; do not copy Morphe source code, branding or proprietary artwork.
+The visual direction and repository-organization approach for 9cr were informed by studying the publicly available [Morphe project](https://github.com/MorpheApp). This is an acknowledgement of inspiration, not a claim of affiliation or endorsement. The native 9cr implementation is being developed independently with its own Kotlin code, branding and assets. Existing legacy source files retain their original provenance notices and are being preserved rather than silently altered.
 
 ## Safety and release discipline
 
 - Work on feature branches and use reviewable pull requests.
-- Keep the current website source, assets and history intact until the native replacement has passed the documented parity and release gates.
-- Do not remove the WebView fallback or change the production entry point before the native cutover is verified.
+- Keep the complete website source, assets and history intact until the native replacement has passed the documented parity and release gates.
+- Keep the compatibility route until all required Android features have native replacements and the migration is verified.
 - Never merge or publish a production release without owner approval.
 - Every migration stage must include checks, a rollback path and an explicit list of what is and is not implemented.
 

@@ -1,30 +1,37 @@
 # 9cr Android
 
-## Current status
+## Current implementation
 
-The current Android baseline is a Kotlin Activity hosting the deployed 9cr website in a hardened WebView. An origin-restricted bridge supplies Android Material You color roles and synchronizes system bars.
+The launcher now opens a native Kotlin + Jetpack Compose foundation with Home, Library and Settings destinations. The earlier website-hosting implementation has been preserved in `LegacyWebActivity` as a temporary compatibility route for features that do not yet have native replacements.
 
-This is a transitional implementation, **not the final native app**. The native migration is tracked in [Native Android migration](../docs/NATIVE-ANDROID-MIGRATION.md). Until the migration and release gates are complete, the WebView remains necessary for the current production Android experience.
+The Compose screens are a migration foundation, not a claim of complete feature parity. The native bookshelf, EPUB engine, reading-state persistence, appearance controls and remaining retained features are still to be implemented and tested.
 
-## Target
+## Native architecture
 
-The target Android application is a standalone Kotlin + Jetpack Compose application. Its primary screens, navigation, settings, library and EPUB reader must be native. It must not load the remote website as its primary UI.
-
-The intended package boundaries are:
+Keep Android code organized by responsibility as the application grows:
 
 - `app` — application entry point, navigation and dependency wiring.
-- `core/designsystem` — 9cr Material 3 theme, color roles, typography, shapes and reusable components.
+- `ui/theme` — native 9cr Material 3 theme, color roles, typography and shapes.
 - `core/data` — repositories and data sources.
 - `core/datastore` — preferences and reading progress persistence.
 - `feature/home` — native home and discovery.
 - `feature/library` — local and catalogue book management.
 - `feature/reader` — EPUB reading, pagination, settings, bookmarks, highlights and notes.
 - `feature/settings` — appearance, reader and app preferences.
-- Additional feature modules are introduced only when their requirements and ownership are clear.
 
-This is the target organization, not a claim that these modules already exist.
+Introduce packages or Gradle modules when there is working functionality to own; do not create empty modules only to imitate a folder diagram.
 
-## Current build requirements
+## Compatibility route
+
+`LegacyWebActivity` temporarily opens the existing deployed website. It is not the launcher or the target architecture. Keep it until the native replacements have passed their feature acceptance checks and the owner approves the final cutover.
+
+Do not move the web source, assets or build configuration until:
+1. The native app no longer depends on the deployed website for required features.
+2. EPUB import, reading, progress, bookmarks, annotations and RTL behavior have been verified.
+3. The website archive and download landing page build from their intended locations.
+4. Cloudflare Pages, CI and rollback procedures have been tested together.
+
+## Build requirements
 
 - JDK 17 or newer
 - Android SDK 35
@@ -32,18 +39,16 @@ This is the target organization, not a claim that these modules already exist.
 - Kotlin 2.0.21
 - Android Gradle Plugin 8.7.3
 
-Build the current baseline with:
+Build and test:
 
 ```sh
 gradle -p android testDebugUnitTest assembleDebug
 ```
 
-The current release build loads `https://9cr.pages.dev`; debug builds may use the configured preview origin. Do not remove those origins or change release loading until the native implementation is complete and the cutover is explicitly approved.
-
 ## Native acceptance gates
 
 A native screen is not considered complete merely because it renders. Each feature needs:
-1. A defined behavior and acceptance checklist.
+1. Defined behavior and an acceptance checklist.
 2. Loading, empty, error and offline states where relevant.
 3. Persistence and process-recreation behavior where applicable.
 4. Accessibility, dynamic text, RTL and reduced-motion coverage.

@@ -8,7 +8,7 @@ This document is a staged execution plan. It does not claim the migration is alr
 
 ## Why this must be staged
 
-The current Android release loads `https://9cr.pages.dev`. Moving the website code before replacing that dependency would either break Android or leave it dependent on a supposedly archived application. The website also contains substantial behavior and assets; a native shell alone is not a replacement.
+The compatibility activity still loads `https://9cr.pages.dev`. Moving the website code before replacing that dependency would either break the compatibility route or leave Android dependent on a supposedly archived application. The website also contains substantial behavior and assets; a native shell alone is not a replacement.
 
 ## Feature inventory to preserve or explicitly retire
 
@@ -40,6 +40,8 @@ The feature inventory must be reconciled against the full source before any feat
 **Exit:** documentation agrees with source; no production behavior changed.
 
 ### Phase 1 — Native foundation
+
+**In progress:** the launcher now opens a native Compose shell with Home, Library and Settings destinations. The former WebView implementation is retained in `LegacyWebActivity` as a temporary compatibility route. This first slice does not claim feature parity.
 
 - Establish a clean Kotlin/Compose module structure.
 - Implement app entry, navigation, theme, Material 3 design tokens, typography, shapes, spacing, dynamic color and system bars.
@@ -78,14 +80,14 @@ The feature inventory must be reconciled against the full source before any feat
 ### Phase 5 — Web archive cutover
 
 Only after Phase 4:
-- Move the entire web application, static assets and all required Node/Svelte/Vite/TypeScript configuration into `archive/web-legacy/` using a complete file move, not a selective copy.
+- Move the entire web application, static assets and all required Node/Svelte/Vite/TypeScript configuration into `web/legacy/` using a complete file move, not a selective copy. Create the separate download landing page under `web/landing/`.
 - Include `src/`, `static/`, package manifests/lockfile, build scripts, Svelte/Vite/TypeScript configuration, mobile compatibility files where still relevant, and deployment-specific files.
 - Update Cloudflare Pages build root/output, CI workflows, architecture scripts, relative paths and documentation in the same pull request.
 - Keep the website deployable from its archive location if the owner wants the public website to remain online.
 - Verify the native Android app no longer contains or invokes the remote website URL as its primary UI.
 - Keep the archive permanently and document restoration.
 
-**Exit:** archive build succeeds, website deployment is verified if retained, Android is standalone, and rollback is documented.
+**Exit:** legacy archive build succeeds, the download landing page is deployed, Android is standalone, and rollback is documented.
 
 ## Non-negotiable safety rules
 

@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val NineCrDarkScheme = darkColorScheme(
@@ -23,7 +24,21 @@ private val NineCrDarkScheme = darkColorScheme(
     outline = NineCrColors.Outline
 )
 
-private val NineCrLightScheme = lightColorScheme()
+private val NineCrLightScheme = lightColorScheme(
+    primary = Color(0xFF356B63),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFC0EDE3),
+    onPrimaryContainer = Color(0xFF00201B),
+    secondary = Color(0xFF4B635D),
+    onSecondary = Color(0xFFFFFFFF),
+    background = Color(0xFFF6F8F7),
+    onBackground = Color(0xFF171D1B),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF171D1B),
+    surfaceVariant = Color(0xFFE0E8E5),
+    onSurfaceVariant = Color(0xFF414A46),
+    outline = Color(0xFF707A75)
+)
 
 @Composable
 fun NineCrTheme(
