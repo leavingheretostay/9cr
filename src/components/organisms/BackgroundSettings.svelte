@@ -321,6 +321,7 @@
      <button type="button" data-pos="leading" class:active={cardColorStyle==='default'} aria-pressed={cardColorStyle==='default'} on:click={()=>setCardColorStyle('default')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/></svg><span>Soft</span></button>
      <button type="button" data-pos="middle" class:active={cardColorStyle==='accent'} aria-pressed={cardColorStyle==='accent'} on:click={()=>setCardColorStyle('accent')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span>Tinted</span></button>
      <button type="button" data-pos="middle" class:active={cardColorStyle==='gradient'} aria-pressed={cardColorStyle==='gradient'} on:click={()=>setCardColorStyle('gradient')}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16"/></svg><span>Gradient</span></button>
+     <button type="button" data-pos="middle" class:active={cardColorStyle==='solid'} aria-pressed={cardColorStyle==='solid'} on:click={()=>setCardColorStyle('solid')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Solid</span></button>
      <button type="button" data-pos="trailing" class:active={cardColorStyle==='glass'} aria-pressed={cardColorStyle==='glass'} on:click={()=>setCardColorStyle('glass')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M5 15 15 5M10 20 20 10"/></svg><span>Glossy</span></button>
     </div>
     <div class="appearance-yt-preview appearance-theme-card-preview" data-card-preview={cardColorStyle} style={'background:'+cardPreviewBackground()}>
@@ -586,7 +587,7 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
  .appearance-yt-sub svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .appearance-yt-wand{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:9999px;background:#fff;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.14)}
  .appearance-yt-wand svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
- .appearance-card-style-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0}
+ .appearance-card-style-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;min-width:0}
  .appearance-card-style-grid button{appearance:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;min-height:66px;padding:8px 4px;overflow:hidden;border:2px solid transparent;border-radius:4px;background:color-mix(in srgb,var(--bg-color) 88%,var(--text-primary));color:var(--text-primary);font:inherit;cursor:pointer;transition:border-radius 260ms cubic-bezier(.2,.85,.25,1),background-color 180ms ease,border-color 180ms ease}
  .appearance-card-style-grid button[data-pos="leading"]{border-radius:9999px 4px 4px 9999px}
  .appearance-card-style-grid button[data-pos="middle"]{border-radius:4px}
