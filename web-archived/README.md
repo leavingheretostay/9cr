@@ -13,6 +13,6 @@ This directory contains the preserved SvelteKit website and its original assets,
 
 The website is retained for reference and rollback while the native Android app is developed. No content or assets are intentionally discarded.
 
-The repository root keeps a small build wrapper so existing Cloudflare Pages build commands can continue invoking the archived project. SvelteKit output is configured to remain at the repository-root `.svelte-kit/` path to preserve the existing Pages build output location.
+The repository root keeps a small build wrapper for Cloudflare Pages. SvelteKit builds inside `web-archived/.svelte-kit/cloudflare`; after a successful Pages build, `scripts/prepare-cloudflare-output.mjs` copies that generated directory to the repository-root `.svelte-kit/cloudflare` path expected by the existing Pages project settings. The GitHub workflow verifies this exact Cloudflare build path.
 
 Android application sources live separately under `android/`.
