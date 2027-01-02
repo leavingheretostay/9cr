@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -168,7 +169,7 @@ fun NineCrApp() {
         ) { innerPadding ->
             AnimatedContent(
                 targetState = selected,
-                modifier = Modifier.padding(innerPadding),
+                modifier = Modifier.padding(innerPadding).background(\n                    if (background == "Ambient") Brush.radialGradient(\n                        colors = listOf(scheme.primary.copy(alpha = 0.13f), scheme.background)\n                    ) else scheme.background\n                ),
                 transitionSpec = {
                     fadeIn(tween(220)).togetherWith(fadeOut(tween(140)))
                 },
@@ -259,7 +260,7 @@ private fun HomeScreen(onOpenLibrary: () -> Unit, onOpenSettings: () -> Unit) {
             "Your latest book and reading progress will appear here.", Icons.Outlined.MenuBook)
         FeatureRow("A library that travels with you",
             "Keep your reading collection organised in one calm place.", Icons.Outlined.LibraryBooks)
-        SectionHeading("From the Museum", "EXPLORE", onOpenLibrary)
+        Text("From the Museum", color = scheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Surface(
             modifier = Modifier.fillMaxWidth(),
             color = scheme.surfaceVariant,
@@ -356,12 +357,12 @@ private fun SettingsScreen(
             Text("Make your reading space feel like yours.", color = scheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium)
         }
-        SettingsGroup("Theme mode", "Choose how 9cr follows your device.") {
+        SettingsGroup("Theme mode", "Choose how 9cr follows your device.", outlines, blur) {
             OptionRow(listOf("System", "Light", "Dark"), themeMode.replaceFirstChar { it.uppercase() }) {
                 onThemeMode(it.lowercase())
             }
         }
-        SettingsGroup("Colour style", "Use 9cr colours, your wallpaper palette, or a neutral interface.") {
+        SettingsGroup("Colour style", "Use 9cr colours, your wallpaper palette, or a neutral interface.", outlines, blur) {
             OptionRow(listOf("9cr", "Material You", "Monochrome"), when (colorStyle) {
                 "material-you" -> "Material You"
                 "monochrome" -> "Monochrome"
@@ -374,7 +375,7 @@ private fun SettingsScreen(
                 })
             }
         }
-        SettingsGroup("Accent colour", "The selected colour is applied to interactive elements.") {
+        SettingsGroup("Accent colour", "The selected colour is applied to interactive elements.", outlines, blur) {
             AccentGrid(selected = accentHex, onSelect = onAccent,
                 enabled = colorStyle == "9cr")
             if (colorStyle != "9cr") {
@@ -382,17 +383,17 @@ private fun SettingsScreen(
                     color = scheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
-        SettingsGroup("Interface", "Fine-tune the surfaces and visual treatment.") {
+        SettingsGroup("Interface", "Fine-tune the surfaces and visual treatment.", outlines, blur) {
             ToggleSetting("Show outlines", "Use subtle edges to separate cards and panels.",
                 outlines, onOutlines)
             SettingDivider()
             ToggleSetting("Blur surfaces", "Use translucent surfaces where supported.",
                 blur, onBlur)
         }
-        SettingsGroup("Background", "Choose a quiet backdrop for the app.") {
+        SettingsGroup("Background", "Choose a quiet backdrop for the app.", outlines, blur) {
             OptionRow(listOf("Ambient", "Minimal", "Off"), background) { onBackground(it) }
         }
-        SettingsGroup("Reading experience", "Controls for the native reader will live here.") {
+        SettingsGroup("Reading experience", "Controls for the native reader will live here.", outlines, blur) {
             FeatureRow("Typography", "Font family, size, line spacing and margins.", Icons.Outlined.MenuBook)
             SettingDivider()
             FeatureRow("Page movement", "Scrolling, page turns and reading comfort.", Icons.Outlined.AutoAwesome)
@@ -403,7 +404,7 @@ private fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsGroup(title: String, description: String, content: @Composable () -> Unit) {
+private fun SettingsGroup(title: String, description: String, outlines: Boolean, translucent: Boolean, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth(),
