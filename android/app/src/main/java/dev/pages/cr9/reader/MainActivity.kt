@@ -1,241 +1,202 @@
 package dev.pages.cr9.reader
 
 import android.content.Intent
-import android.graphics.Color as AndroidColor
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
-import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.ui.graphics.toArgb
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.webkit.JavaScriptReplyProxy
-import androidx.webkit.WebMessageCompat
-import androidx.webkit.WebViewCompat
-import androidx.webkit.WebViewFeature
-import org.json.JSONObject
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import dev.pages.cr9.reader.ui.theme.NineCrTheme
 
-// Debug builds load this PR branch preview so the Android wallpaper palette bridge
-// can be tested against the exact web changes in the pull request. Release builds
-// always use the production website.
-private const val NINECR_DEBUG_PREVIEW_URL = "https://fix-material-you-tonal-palet.9cr.pages.dev/"
-private const val NINECR_PRODUCTION_URL = "https://9cr.pages.dev/"
-private const val NINECR_HOST = "9cr.pages.dev"
-private const val NINECR_PREVIEW_HOST = "fix-material-you-tonal-palet.9cr.pages.dev"
-private const val NINECR_ORIGIN = "https://9cr.pages.dev"
-private const val NINECR_PREVIEW_ORIGIN = "https://fix-material-you-tonal-palet.9cr.pages.dev"
+private enum class NativeSection(val label: String) {
+    Home("Home"),
+    Library("Library"),
+    Settings("Settings")
+}
 
 class MainActivity : ComponentActivity() {
-    private lateinit var webView: WebView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        WindowCompat.setDecorFitsSystemWindows(window, true)
-        window.statusBarColor = AndroidColor.WHITE
-        window.navigationBarColor = AndroidColor.WHITE
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
-        }
-
-        val appUrl = if (BuildConfig.DEBUG) NINECR_DEBUG_PREVIEW_URL else NINECR_PRODUCTION_URL
-
-        webView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            settings.javaScriptCanOpenWindowsAutomatically = false
-            settings.setSupportMultipleWindows(false)
-            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                    val uri = request.url
-                    if (uri.scheme == "https" && (uri.host == NINECR_HOST || uri.host == NINECR_PREVIEW_HOST)) return false
-                    if (uri.scheme == "https" || uri.scheme == "http") {
-                        startActivity(Intent(Intent.ACTION_VIEW, uri))
-                        return true
+        setContent {
+            NineCrTheme {
+                NativeAppShell(
+                    onOpenExistingExperience = {
+                        startActivity(Intent(this, LegacyWebActivity::class.java))
                     }
-                    return true
-                }
-
-                override fun onPageFinished(view: WebView, url: String) {
-                    super.onPageFinished(view, url)
-                    if (Uri.parse(url).host == NINECR_HOST || Uri.parse(url).host == NINECR_PREVIEW_HOST) {
-                        view.evaluateJavascript(
-                            "window.dispatchEvent(new Event('9cr:native-bridge-ready'));",
-                            null
-                        )
-                    }
-                }
+                )
             }
         }
-
-        installOriginRestrictedBridge()
-        setContentView(webView)
-        if (savedInstanceState == null) {
-            webView.loadUrl(appUrl)
-        } else {
-            webView.restoreState(savedInstanceState)
-        }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (::webView.isInitialized && webView.canGoBack()) webView.goBack()
-                else finish()
-            }
-        })
-    }
-
-    private fun installOriginRestrictedBridge() {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-            // The website retains its normal Material 3 fallback if this WebView provider
-            // does not support origin-restricted messaging.
-            return
-        }
-
-        WebViewCompat.addWebMessageListener(
-            webView,
-            "Android9cr",
-            setOf(NINECR_ORIGIN, NINECR_PREVIEW_ORIGIN),
-            WebViewCompat.WebMessageListener { _, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy ->
-                // The origin allow-list is enforced by WebView; require the top-level frame too.
-                if (isMainFrame && sourceOrigin.scheme == "https" && (sourceOrigin.host == NINECR_HOST || sourceOrigin.host == NINECR_PREVIEW_HOST)) {
-                    handleBridgeMessage(message.data, replyProxy)
-                }
-            }
-        )
-    }
-
-    private fun handleBridgeMessage(rawMessage: String, replyProxy: JavaScriptReplyProxy) {
-        val request = try {
-            JSONObject(rawMessage)
-        } catch (_: Exception) {
-            return
-        }
-
-        when (request.optString("type")) {
-            "getMaterialYouPalette" -> {
-                val darkMode = request.optBoolean("darkMode")
-                val response = JSONObject()
-                    .put("type", "materialYouPalette")
-                    .put("requestId", request.optString("requestId"))
-                    .put("darkMode", darkMode)
-                    .put("palette", createMaterialYouPalette(darkMode))
-                replyProxy.postMessage(response.toString())
-            }
-
-            "setSystemBarColors" -> {
-                val surface = request.optString("surfaceHex")
-                val useLightIcons = request.optBoolean("useLightIcons")
-                if (surface.matches(Regex("^#[0-9A-Fa-f]{6}$"))) {
-                    runOnUiThread { applySystemBarColors(surface, useLightIcons) }
-                }
-            }
-        }
-    }
-
-    private fun createMaterialYouPalette(darkMode: Boolean): JSONObject {
-        val palette = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (darkMode) dynamicDarkColorScheme(this)
-            else dynamicLightColorScheme(this)
-        } else null
-
-        val result = JSONObject()
-        if (palette != null) {
-            result.put("primary", palette.primary.toHex())
-            result.put("onPrimary", palette.onPrimary.toHex())
-            result.put("primaryContainer", palette.primaryContainer.toHex())
-            result.put("onPrimaryContainer", palette.onPrimaryContainer.toHex())
-            result.put("secondary", palette.secondary.toHex())
-            result.put("tertiary", palette.tertiary.toHex())
-            result.put("background", palette.background.toHex())
-            result.put("onBackground", palette.onBackground.toHex())
-            result.put("surface", palette.surface.toHex())
-            result.put("onSurface", palette.onSurface.toHex())
-            result.put("surfaceVariant", palette.surfaceVariant.toHex())
-            result.put("onSurfaceVariant", palette.onSurfaceVariant.toHex())
-            result.put("surfaceContainerLowest", palette.surfaceContainerLowest.toHex())
-            result.put("surfaceContainerLow", palette.surfaceContainerLow.toHex())
-            result.put("surfaceContainer", palette.surfaceContainer.toHex())
-            result.put("surfaceContainerHigh", palette.surfaceContainerHigh.toHex())
-            result.put("surfaceContainerHighest", palette.surfaceContainerHighest.toHex())
-            result.put("surfaceDim", palette.surfaceDim.toHex())
-            result.put("surfaceBright", palette.surfaceBright.toHex())
-            result.put("outline", palette.outline.toHex())
-            result.put("outlineVariant", palette.outlineVariant.toHex())
-            result.put("error", palette.error.toHex())
-            result.put("source", "android-wallpaper-dynamic")
-        } else {
-            result.put("primary", "#6750A4")
-            result.put("onPrimary", "#FFFFFF")
-            result.put("primaryContainer", "#EADDFF")
-            result.put("onPrimaryContainer", "#21005D")
-            result.put("secondary", "#625B71")
-            result.put("tertiary", "#7D5260")
-            result.put("background", if (darkMode) "#141218" else "#FFFBFE")
-            result.put("onBackground", if (darkMode) "#E6E0E9" else "#1D1B20")
-            result.put("surface", if (darkMode) "#141218" else "#FFFBFE")
-            result.put("onSurface", if (darkMode) "#E6E0E9" else "#1D1B20")
-            result.put("surfaceVariant", if (darkMode) "#49454F" else "#E7E0EC")
-            result.put("onSurfaceVariant", if (darkMode) "#CAC4D0" else "#49454F")
-            result.put("surfaceContainerLowest", if (darkMode) "#0F0D13" else "#FFFFFF")
-            result.put("surfaceContainerLow", if (darkMode) "#1D1B20" else "#F7F2FA")
-            result.put("surfaceContainer", if (darkMode) "#211F26" else "#F3EDF7")
-            result.put("surfaceContainerHigh", if (darkMode) "#2B2930" else "#ECE6F0")
-            result.put("surfaceContainerHighest", if (darkMode) "#36343B" else "#E6E0E9")
-            result.put("surfaceDim", if (darkMode) "#141218" else "#DED8E1")
-            result.put("surfaceBright", if (darkMode) "#3B383E" else "#FFFBFE")
-            result.put("outline", if (darkMode) "#938F99" else "#79747E")
-            result.put("outlineVariant", if (darkMode) "#49454F" else "#CAC4D0")
-            result.put("error", if (darkMode) "#F2B8B5" else "#B3261E")
-            result.put("source", "material3-fallback")
-        }
-        return result
-    }
-
-    private fun applySystemBarColors(surfaceHex: String, useLightIcons: Boolean) {
-        val color = AndroidColor.parseColor(surfaceHex)
-        window.statusBarColor = color
-        window.navigationBarColor = color
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = useLightIcons
-            isAppearanceLightNavigationBars = useLightIcons
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (::webView.isInitialized) {
-            webView.evaluateJavascript("window.dispatchEvent(new Event('9cr:native-bridge-ready'));", null)
-        }
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        if (::webView.isInitialized) webView.saveState(outState)
-        super.onSaveInstanceState(outState)
-    }
-
-    override fun onDestroy() {
-        if (::webView.isInitialized) {
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-                WebViewCompat.removeWebMessageListener(webView, "Android9cr")
-            }
-            webView.stopLoading()
-            webView.destroy()
-        }
-        super.onDestroy()
     }
 }
 
-private fun androidx.compose.ui.graphics.Color.toHex(): String =
-    String.format("#%06X", 0xFFFFFF and toArgb())
+@Composable
+private fun NativeAppShell(onOpenExistingExperience: () -> Unit) {
+    var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+    val sections = NativeSection.entries
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                sections.forEachIndexed { index, section ->
+                    val icon = when (section) {
+                        NativeSection.Home -> Icons.Outlined.Home
+                        NativeSection.Library -> Icons.Outlined.AutoStories
+                        NativeSection.Settings -> Icons.Outlined.Settings
+                    }
+                    NavigationBarItem(
+                        selected = selectedIndex == index,
+                        onClick = { selectedIndex = index },
+                        icon = { androidx.compose.material3.Icon(icon, contentDescription = section.label) },
+                        label = { Text(section.label) }
+                    )
+                }
+            }
+        }
+    ) { contentPadding ->
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 22.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(22.dp)
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column {
+                        Text(
+                            text = "9cr",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "A little space to stay awhile.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                when (sections[selectedIndex]) {
+                    NativeSection.Home -> HomeSection(onOpenExistingExperience)
+                    NativeSection.Library -> LibrarySection(onOpenExistingExperience)
+                    NativeSection.Settings -> SettingsSection(onOpenExistingExperience)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeSection(onOpenExistingExperience: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Text(
+            text = "Your world, finding its way home.",
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            text = "9cr is becoming a native Android experience. Your familiar reading and creative spaces remain available while each part is rebuilt for Android.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        NativeFeatureCard(
+            title = "A calmer way to read",
+            description = "The native bookshelf and EPUB reader are the first major experiences being brought across."
+        )
+        NativeFeatureCard(
+            title = "Made to feel like 9cr",
+            description = "A considered interface, personal appearance controls and thoughtful motion are being built into the app."
+        )
+        Button(onClick = onOpenExistingExperience, modifier = Modifier.fillMaxWidth()) {
+            Text("Open the current 9cr experience")
+        }
+        Text(
+            text = "This is the native foundation. Features will move here as their Android versions are completed and tested.",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun LibrarySection(onOpenExistingExperience: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Your library", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+        NativeFeatureCard(
+            title = "The native bookshelf is being prepared",
+            description = "Book import, covers, reading progress and the EPUB reader will be implemented here. Your existing library remains accessible in the current experience."
+        )
+        Button(onClick = onOpenExistingExperience, modifier = Modifier.fillMaxWidth()) {
+            Text("Open existing bookshelf")
+        }
+    }
+}
+
+@Composable
+private fun SettingsSection(onOpenExistingExperience: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("Settings", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
+        NativeFeatureCard(
+            title = "Your app, your atmosphere",
+            description = "Native appearance, theme, reader and accessibility controls will be added here as the design system is completed."
+        )
+        Button(onClick = onOpenExistingExperience, modifier = Modifier.fillMaxWidth()) {
+            Text("Open current settings")
+        }
+    }
+}
+
+@Composable
+private fun NativeFeatureCard(title: String, description: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
