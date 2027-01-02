@@ -12,7 +12,7 @@
  const intervals=[['launch','On launch','<circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>'],['daily','Daily','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'],['threeDays','Every 3 days','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/>']] as const;
  function unlock(){const now=Date.now();if(now-lastTap>1500)taps=0;lastTap=now;if(++taps>=7){taps=0;matrixUnlocked=true;preferences.update(p=>({...p,background:'matrix'}));}}
 
- onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();syncBrowserThemeColor();const themeObserver=new MutationObserver(syncBrowserThemeColor);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;themeObserver.disconnect();unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
+ onMount(()=>{const stop=initializePreferences(localStorage);loadReaderPreferences();loadAppearancePreferences();syncNativeAppearance();const themeObserver=new MutationObserver(syncNativeAppearance);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-9cr-color-style']});const bridgeReady=()=>syncNativeAppearance();const colorScheme=window.matchMedia('(prefers-color-scheme: dark)');colorScheme.addEventListener('change',syncNativeAppearance);window.addEventListener('9cr:native-bridge-ready',bridgeReady);let active=true;let unsubscribeAuth:(()=>void)|null=null;if(supabase){const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user??null;accountLoading=false;});unsubscribeAuth=()=>subscription.unsubscribe();void supabase.auth.getSession().then(({data,error})=>{if(!active)return;accountUser=data.session?.user??null;accountError=error?.message||readAuthCallbackError();accountLoading=false;});}else{accountLoading=false;accountError='Account sign-in is not configured on this deployment yet.';}const handler=(event:Event)=>{trigger=(event as CustomEvent).detail;tab='home';picker=false;search='';searchOpen=false;open();};window.addEventListener('9cr:open-settings',handler);return()=>{active=false;themeObserver.disconnect();colorScheme.removeEventListener('change',syncNativeAppearance);window.removeEventListener('9cr:native-bridge-ready',bridgeReady);unsubscribeAuth?.();window.removeEventListener('9cr:open-settings',handler);stop();};});
  async function open(){if(!dialog.open){dialog.showModal();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:dialog}));await tick();dialog.querySelector<HTMLElement>('[data-close]')?.focus();}}
  function close(){if(picker){picker=false;return;}if(tab!=='home'){tab='home';return;}dialog.close();window.dispatchEvent(new CustomEvent('9cr:settings-surface',{detail:null}));trigger?.focus();}
 
@@ -48,12 +48,47 @@
   }catch{}
   applyAppearancePreferences();
  }
- function syncBrowserThemeColor(){
+ function syncNativeAppearance(){
   if(typeof document==='undefined')return;
   const root=document.documentElement;
+  const bridge=(window as Window & {Android9cr?:{getMaterialYouPalette:(darkMode:boolean)=>string;setSystemBarColors:(surfaceHex:string,useLightIcons:boolean)=>void}}).Android9cr;
+  const explicitTheme=root.dataset.theme;
+  const darkMode=explicitTheme==='dark'||(explicitTheme!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if(colorStyle==='material-you'&&bridge){
+   try{
+    const palette=JSON.parse(bridge.getMaterialYouPalette(darkMode)) as Record<string,string>;
+    const tokens:Record<string,string>={
+     '--text-primary':palette.onSurface,
+     '--text-secondary':palette.onSurfaceVariant,
+     '--accent':palette.primary,
+     '--accent-opacity':palette.primary+'2A',
+     '--primary':palette.primary,
+     '--secondary':palette.secondary,
+     '--tertiary':palette.tertiary,
+     '--bg-color':palette.background,
+     '--elevation-one':palette.surfaceVariant,
+     '--elevation-two':palette.surface,
+     '--elevation-three':palette.outlineVariant,
+     '--elevation-four':palette.surfaceVariant,
+     '--elevation-five':palette.surface,
+     '--elevation-six':palette.outline
+    };
+    for(const [name,value] of Object.entries(tokens)){if(value)root.style.setProperty(name,value);}
+    root.style.colorScheme=darkMode?'dark':'light';
+    root.dataset['9crNativeMaterialYou']=palette.source||'android';
+   }catch(error){console.warn('9cr could not read Android Material You colours.',error);}
+  }else{
+   root.removeAttribute('data-9cr-native-material-you');
+   for(const name of ['--text-primary','--text-secondary','--accent','--accent-opacity','--primary','--secondary','--tertiary','--bg-color','--elevation-one','--elevation-two','--elevation-three','--elevation-four','--elevation-five','--elevation-six'])root.style.removeProperty(name);
+  }
   const surface=getComputedStyle(root).getPropertyValue('--bg-color').trim();
   const meta=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]#9cr-theme-color');
   if(meta&&surface)meta.content=surface;
+  if(bridge&&surface&&/^#[0-9a-f]{6}$/i.test(surface)){
+   const hex=surface.slice(1),r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+   const luminance=(0.2126*r+0.7152*g+0.0722*b)/255;
+   bridge.setSystemBarColors(surface,luminance>0.62);
+  }
  }
  function applyAppearancePreferences(){
   if(typeof document==='undefined')return;
@@ -64,7 +99,7 @@
   root.dataset['9crAppSourceColors']=String(appSourceColorsEnabled);
   if(colorStyle==='morphe'){root.style.setProperty('--accent',accentColor);root.style.setProperty('--accent-opacity',accentColor+'2a');}
   else{root.style.removeProperty('--accent');root.style.removeProperty('--accent-opacity');}
-  syncBrowserThemeColor();
+  syncNativeAppearance();
  }
  function saveAppearancePreferences(){
   try{localStorage.setItem('9cr.appearance.preferences',JSON.stringify({colorStyle,outlines:outlinesEnabled,blur:blurEnabled,accentColor,appSourceColors:appSourceColorsEnabled,cardColorStyle}));}catch{}
