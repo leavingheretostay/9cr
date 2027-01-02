@@ -24,6 +24,7 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
+import dev.pages.ninecr.reader.BuildConfig
 
 private const val NINECR_DEBUG_PREVIEW_URL = "https://fix-material-you-tonal-palet.9cr.pages.dev/"
 private const val NINECR_PRODUCTION_URL = "https://9cr.pages.dev/"
