@@ -1,188 +1,224 @@
-<svelte:head>
-    <title>9cr — A quieter place to read</title>
-    <meta name="description" content="Meet 9cr, a thoughtful Android reading app. Keep your EPUB library close, read at your pace and make the space your own." />
-    <meta name="theme-color" content="#101715" />
-    <meta property="og:title" content="9cr — A quieter place to read" />
-    <meta property="og:description" content="Your books, your pace, your own reading space." />
-</svelte:head>
-
 <script lang="ts">
-    const releasesUrl = 'https://github.com/leavingheretostay/9cr/releases';
-    const repoUrl = 'https://github.com/leavingheretostay/9cr';
-    const experienceUrl = '/experience';
+        import { onMount } from 'svelte';
+        import NavHost from '../components/molecules/NavHost.svelte';
+        import Hero from '../components/organisms/Hero.svelte';
+        import Footer from '../components/organisms/Footer.svelte';
+        import MusicPlayer from '../components/organisms/MusicPlayer.svelte';
+        import Fragments from '../components/organisms/Fragments.svelte';
+        import Bookshelf from '../components/organisms/Bookshelf.svelte';
+        import CommunityPreview from '../components/organisms/CommunityPreview.svelte';
+        import CommentsSheet from '../components/organisms/CommentsSheet.svelte';
+        import { supabase } from '../util/supabase';
+
+        let likes: number[] = [0, 0, 0, 0, 0, 0];
+        let liked: boolean[] = [false, false, false, false, false, false];
+        let comments: { name: string; text: string; created_at?: string }[][] = [[], [], [], [], [], []];
+        let commentInputs: string[] = ['', '', '', '', '', ''];
+        let commentNames: string[] = ['', '', '', '', '', ''];
+        let activeSheet: number = -1;
+        let longPressTimer: ReturnType<typeof setTimeout> | null = null;
+        let showDeleteComment = false;
+        let deleteCommentTarget: { poem: number; index: number } | null = null;
+        let deleteCommentError = '';
+
+        let audioEl: HTMLAudioElement;
+        let playing = false; let progress = 0; let currentTime = '0:00'; let duration = '0:00';
+        let songLikes = 0; let songLiked = false;
+        let audioLoading = false;
+
+        let showMuseum = false; let museumScene = 0;
+        const museumScenes = [
+                { icon: 'physics', subtitle: 'Physics', text: 'Drawn toward atoms and the mysteries they hold.' },
+                { icon: 'silence', subtitle: 'Silence', text: 'Finding peace in the quiet spaces between thoughts.' },
+                { icon: 'poetry', subtitle: 'Poetry', text: 'Words that breathe, verses that heal.' },
+                { icon: 'code', subtitle: 'Code', text: 'Building tiny universes with logic and design.' },
+                { icon: 'art', subtitle: 'Art', text: 'Painting silence into something you can see.' },
+                { icon: 'everything', subtitle: 'Everything', text: 'Still learning, still wandering, still becoming.' }
+        ];
+
+        async function togglePlay() {
+                if (!audioEl) return;
+                if (!audioEl.paused) {
+                        audioEl.pause();
+                        playing = false;
+                        return;
+                }
+
+                audioLoading = true;
+                try {
+                        await audioEl.play();
+                        playing = true;
+                } catch {
+                        playing = false;
+                } finally {
+                        audioLoading = false;
+                }
+        }
+        function updateProgress() { if (!audioEl) return; progress = (audioEl.currentTime / audioEl.duration) * 100 || 0; currentTime = `${Math.floor(audioEl.currentTime/60)}:${Math.floor(audioEl.currentTime%60).toString().padStart(2,'0')}`; }
+        function updateDuration() { if (!audioEl) return; duration = `${Math.floor(audioEl.duration/60)}:${Math.floor(audioEl.duration%60).toString().padStart(2,'0')}`; }
+        function seek(e: MouseEvent | TouchEvent) { if (!audioEl) return; const bar = e.currentTarget as HTMLElement; const rect = bar.getBoundingClientRect(); audioEl.currentTime = (('touches' in e ? e.touches[0].clientX : (e as MouseEvent).clientX) - rect.left) / rect.width * audioEl.duration; }
+        async function likeSong() { if (songLiked) return; songLiked = true; songLikes++; localStorage.setItem('song-liked','true'); if (supabase) await supabase.from('poem_likes').upsert({ poem_index: 99, like_count: songLikes }, { onConflict: 'poem_index' }); }
+
+        onMount(async () => {
+                const savedLiked = localStorage.getItem('poem-liked'); if (savedLiked) try { liked = JSON.parse(savedLiked); } catch(e) {}
+                if (localStorage.getItem('song-liked') === 'true') songLiked = true;
+                if (supabase) {
+                        const [likesResult, commentsResult] = await Promise.all([
+                                supabase.from('poem_likes').select('*').order('poem_index'),
+                                supabase.from('poem_comments').select('*').order('created_at', { ascending: true })
+                        ]);
+                        if (likesResult.data) likesResult.data.forEach((r: any) => { if (r.poem_index < 6) likes[r.poem_index] = r.like_count; if (r.poem_index === 99) songLikes = r.like_count; });
+                        if (commentsResult.data) { const nc: { name: string; text: string; created_at?: string }[][] = [[], [], [], [], [], []]; commentsResult.data.forEach((r: any) => { if (!nc[r.poem_index]) nc[r.poem_index] = []; nc[r.poem_index].push({ name: r.comment_name || 'Anonymous', text: r.comment_text, created_at: r.created_at }); }); comments = nc; }
+                }
+        });
+
+        async function handleLike(i: number) { if (liked[i]) return; liked[i] = true; likes[i]++; localStorage.setItem('poem-liked', JSON.stringify(liked)); if (supabase) await supabase.from('poem_likes').upsert({ poem_index: i, like_count: likes[i] }, { onConflict: 'poem_index' }); }
+        async function postComment(i: number) {
+                const t = commentInputs[i].trim();
+                const n = commentNames[i].trim() || 'Anonymous';
+                if (!t || !supabase) return;
+                const { data, error } = await supabase
+                        .from('poem_comments')
+                        .insert({ poem_index: i, comment_text: t, comment_name: n })
+                        .select('created_at')
+                        .single();
+                if (!error) {
+                        comments[i] = [...comments[i], { name: n, text: t, created_at: data?.created_at }];
+                        comments = comments;
+                        commentInputs[i] = '';
+                }
+        }
+
+        async function deleteComment(p: number, i: number, password: string): Promise<boolean> {
+                const comment = comments[p]?.[i];
+                if (!comment?.created_at) {
+                        deleteCommentError = 'Could not identify this comment. Refresh and try again.';
+                        return false;
+                }
+
+                try {
+                        const response = await fetch('/api/admin/delete-comment', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                        password,
+                                        poemIndex: p,
+                                        commentName: comment.name,
+                                        commentText: comment.text,
+                                        createdAt: comment.created_at
+                                })
+                        });
+                        const result = await response.json();
+                        if (!response.ok) {
+                                deleteCommentError = result.error || 'Could not delete the comment.';
+                                return false;
+                        }
+                        comments[p] = comments[p].filter((_, j) => j !== i);
+                        comments = comments;
+                        return true;
+                } catch {
+                        deleteCommentError = 'Network error. Please try again.';
+                        return false;
+                }
+        }
+
+        async function confirmDeleteComment(password: string) {
+                if (!deleteCommentTarget) return;
+                const deleted = await deleteComment(deleteCommentTarget.poem, deleteCommentTarget.index, password);
+                if (deleted) {
+                        showDeleteComment = false;
+                        deleteCommentError = '';
+                }
+        }
+        function sharePoem(t: string) { const url = 'https://9cr.pages.dev'; const st = `"${t}"\n\n— via 9cr`; if (navigator.share) navigator.share({ title: '9cr - fragments', text: st, url }); else { navigator.clipboard.writeText(`${st}\n${url}`); alert('Copied!'); } }
+        function nextMuseumScene() {
+                if (museumScene < museumScenes.length - 1) {
+                        museumScene++;
+                } else {
+                        showMuseum = false;
+                        museumScene = 0;
+
+                }
+        }
+        function openSheet(i: number) { activeSheet = i; }
+        function closeSheet() { activeSheet = -1; }
+        function startDeleteComment(p: number, i: number) { showDeleteComment = true; deleteCommentTarget = { poem: p, index: i }; }
 </script>
 
+<NavHost />
 <main>
-    <header class="topbar">
-        <a class="brand" href="/" aria-label="9cr home"><span class="brand-mark">9</span><span>cr</span></a>
-        <nav aria-label="Main navigation">
-            <a href="#features">Features</a>
-            <a href="#about">About</a>
-            <a class="github-link" href={repoUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
-        </nav>
-    </header>
-
-    <section class="hero">
-        <div class="hero-copy">
-            <div class="eyebrow"><span class="live-dot"></span> MADE FOR ANDROID</div>
-            <h1>A quieter place<br />to <em>read.</em></h1>
-            <p class="intro">A personal reading space for the books you want to keep close. Thoughtful by design, comfortable to return to, and yours to make your own.</p>
-            <div class="actions">
-                <a class="primary-button" href={releasesUrl} target="_blank" rel="noreferrer">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v3h16v-3" /></svg>
-                    Get 9cr for Android
-                </a>
-                <a class="text-link" href={repoUrl} target="_blank" rel="noreferrer">Explore the project <span>↗</span></a>
-            </div>
-            <p class="availability">Android APK · Distributed through GitHub Releases · No Play Store required</p>
-        </div>
-
-        <div class="device-stage" aria-label="Preview of the 9cr Android app">
-            <div class="glow"></div>
-            <div class="phone">
-                <div class="phone-top"><span>9:41</span><span class="system-icons">● ◖ ▰</span></div>
-                <div class="app-screen">
-                    <div class="app-brand">9cr<span> A little space to slow down.</span></div>
-                    <div class="mock-card">
-                        <div class="mock-icon">⌑</div>
-                        <div class="mock-kicker">YOUR OWN READING RITUAL</div>
-                        <div class="mock-title">A quieter place<br />to read.</div>
-                        <div class="mock-description">Bring your books together, find your rhythm, and return whenever you need a little quiet.</div>
-                        <div class="mock-cta">＋ Add your first book</div>
-                    </div>
-                    <div class="mock-section"><b>Recently added</b><span>View library</span></div>
-                    <div class="mock-empty"><span>▤</span><b>Your next chapter starts here</b><small>Your books, kept close.</small></div>
-                    <div class="mock-nav"><span>⌂<small>Home</small></span><span>▤<small>Library</small></span><span>⚙<small>Settings</small></span></div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="features" id="features">
-        <div class="section-heading">
-            <div class="eyebrow">THE READING EXPERIENCE</div>
-            <h2>Simple things, <em>thoughtfully made.</em></h2>
-        </div>
-        <div class="feature-grid">
-            <article><span class="feature-icon">▤</span><h3>Your library</h3><p>Bring your EPUB books into one calm, personal space. Your imported files stay on your device.</p></article>
-            <article><span class="feature-icon">◉</span><h3>Made for Android</h3><p>A native Android experience, with system-aware colours and controls that feel at home on your phone.</p></article>
-            <article><span class="feature-icon">⌁</span><h3>Make it yours</h3><p>Shape the reading atmosphere around you, with a considered interface and room to grow.</p></article>
-        </div>
-    </section>
-
-    <section class="about" id="about">
-        <div>
-            <div class="eyebrow">A SMALL NOTE</div>
-            <h2>Built for the moments<br />between everything.</h2>
-        </div>
-        <p>9cr is growing into an Android-first reading app. The app is the main experience; this website is its home on the web—where you can discover the project, follow development and get the latest release.</p>
-    </section>
-
-    <section class="download">
-        <div class="download-orb">9</div>
-        <div class="eyebrow">YOUR NEXT CHAPTER</div>
-        <h2>Take your reading space<br />with you.</h2>
-        <p>Get the latest Android build from the official 9cr GitHub releases.</p>
-        <a class="primary-button" href={releasesUrl} target="_blank" rel="noreferrer">Download from GitHub <span>↗</span></a>
-        <small>For now, Android APK releases are distributed directly through GitHub.</small>
-    </section>
-
-    <footer>
-        <a class="brand" href="/"><span class="brand-mark">9</span><span>cr</span></a>
-        <span>Made with care. Made in Kashmir.</span>
-        <div><a href={repoUrl} target="_blank" rel="noreferrer">GitHub</a><a href={experienceUrl}>The original 9cr website</a></div>
-    </footer>
+        <Hero on:cinematic={() => { showMuseum = true; museumScene = 0; }} />
+        <Fragments {likes} {liked} {comments} {commentInputs} {commentNames} {activeSheet} {longPressTimer} {handleLike} {postComment} sharePoem={sharePoem} setActiveSheet={openSheet} startDeleteComment={startDeleteComment} />
+        <MusicPlayer {playing} {progress} {currentTime} {duration} {songLikes} {songLiked} {togglePlay} {seek} {likeSong} {audioLoading} />
+        <Bookshelf view="home" />
+        <CommunityPreview />
+        <Footer />
 </main>
 
-<style>
-    :global(html) { scroll-behavior: smooth; background: #101715; }
-    :global(body) { margin: 0; background: #101715; color: #edf3ef; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    :global(*) { box-sizing: border-box; }
-    main { overflow: hidden; background: radial-gradient(ellipse at 78% 14%, rgba(101,153,137,.13), transparent 35%), #101715; }
-    .topbar { width: min(1160px, calc(100% - 64px)); height: 86px; margin: auto; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: inline-flex; align-items: center; gap: 2px; color: #f2f6f3; text-decoration: none; font-size: 24px; font-weight: 700; letter-spacing: -1.5px; }
-    .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: #b5d9cc; color: #17241f; font-size: 19px; }
-    nav { display: flex; align-items: center; gap: 32px; }
-    nav a, footer a { color: #b3c1ba; text-decoration: none; font-size: 13px; transition: color .2s; }
-    nav a:hover, footer a:hover { color: #fff; }
-    nav .github-link { color: #e8f0eb; border: 1px solid rgba(215,235,224,.18); border-radius: 999px; padding: 10px 17px; }
-    .hero { width: min(1160px, calc(100% - 64px)); min-height: 650px; margin: auto; display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 50px; padding: 58px 0 90px; }
-    .hero-copy { position: relative; z-index: 1; }
-    .eyebrow { color: #9dc6b5; font-size: 10px; font-weight: 700; letter-spacing: 2.1px; }
-    .live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: #a7d7bd; box-shadow: 0 0 12px rgba(167,215,189,.65); }
-    h1 { margin: 25px 0 22px; font-size: clamp(58px, 7vw, 88px); line-height: .99; font-weight: 550; letter-spacing: -5px; }
-    h1 em, h2 em { color: #a8d2c0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
-    .intro { max-width: 480px; color: #a8b6af; font-size: 16px; line-height: 1.85; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; margin-top: 32px; }
-    .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 50px; padding: 0 21px; border-radius: 999px; background: #b5d9cc; color: #17231e; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 32px rgba(125,184,157,.13); transition: transform .2s, background .2s; }
-    .primary-button:hover { transform: translateY(-2px); background: #c8e5d8; }
-    .primary-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .text-link { color: #d1ddd5; text-decoration: none; font-size: 13px; }
-    .text-link span { color: #a8d2c0; margin-left: 4px; }
-    .availability { margin-top: 22px; color: #71837a; font-size: 11px; }
-    .device-stage { position: relative; display: flex; justify-content: center; align-items: center; min-height: 550px; }
-    .glow { position: absolute; width: 420px; height: 420px; border-radius: 50%; background: rgba(105,166,143,.15); filter: blur(75px); }
-    .phone { position: relative; width: 278px; height: 550px; padding: 9px; border: 1px solid rgba(222,243,231,.28); border-radius: 39px; background: #090e0c; box-shadow: 0 35px 90px rgba(0,0,0,.55), 0 0 0 5px rgba(255,255,255,.025); transform: rotate(3deg); }
-    .phone-top { height: 28px; padding: 1px 12px 0; display: flex; justify-content: space-between; color: #dce9e1; font-size: 9px; }
-    .system-icons { letter-spacing: 2px; }
-    .app-screen { position: relative; height: calc(100% - 28px); padding: 17px 13px; border-radius: 29px; overflow: hidden; background: #111a17; }
-    .app-brand { font-size: 18px; font-weight: 750; letter-spacing: 1px; }
-    .app-brand span { display: block; margin-top: 3px; color: #879990; font-size: 8px; font-weight: 400; letter-spacing: 0; }
-    .mock-card { margin-top: 21px; padding: 17px 15px; border: 1px solid rgba(185,222,202,.12); border-radius: 22px; background: linear-gradient(145deg, #273b33, #1a2924 65%, #17211d); }
-    .mock-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #385b4b; color: #c1e2ce; font-size: 18px; }
-    .mock-kicker { margin-top: 14px; color: #a9d2b9; font-size: 7px; letter-spacing: 1.3px; }
-    .mock-title { margin-top: 8px; color: #f0f4ef; font-size: 28px; line-height: 1.04; letter-spacing: -1px; }
-    .mock-description { margin-top: 10px; color: #aebbb3; font-size: 8px; line-height: 1.7; }
-    .mock-cta { margin-top: 14px; padding: 9px; border-radius: 20px; background: #b5d9c5; color: #18261f; text-align: center; font-size: 8px; font-weight: 700; }
-    .mock-section { display: flex; justify-content: space-between; margin-top: 22px; font-size: 9px; }
-    .mock-section span { color: #a8d2c0; font-size: 8px; }
-    .mock-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; margin-top: 11px; padding: 18px 8px; border-radius: 17px; background: #1a2520; }
-    .mock-empty span { color: #a8d2c0; font-size: 22px; }
-    .mock-empty b { font-size: 9px; }
-    .mock-empty small { color: #879990; font-size: 8px; }
-    .mock-nav { position: absolute; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; padding: 12px 5px 17px; background: rgba(25,37,31,.96); color: #b6d9c5; font-size: 15px; }
-    .mock-nav span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-    .mock-nav small { color: #a9b9af; font-size: 7px; }
-    .features { width: min(1160px, calc(100% - 64px)); margin: 0 auto; padding: 90px 0 110px; border-top: 1px solid rgba(220,240,228,.09); }
-    .section-heading h2, .about h2, .download h2 { margin: 18px 0 0; font-size: clamp(34px, 4vw, 48px); line-height: 1.12; letter-spacing: -2px; font-weight: 500; }
-    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 46px; }
-    .feature-grid article { min-height: 205px; padding: 26px; border: 1px solid rgba(220,240,228,.1); border-radius: 22px; background: rgba(255,255,255,.018); }
-    .feature-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 13px; background: rgba(166,210,188,.12); color: #b4ddc7; font-size: 20px; }
-    .feature-grid h3 { margin: 23px 0 9px; font-size: 17px; font-weight: 600; }
-    .feature-grid p { margin: 0; color: #94a59b; font-size: 13px; line-height: 1.8; }
-    .about { width: min(1160px, calc(100% - 64px)); margin: auto; padding: 70px 0 95px; border-top: 1px solid rgba(220,240,228,.09); display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
-    .about p { max-width: 490px; color: #9eafa5; font-size: 15px; line-height: 1.9; }
-    .download { position: relative; display: flex; flex-direction: column; align-items: center; padding: 80px 24px 75px; text-align: center; background: radial-gradient(ellipse at center top, rgba(104,162,138,.16), transparent 60%), #141e19; border-top: 1px solid rgba(220,240,228,.08); }
-    .download-orb { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 23px; border: 1px solid rgba(180,220,197,.35); border-radius: 17px; color: #c5e4d2; font-size: 27px; font-weight: 700; }
-    .download h2 { margin-top: 15px; }
-    .download p { margin: 15px 0 24px; color: #9eafa5; font-size: 14px; }
-    .download small { margin-top: 17px; color: #72837a; font-size: 10px; }
-    footer { width: min(1160px, calc(100% - 64px)); min-height: 100px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-    footer > span { color: #74867b; font-size: 11px; }
-    footer div { display: flex; gap: 22px; }
-    @media (max-width: 760px) {
-        .topbar, .hero, .features, .about, footer { width: min(100% - 38px, 560px); }
-        .topbar { height: 72px; }
-        nav { gap: 15px; }
-        nav a { font-size: 11px; }
-        nav a:first-child, nav a:nth-child(2) { display: none; }
-        .hero { grid-template-columns: 1fr; gap: 25px; padding: 58px 0 58px; }
-        h1 { font-size: clamp(58px, 15vw, 78px); letter-spacing: -3.8px; }
-        .intro { font-size: 14px; }
-        .device-stage { min-height: 520px; }
-        .phone { transform: rotate(2deg) scale(.94); }
-        .features { padding: 65px 0 75px; }
-        .feature-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 30px; }
-        .feature-grid article { min-height: auto; padding: 22px; }
-        .about { grid-template-columns: 1fr; gap: 10px; padding: 60px 0 70px; }
-        .about p { font-size: 14px; }
-        footer { flex-wrap: wrap; justify-content: space-between; padding: 22px 0; }
-        footer > span { order: 3; width: 100%; }
-        footer div { gap: 14px; }
-        footer div a { font-size: 10px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        :global(html) { scroll-behavior: auto; }
-        .primary-button { transition: none; }
-    }
+<audio bind:this={audioEl} src="/music/deedaar.mp3" on:timeupdate={updateProgress} on:loadedmetadata={updateDuration} on:play={() => playing = true} on:pause={() => playing = false} on:ended={() => playing = false} on:canplay={() => audioLoading = false} preload="none"></audio>
+
+{#if showMuseum}
+        <div class="museum-overlay" on:click={nextMuseumScene}>
+
+                <div class="museum-scene" on:click|stopPropagation>
+                        <div class="museum-icon">
+                                {#if museumScenes[museumScene].icon === 'physics'}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="5" cy="5" r="1.5"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="19" r="1.5"/></svg>
+                                {:else if museumScenes[museumScene].icon === 'silence'}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M12 2a10 10 0 1 0 10 10M12 6v4M12 14h.01"/></svg>
+                                {:else if museumScenes[museumScene].icon === 'poetry'}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                {:else if museumScenes[museumScene].icon === 'code'}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                {:else if museumScenes[museumScene].icon === 'art'}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                {:else}
+                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="8"/><line x1="12" y1="16" x2="12" y2="22"/><line x1="2" y1="12" x2="8" y2="12"/><line x1="16" y1="12" x2="22" y2="12"/></svg>
+                                {/if}
+                        </div>
+                        <h2 class="museum-title">{museumScenes[museumScene].subtitle}</h2>
+                        <p class="museum-text">{museumScenes[museumScene].text}</p>
+                        <div class="museum-dots">
+                                {#each museumScenes as _, i}
+                                        <span class="m-dot" class:active={i === museumScene}></span>
+                                {/each}
+                        </div>
+                        <p class="museum-hint">Tap anywhere to continue</p>
+                </div>
+        </div>
+{/if}
+
+<CommentsSheet {comments} {activeSheet} {commentNames} {commentInputs} {showDeleteComment} {deleteCommentTarget} {deleteCommentError} {longPressTimer} {postComment} {confirmDeleteComment} {closeSheet} startDelete={startDeleteComment} />
+
+<style lang="scss">
+        .museum-overlay { 
+                position: fixed; inset: 0; z-index: 10000; 
+                background: rgba(255,255,255,0.06); 
+                backdrop-filter: blur(24px);
+                -webkit-backdrop-filter: blur(24px);
+                display: flex; align-items: center; justify-content: center; 
+                animation: fadeIn 0.5s ease; cursor: pointer; 
+        }
+
+        .museum-scene { 
+                position: relative; z-index: 1;
+                text-align: center; padding: 2.5rem;
+                background: rgba(0,0,0,0.3);
+                border-radius: 24px;
+                border: 1px solid rgba(255,255,255,0.25);
+                box-shadow: 0 8px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+                animation: sceneIn 0.6s ease; 
+                max-width: 420px; width: 90%;
+        }
+        .museum-icon { margin-bottom: 1.5rem; animation: float 3s ease infinite; }
+        .museum-title { font-size: 1.8rem; color: var(--accent); margin-bottom: 0.75rem; font-weight: 600; }
+        .museum-text { font-size: 1.1rem; color: #ffffff; margin: 0 auto 2rem auto; line-height: 1.8; opacity: 0.9; }
+        .museum-dots { display: flex; gap: 0.6rem; justify-content: center; margin-bottom: 1.5rem; } 
+        .m-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.4); transition: all 0.3s; border: 1px solid rgba(255,255,255,0.2); } 
+        .m-dot.active { background: var(--accent); width: 28px; border-radius: 6px; border-color: var(--accent); box-shadow: 0 0 12px var(--accent-opacity); }
+        .museum-hint { font-size: 0.85rem; color: rgba(255,255,255,0.7); animation: pulse 2s ease infinite; margin-top: 0.5rem; font-weight: 500; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } } 
+        @keyframes sceneIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } } 
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } } 
+        @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 </style>
