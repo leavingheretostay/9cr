@@ -41,12 +41,14 @@ The feature inventory must be reconciled against the full source before any feat
 
 ### Phase 1 — Native foundation
 
-**In progress:** the launcher now opens a native Compose shell with Home, Library and Settings destinations. The former WebView implementation is retained in `LegacyWebActivity` as a temporary compatibility route. This first slice does not claim feature parity.
+**Current implementation on `native/complete-kotlin-migration`:** the launcher is now the Compose `MainActivity`; the WebView activity is retained only as a non-launcher compatibility component. The native app has Home, Library, Museum and Settings destinations. Library supports importing EPUB files into app-private storage, parsing EPUB package metadata/spine and displaying chapter text in an offline native reader with chapter navigation and text-size controls.
+
+**Still incomplete in this phase:** persistent reading position, robust pagination/layout, embedded EPUB resources/fonts/images, RTL-specific reader layout, search, bookmarks, highlights, notes, reader themes, persistent appearance preferences, full Home parity, native Museum and community integration, audio playback, fragments/comments, signature wall, and native background/seasonal effects. These must not be described as migrated until implemented and tested.
 
 - Establish a clean Kotlin/Compose module structure.
-- Implement app entry, navigation, theme, Material 3 design tokens, typography, shapes, spacing, dynamic color and system bars.
-- Add dependency injection only if the project needs it; keep the dependency set small.
-- Add unit/UI test scaffolding and accessibility/RTL foundations.
+- Implement app entry and native navigation.
+- Build the offline EPUB import/parser/reader foundation.
+- Add unit/UI tests and accessibility/RTL foundations.
 
 **Exit:** native app launches without loading the website and has tested navigation/theme foundations.
 
