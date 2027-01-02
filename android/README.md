@@ -1,14 +1,18 @@
 # 9cr Android
 
-## Current implementation
+## Launcher behavior
 
-The launcher now opens a native Kotlin + Jetpack Compose foundation with Home, Library and Settings destinations. The earlier website-hosting implementation has been preserved in `LegacyWebActivity` as a temporary compatibility route for features that do not yet have native replacements.
+The Android launcher opens the complete existing 9cr experience at `https://9cr.pages.dev/` inside an Android WebView. This restores the real product as the first screen instead of showing the temporary placeholder Compose shell.
 
-The Compose screens are a migration foundation, not a claim of complete feature parity. The native bookshelf, EPUB engine, reading-state persistence, appearance controls and remaining retained features are still to be implemented and tested.
+That means the Android app currently presents the existing Home, Library, Museum, reading experience, appearance controls, visual effects and other deployed website features. It also means this build still requires an internet connection and the deployed 9cr site; it is not yet a fully offline, all-native Kotlin conversion.
+
+## Source of truth and migration
+
+The complete SvelteKit source and static assets remain preserved under `../web-archived/`. Treat that code as the feature and visual reference for the Android port. Do not replace it with placeholder screens, delete it, or claim native parity before each feature has been migrated and tested.
+
+The intended next stage is to port the existing experience screen by screen into native Kotlin/Jetpack Compose while keeping the current WebView experience available as a working fallback. A native screen only replaces its web counterpart after feature parity is verified, including its interactions, settings, persistence, visual effects, accessibility and RTL behavior.
 
 ## Native architecture
-
-Keep Android code organized by responsibility as the application grows:
 
 - `app` — application entry point, navigation and dependency wiring.
 - `ui/theme` — native 9cr Material 3 theme, color roles, typography and shapes.
@@ -18,18 +22,6 @@ Keep Android code organized by responsibility as the application grows:
 - `feature/library` — local and catalogue book management.
 - `feature/reader` — EPUB reading, pagination, settings, bookmarks, highlights and notes.
 - `feature/settings` — appearance, reader and app preferences.
-
-Introduce packages or Gradle modules when there is working functionality to own; do not create empty modules only to imitate a folder diagram.
-
-## Compatibility route
-
-`LegacyWebActivity` temporarily opens the existing deployed website. It is not the launcher or the target architecture. Keep it until the native replacements have passed their feature acceptance checks and the owner approves the final cutover.
-
-The web source, assets and build configuration are now preserved under `../web-archived/`. Do not delete or rewrite that archive until:
-1. The native app no longer depends on the deployed website for required features.
-2. EPUB import, reading, progress, bookmarks, annotations and RTL behavior have been verified.
-3. The website archive and download landing page build from their intended locations.
-4. Cloudflare Pages, CI and rollback procedures have been tested together.
 
 ## Build requirements
 
@@ -44,15 +36,3 @@ Build and test:
 ```sh
 gradle -p android testDebugUnitTest assembleDebug
 ```
-
-## Native acceptance gates
-
-A native screen is not considered complete merely because it renders. Each feature needs:
-1. Defined behavior and an acceptance checklist.
-2. Loading, empty, error and offline states where relevant.
-3. Persistence and process-recreation behavior where applicable.
-4. Accessibility, dynamic text, RTL and reduced-motion coverage.
-5. Unit/UI tests and a successful Android build.
-6. A documented migration path for data previously stored by the website.
-
-See [Architecture](../docs/ARCHITECTURE.md) and [Native Android migration](../docs/NATIVE-ANDROID-MIGRATION.md).

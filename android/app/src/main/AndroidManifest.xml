@@ -8,12 +8,16 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
-        <activity android:name="dev.pages._9cr.reader.LegacyWebActivity" android:exported="false" />
-        <activity android:name="dev.pages._9cr.reader.MainActivity" android:exported="true">
+        <activity
+            android:name="dev.pages._9cr.reader.LegacyWebActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="dev.pages._9cr.reader.MainActivity"
+            android:exported="false" />
     </application>
 </manifest>
