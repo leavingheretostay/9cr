@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
                 val response = JSONObject()
                     .put("type", "materialYouPalette")
                     .put("requestId", request.optString("requestId"))
+                    .put("darkMode", darkMode)
                     .put("palette", createMaterialYouPalette(darkMode))
                 replyProxy.postMessage(response.toString())
             }
