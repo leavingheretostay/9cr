@@ -224,16 +224,16 @@ main:has(#home) > #recent-books { width:100vw !important; max-width:none; margin
 main:has(#home) > section:not(#home) {
   position: relative;
   isolation: isolate;
-  border: 0 !important;
-  border-top: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 12%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--text-secondary) 12%, transparent);
   border-radius: 28px;
   padding: clamp(1.35rem, 3.8vw, 2.35rem);
   margin: 0 auto clamp(1.25rem, 3vw, 2rem);
-  background: var(--home-card-surface, color-mix(in srgb, var(--elevation-one) 82%, transparent));
+  background: var(--home-card-surface, var(--elevation-one));
   box-shadow: 0 12px 34px color-mix(in srgb, var(--text-primary) 5%, transparent), inset 0 1px 0 color-mix(in srgb, #fff 36%, transparent);
   backdrop-filter: blur(18px) saturate(1.18);
   -webkit-backdrop-filter: blur(18px) saturate(1.18);
-  transition: background var(--motion-standard) var(--motion-easing), box-shadow var(--motion-standard) var(--motion-easing), border-color var(--motion-standard) var(--motion-easing);
+  transition: background 220ms cubic-bezier(.2, 0, 0, 1), box-shadow 220ms cubic-bezier(.2, 0, 0, 1), border-color 220ms cubic-bezier(.2, 0, 0, 1);
 }
 main:has(#home) > section:not(#home)::before {
   content: "";
