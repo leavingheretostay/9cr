@@ -157,12 +157,12 @@
  </div>
  {:else if tab==='reader'}
  <p class="page-intro">Tune the page to your reading style. These preferences are saved on this device and also apply inside the reader.</p>
- <section class="reader-live-preview" aria-label="Live reader preview">
-  <div class="reader-live-preview-bar"><span>LIVE PREVIEW</span><span>{readerPrefs.font}px · {readerPrefs.line.toFixed(1)}× · {readerPrefs.margin}px</span></div>
-  <div class="reader-live-preview-paper" class:preview-auto={readerPrefs.theme==='auto'} class:preview-light={readerPrefs.theme==='light'} class:preview-sepia={readerPrefs.theme==='sepia'} class:preview-dark={readerPrefs.theme==='dark'} style={`font-size:${readerPrefs.font}px;line-height:${readerPrefs.line};padding:${Math.max(12,Math.round(readerPrefs.margin*.85))}px ${readerPrefs.margin}px;text-align:${readerPrefs.align||'start'};font-family:${readerPrefs.fontName==='Original'?'Georgia, "Times New Roman", serif':readerPrefs.fontName==='Sans'?'Arial, Helvetica, sans-serif':readerPrefs.fontName==='Literata'?'Literata, Georgia, serif':'Merriweather, Georgia, serif'};filter:brightness(${readerPrefs.bright/100})`}>
-   <p>Good typography disappears into the background, letting rhythm, spacing, and quiet contrast carry the story without straining the eye. A comfortable page makes every line feel natural and effortless to read.</p>
+   <div class="reader-preview" aria-label="Live reader preview">
+   <div class="reader-preview-bar"><span>Live Preview</span><span>{readerPrefs.font}px · {readerPrefs.line.toFixed(1)}× · {readerPrefs.margin}px</span></div>
+   <div class="reader-sample-wrap" class:preview-auto={readerPrefs.theme==='auto'} class:preview-light={readerPrefs.theme==='light'} class:preview-sepia={readerPrefs.theme==='sepia'} class:preview-dark={readerPrefs.theme==='dark'} style={`padding:${Math.max(12,Math.round(readerPrefs.margin*.85))}px ${readerPrefs.margin}px;filter:brightness(${readerPrefs.bright/100})`}>
+    <p class="reader-sample-text" style={`font-size:${readerPrefs.font}px;line-height:${readerPrefs.line};text-align:${readerPrefs.align||'start'};font-family:${readerPrefs.fontName==='Original'?'Georgia, "Times New Roman", serif':readerPrefs.fontName==='Sans'?'Arial, Helvetica, sans-serif':readerPrefs.fontName==='Literata'?'Literata, Georgia, serif':'Merriweather, Georgia, serif'}`}>Good typography disappears into the background, letting rhythm, spacing, and quiet contrast carry the story without straining the eye.</p>
+   </div>
   </div>
- </section>
  <div class="group"><div class="group-title">READING APPEARANCE</div>
   <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Page theme</strong><small>Choose the paper and text colours.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader page theme">{#each readerThemes as choice}<button type="button" class:active={readerPrefs.theme===choice.value} aria-pressed={readerPrefs.theme===choice.value} on:click={()=>updateReaderPreference('theme',choice.value)}><span>{choice.label}</span></button>{/each}</div></div>
   <div class="reader-choice-block"><div class="reader-choice-copy"><strong>Font family</strong><small>Choose the typeface used in the reader.</small></div><div class="reader-pill-grid" role="group" aria-label="Reader font family">{#each readerFonts as fontName}<button type="button" class:active={readerPrefs.fontName===fontName} aria-pressed={readerPrefs.fontName===fontName} on:click={()=>updateReaderPreference('fontName',fontName)}><span>{fontName}</span></button>{/each}</div></div>
@@ -394,17 +394,21 @@ nav .home-group button small{display:block;margin-top:4px;color:var(--text-secon
 @media(prefers-reduced-motion:reduce){.range-setting,.stepper-btn,.slider-input,.slider-input::-webkit-slider-thumb,.slider-input::-moz-range-thumb{transition:none}}
 
 
-/* Live reader preview mirrors the active Reader controls in real time. */
-.reader-live-preview{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--surface);transition:background-color 240ms ease,border-color 240ms ease}
-.reader-live-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--text-secondary);font-size:10px;font-weight:650;letter-spacing:.07em}
-.reader-live-preview-bar span:last-child{font-size:11px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;text-align:right}
-.reader-live-preview-paper{min-height:142px;overflow:hidden;transition:padding 140ms cubic-bezier(.2,.85,.25,1),background-color 220ms ease,color 220ms ease,filter 160ms ease}
-.reader-live-preview-paper p{margin:0;font:inherit;line-height:inherit}
-.reader-live-preview-paper.preview-auto{background:var(--bg-color);color:var(--text-primary)}
-.reader-live-preview-paper.preview-light{background:#fff;color:#20242b}
-.reader-live-preview-paper.preview-sepia{background:#f1e6d2;color:#514331}
-.reader-live-preview-paper.preview-dark{background:#171b20;color:#e7e9ed}
-@media(prefers-reduced-motion:reduce){.reader-live-preview,.reader-live-preview-paper{transition:none}}
+/* Live mini-reader preview — geometry and hierarchy follow the supplied reference. */
+.reader-preview{overflow:hidden;border:1px solid color-mix(in srgb,var(--text-primary) 7%,transparent);border-radius:20px;background:var(--surface);transition:background-color 240ms ease,border-color 240ms ease}
+.reader-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--text-primary) 7%,transparent);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary)}
+.reader-preview-bar span:last-child{font-size:11px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;text-align:right;text-transform:none}
+.reader-sample-wrap{min-height:112px;padding:18px;overflow:hidden;transition:padding 140ms cubic-bezier(.2,.85,.25,1),filter 160ms ease}
+.reader-sample-text{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--text-primary);font-size:17px;line-height:1.6;transition:font-size 120ms ease,line-height 120ms ease,color 240ms ease}
+.reader-sample-wrap.preview-auto{background:var(--bg-color);color:var(--text-primary)}
+.reader-sample-wrap.preview-auto .reader-sample-text{color:var(--text-primary)}
+.reader-sample-wrap.preview-light{background:#fafbfd;color:#111827}
+.reader-sample-wrap.preview-light .reader-sample-text{color:#111827}
+.reader-sample-wrap.preview-sepia{background:#f1e6d2;color:#514331}
+.reader-sample-wrap.preview-sepia .reader-sample-text{color:#514331}
+.reader-sample-wrap.preview-dark{background:#121a1d;color:#eef4f6}
+.reader-sample-wrap.preview-dark .reader-sample-text{color:#eef4f6}
+@media(prefers-reduced-motion:reduce){.reader-preview,.reader-sample-wrap,.reader-sample-text{transition:none}}
 
 </style>
 
